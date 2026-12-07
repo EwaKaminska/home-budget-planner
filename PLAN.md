@@ -14,7 +14,7 @@ This file holds the current state and the decisions in force. Superseded decisio
 | 6b | Move login, registration and onboarding onto components; new tour; approve | Done, approved (7 Dec 2026), tag `step-6b-approved` |
 | 7 | GitHub repository (done early, owner 7 Dec 2026) | Done: https://github.com/EwaKaminska/home-budget-planner (private), branch `main` |
 | 8 | Supabase database with row level security | Done, approved (7 Dec 2026), tag `step-8-approved` |
-| 9 | Email login: register, confirm, log in, reset password | In progress: planned (7 Dec 2026), part A next |
+| 9 | Email login: register, confirm, log in, reset password | In progress: planned (7 Dec 2026), part A (A1 done) |
 | 10 | Google login | |
 | 11 | User data, settings and backup import | |
 | 12 | Vercel test version | |
@@ -22,7 +22,7 @@ This file holds the current state and the decisions in force. Superseded decisio
 
 ## Where we are (7 December 2026)
 - Step 8 done and approved by the owner (7 Dec 2026): Supabase project `Home-budget-planner`, 9 tables, row level security, 30-day account trash; check 32/32 PASS; tag `step-8-approved`, pushed. The app still keeps its data in the browser (connected in step 11).
-- Step 9 planned with the owner (7 Dec 2026, see "Step 9 decisions"); tag `before-login` pushed. Next: part A, Supabase settings, guided click by click (the owner clicks; SQL, if any, she pastes into the SQL Editor from the clipboard; Claude only reads through the connector); never ask for passwords or keys in the chat; keys go to `app/.env`, test passwords to `app/.env.test` (both ignored by git, `.env.*`), typed by the owner herself.
+- Step 9 planned with the owner (7 Dec 2026, see "Step 9 decisions"); tag `before-login` pushed. Part A progress: A1 URL Configuration done by the owner (Site URL `http://localhost:5173`, redirect `http://localhost:5173/**`); A2 (Sign In / Providers › Email: confirm email on, secure email change on, secure password change off, minimum 8, "Lowercase, uppercase letters, digits and symbols", OTP expiration 3600) was given to the owner but not confirmed: ask her first whether it's saved. Then A3 email texts, A4 keys into `app/.env`, A5 two test accounts. Part A is guided click by click (the owner clicks; SQL, if any, she pastes into the SQL Editor from the clipboard; Claude only reads through the connector); never ask for passwords or keys in the chat; keys go to `app/.env`, test passwords to `app/.env.test` (both ignored by git, `.env.*`), typed by the owner herself.
 - Brand colors: keep the current ones (owner, 6 Dec 2026); she may change them later, not a priority now.
 
 ## Step 9 decisions (planned with the owner, 7 Dec 2026)
