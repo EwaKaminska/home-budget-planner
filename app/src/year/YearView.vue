@@ -173,7 +173,8 @@ const popClass = 'w-64 gap-1.5 p-3'
                 >
                   <span class="flex items-center gap-1.5 sm:w-full">
                     <WalletIcon class="text-quiet-icon size-4 shrink-0" aria-hidden="true" />
-                    <span :class="label">{{ t('year.balance') }}</span>
+                    <!-- "Balance · end of year", like "Income · year" (owner, 7 Dec 2026) -->
+                    <span :class="label">{{ t('year.balance') }}<span class="font-normal"> · {{ t('year.balanceWhen') }}</span></span>
                   </span>
                   <!-- big = expected at the end of the year (incl. the forecast); under it the start of the year -->
                   <span class="flex items-baseline gap-0.5 leading-6 font-bold tabular-nums sm:leading-8" :class="stats.end < 0 ? 'text-destructive' : 'text-figure'" :title="t('year.endOfYear')">
@@ -192,7 +193,7 @@ const popClass = 'w-64 gap-1.5 p-3'
                 </button>
               </PopoverTrigger>
               <PopoverContent :class="popClass" side="bottom" align="start" @open-auto-focus.prevent @close-auto-focus.prevent @pointerenter="keepOpen" @pointerleave="hover(null, $event)">
-                <p class="text-xs font-medium">{{ t('year.balance') }} {{ year }}</p>
+                <p class="text-xs font-medium">{{ t('year.balance') }} · {{ t('year.balanceWhen') }} {{ year }}</p>
                 <dl class="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 text-xs tabular-nums">
                   <dt class="text-muted-foreground">{{ t('year.details.start') }}</dt>
                   <dd class="text-right" :class="stats.start < 0 && 'text-destructive'">{{ money(stats.start) }}</dd>
