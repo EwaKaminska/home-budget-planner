@@ -10,8 +10,8 @@ This file holds the current state and the decisions in force. Superseded decisio
 | 3 | Profile, settings and demo data (HTML prototype) | Done |
 | 4 | Onboarding with a rerun button (HTML prototype) | Done |
 | 5 | Vue 3 + Vite + TypeScript + Tailwind CSS + shadcn-vue project (local only) and a design system page (`/design-system`), light and dark; approve | Built, waiting for approval |
-| 6a | New budget model: clickable prototype of Month, Year, Settings and demo in the Vue app (data in the browser, no login), in three parts (1 Month; 2 Settings; 3 Year and demo); owner clicks through each part; approve | Parts 1 (Month) and 2 (Settings) approved (6 Dec 2026); part 3: Year, first version built, waiting for the owner's click-through |
-| 6b | Move login, registration and onboarding onto components; new tour; approve | |
+| 6a | New budget model: clickable prototype of Month, Year, Settings and demo in the Vue app (data in the browser, no login), in three parts (1 Month; 2 Settings; 3 Year and demo); owner clicks through each part; approve | Done, approved (7 Dec 2026), tag `step-6a-approved` |
+| 6b | Move login, registration and onboarding onto components; new tour; approve | Next |
 | 7 | GitHub repository (moved before the Year fixes by the owner, 7 Dec 2026) | Done: https://github.com/EwaKaminska/home-budget-planner (private), branch `main` |
 | 8 | Supabase database with row level security | |
 | 9 | Email login: register, confirm, log in, reset password | |
@@ -20,9 +20,9 @@ This file holds the current state and the decisions in force. Superseded decisio
 | 12 | Vercel test version | |
 | 13 | Final checks and launch | |
 
-## Where we are (6 December 2026)
-- Step 6a parts 1 (Month) and 2 (Settings) are built, checked and approved by the owner.
-- Part 3 started: the owner chose "an overview of the year" first, the rest later (see "Year view"), and asked for no more questions: build a first version, then talk. Year built (overview + her picks 1, 2, 3, 7); all layout decisions approved by her on 7 Dec 2026; next: her click-through and fixes.
+## Where we are (7 December 2026)
+- Step 6a done and approved by the owner: Month, Settings, Year and demo (tag `step-6a-approved`). Step 7 (GitHub repository) was moved earlier and is done.
+- Next: step 6b (login, registration and onboarding onto components; new tour). Start by asking the owner one question at a time. `html-prototype/` is the reference.
 - Brand colors: keep the current ones (owner, 6 Dec 2026); she may change them later, not a priority now.
 
 ## Checks done (6 Dec 2026)
