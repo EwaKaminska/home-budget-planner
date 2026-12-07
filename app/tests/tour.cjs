@@ -1,8 +1,8 @@
 // Tour check (step 6b part 2). Dev server running. Run from a temporary folder with puppeteer-core:
 //   node tour.cjs [width] [height]   (default 1440 900; also 1024 768, 768 1024, 390 844 for phones with gestures)
 // Every step: the card is fully inside the window, the part it talks about is found and inside the spotlight,
-// the page under it doesn't scroll by wheel. End: Skip puts back own data; "Explore demo data" stays in the demo;
-// the tour starts by itself only once per account. Screenshots tour-<step>-<width>.png in this folder.
+// the page under it doesn't scroll by wheel. End: Skip puts back own data; "Explore demo" stays in the demo;
+// the tour starts by itself only once per account. 12 cards (Year and avatar steps dropped, owner 7 Dec 2026). Screenshots tour-<step>-<width>.png in this folder.
 const puppeteer = require('puppeteer-core');
 const W = +(process.argv[2] || 1440), H = +(process.argv[3] || 900);
 const PHONE = W < 640;
@@ -42,7 +42,7 @@ const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) fails++
     'One budget for each month': '[data-tour=month-nav]', 'Your balance': '[data-tour=tile-balance]', 'Each group at a glance': '[data-tour=tile-expenses]',
     'Items or categories': '[data-tour=section-expenses] [data-tour=view-switch]', 'A plan for each category': '[data-tour=section-expenses] [data-tour=plan]',
     'Add a transaction': '[data-tour=add]', 'Repeating items': '[data-tour=section-bills] [data-tour=row][data-repeat=yes]', 'Tick it when it’s paid': '[data-tour=section-bills] [data-tour=row][data-open=yes] [data-tour=status]',
-    'What’s left to pay': '[data-tour=still-to-pay]', 'Two charts': '[data-tour=chart]', 'Your whole year': '[data-tour=nav-year]', 'Settings and more': '[data-tour=avatar]',
+    'What’s left to pay': '[data-tour=still-to-pay]', 'Two charts': '[data-tour=chart]',
   };
   const targetRect = (sel) => p.evaluate((sel) => {
     const e = [...document.querySelectorAll(sel)].find((x) => x.getClientRects().length);
@@ -97,12 +97,12 @@ const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) fails++
     await btns[btns.length - 1].click();
     await sleep(500);
   }
-  ok(n === 14, `14 cards (${n})`);
+  ok(n === 12, `12 cards (${n})`);
 
-  // "Explore demo data" stays in the demo
-  await p.evaluate(() => [...document.querySelectorAll('dialog[open] button')].find((b) => b.textContent.trim() === 'Explore demo data').click());
+  // "Explore demo" stays in the demo
+  await p.evaluate(() => [...document.querySelectorAll('dialog[open] button')].find((b) => b.textContent.trim() === 'Explore demo').click());
   await sleep(500);
-  ok(!(await state()) && (await p.evaluate(() => document.body.innerText)).includes('You’re viewing demo data'), 'Explore demo data: tour closed, demo stays');
+  ok(!(await state()) && (await p.evaluate(() => document.body.innerText)).includes('You’re viewing demo data'), 'Explore demo: tour closed, demo stays');
   ok(await p.evaluate(() => !JSON.parse(localStorage.getItem('hbp-v2-prefs:' + localStorage.getItem('hbp-v2-session')) || '{}').sectionView?.expenses), 'section view put back');
 
   // reload: no tour again (once per account)

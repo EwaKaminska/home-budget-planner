@@ -1,4 +1,4 @@
-// The tour (step 6b, owner 7 Dec 2026): 14 cards on demo data, each pointing at one part of the Month page.
+// The tour (step 6b, owner 7 Dec 2026): 12 cards on demo data (Year and avatar steps dropped by the owner: obvious), each pointing at one part of the Month page.
 // It starts by itself once per account, only in the tab where the person logged in; "Take the tour again" in the
 // account menu. Skip / Esc puts back what was open before; "Start my budget" opens your own data, "Explore demo data"
 // stays in the demo. Card and phone sheet: TourLayer.vue.
@@ -40,8 +40,6 @@ export const STEPS: TourStep[] = [
   { key: 'status', target: spendingRow('[data-tour=row][data-open=yes] [data-tour=status]'), expensesView: 'items' },
   { key: 'stillToPay', target: '[data-tour=still-to-pay]' },
   { key: 'chart', target: '[data-tour=chart]' },
-  { key: 'year', target: '[data-tour=nav-year]' },
-  { key: 'avatar', target: '[data-tour=avatar]' },
   { key: 'end' },
 ]
 

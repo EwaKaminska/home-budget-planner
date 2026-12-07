@@ -222,6 +222,8 @@ function touchCancel() {
   drag.value = 0
 }
 
+/** Skip tour and Back on the last card: quiet gray text buttons (decision of step 4). */
+const quiet = 'text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 rounded-sm px-1 py-1 text-sm outline-none focus-visible:ring-3'
 const cardStyle = computed(() =>
   phone.value
     ? { transform: drag.value ? `translateY(${drag.value}px)` : '', transition: drag.value ? 'none' : 'transform .2s ease-out' }
@@ -274,17 +276,21 @@ const cardStyle = computed(() =>
         <p id="tour-text" class="text-muted-foreground mt-1 text-sm">{{ t(`tour.steps.${step.key}.text`) }}</p>
         <p v-if="phone && index === 0" class="text-muted-foreground mt-2 text-xs">{{ t('tour.swipeHint') }}</p>
 
-        <div v-if="last" class="mt-4 flex flex-wrap items-center gap-2">
-          <Button @click="finish('own')">{{ t('tour.startOwn') }}</Button>
+        <!-- last card: the same footer as the others (owner, 7 Dec 2026): quiet Back where Skip tour was, the main
+             choice where Next was; phones: the two choices one under the other, full width, Back under them -->
+        <div v-if="last && phone" class="mt-4 grid gap-2">
+          <Button size="lg" @click="finish('own')">{{ t('tour.startOwn') }}</Button>
+          <Button size="lg" variant="outline" @click="finish('demo')">{{ t('tour.exploreDemo') }}</Button>
+          <button type="button" :class="quiet" class="justify-self-center" @click="back">{{ t('tour.back') }}</button>
+        </div>
+        <div v-else-if="last" class="mt-4 flex items-center gap-2">
+          <button type="button" :class="quiet" class="-ml-1" @click="back">{{ t('tour.back') }}</button>
+          <span class="ml-auto" />
           <Button variant="outline" @click="finish('demo')">{{ t('tour.exploreDemo') }}</Button>
-          <Button variant="ghost" class="text-muted-foreground" @click="back">{{ t('tour.back') }}</Button>
+          <Button @click="finish('own')">{{ t('tour.startOwn') }}</Button>
         </div>
         <div v-else class="mt-4 flex items-center gap-2">
-          <button
-            type="button"
-            class="text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 -ml-1 rounded-sm px-1 py-1 text-sm outline-none focus-visible:ring-3"
-            @click="finish('skip')"
-          >
+          <button type="button" :class="quiet" class="-ml-1" @click="finish('skip')">
             {{ t('tour.skip') }}
           </button>
           <span class="ml-auto" />

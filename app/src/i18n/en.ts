@@ -118,7 +118,7 @@ export const en = {
     back: 'Back',
     skip: 'Skip tour',
     startOwn: 'Start my budget',
-    exploreDemo: 'Explore demo data',
+    exploreDemo: 'Explore demo',
     again: 'Take the tour again',
     swipeHint: 'Swipe left or right to move, down to close.',
     steps: {
@@ -133,9 +133,7 @@ export const en = {
       status: { title: 'Tick it when it’s paid', text: 'An empty circle means still to pay. Tick it, and it’s paid today.' },
       stillToPay: { title: 'What’s left to pay', text: 'Unpaid expenses, bills and debt of this month, overdue ones first.' },
       chart: { title: 'Two charts', text: 'Structure shows where the money goes. Balance shows your balance day by day, up to the end of the month.' },
-      year: { title: 'Your whole year', text: 'Every month side by side, a forecast from your plans and repeating items, and a few insights.' },
-      avatar: { title: 'Settings and more', text: 'Categories, places, goals, currency and backups are in Settings. You can take this tour again here.' },
-      end: { title: 'You’re ready', text: 'Start your own budget, or keep exploring the example.' },
+      end: { title: 'You’re ready', text: 'Start your own budget, or keep exploring the example. You can take this tour again from the account menu.' },
     },
   },
   demo: {
