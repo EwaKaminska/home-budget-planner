@@ -13,7 +13,7 @@ This file holds the current state and the decisions in force. Superseded decisio
 | 6a | New budget model: clickable prototype of Month, Year, Settings and demo in the Vue app (data in the browser, no login), in three parts (1 Month; 2 Settings; 3 Year and demo); owner clicks through each part; approve | Done, approved (7 Dec 2026), tag `step-6a-approved` |
 | 6b | Move login, registration and onboarding onto components; new tour; approve | Done, approved (7 Dec 2026), tag `step-6b-approved` |
 | 7 | GitHub repository (done early, owner 7 Dec 2026) | Done: https://github.com/EwaKaminska/home-budget-planner (private), branch `main` |
-| 8 | Supabase database with row level security | Planned (7 Dec 2026), in progress |
+| 8 | Supabase database with row level security | Built and checked (7 Dec 2026), waiting for the owner's approval |
 | 9 | Email login: register, confirm, log in, reset password | |
 | 10 | Google login | |
 | 11 | User data, settings and backup import | |
@@ -22,10 +22,10 @@ This file holds the current state and the decisions in force. Superseded decisio
 
 ## Where we are (7 December 2026)
 - Step 6b done and approved by the owner (7 Dec 2026): login screens, 12-step tour, start window, amount fields that group thousands while typing; tag `step-6b-approved`, pushed.
-- Now: step 8, planned and approved (see "Step 8 decisions"); next the owner creates the Supabase project, guided; she is a designer: guide any Supabase setup click by click, never ask for passwords or keys in the chat; keys go to `app/.env` (ignored by git).
+- Now: step 8 built and checked (7 Dec 2026), waiting for the owner's approval (see "Step 8 decisions" › As built); after approval: commit, tag `step-8-approved`, push, then step 9 (tag `before-login` first). For any Supabase work: she is a designer: guide any Supabase setup click by click, never ask for passwords or keys in the chat; keys go to `app/.env` (ignored by git).
 - Brand colors: keep the current ones (owner, 6 Dec 2026); she may change them later, not a priority now.
 
-## Step 8 decisions (planning, 7 Dec 2026)
+## Step 8 decisions (7 Dec 2026)
 - Tag `before-supabase` made and pushed (7 Dec 2026).
 - Scope (owner): the database only: a Supabase project, tables, row level security ("each person sees only their own"), checked with 2 test accounts. The app keeps its data in the browser; it is connected in step 11 (login in step 9).
 - Project: `Home-budget-planner` (ref `pvvpunwxavyxfwkqxapi`), free plan, created by the owner 7 Dec 2026, region West EU (Ireland, eu-west-1): the dashboard now offers only a continent ("Europe") and picks the place; in the EU, fine for GDPR, kept. The owner did the setup herself, guided click by click; she keeps the database password in her own password manager, never in the chat.
@@ -37,6 +37,10 @@ This file holds the current state and the decisions in force. Superseded decisio
   - Delete account = 30-day trash (owner, 7 Dec 2026; replaces "removes the account and its data" from step 6b, which stays only in the browser prototype). `profiles.deleted_at` is set; while it is set the person's rows are hidden from everyone, the person too (row level security), and the email can't register again. Restore: (a) the person logs in within 30 days and sees "Your account is deleted. Restore it?" (one click; the screen comes in step 9/11); (b) backup way: if they write to the owner, she clears `deleted_at` in the dashboard (Table Editor › profiles); a click-by-click guide in `app/supabase/RESTORE.md`. After 30 days a daily database job removes the account and all its rows for good (cascade). The 30 days go into the privacy policy (step 13, GDPR).
   - Check: a second SQL script for the SQL Editor plays two made-up people inside a test that is undone at the end (nothing stays): each sees only their own rows, can't add or change rows of the other, someone not logged in sees nothing. Every line should say PASS. Plus Supabase's own Security Advisor: no warnings.
   - Not in this step: demo data stays in the app (never in the database); the profile photo (storage) and the keys in `app/.env` come with steps 9 and 11.
+- As built (7 Dec 2026), run by the owner in the SQL Editor, in this order (each once):
+  1. `app/supabase/migrations/20261207000001_schema.sql`: 9 tables `profiles`, `group_plans` (default group plans), `categories`, `places`, `goals`, `recurrence_rules`, `items`, `month_plans` (a group or a category; empty amount = no plan that month), `openings`. Amounts bigint grosze, months 'YYYY-MM', dates `date`. Links only within one person's rows: composite foreign keys `(user_id, id)`, a category must be of the item's group `(user_id, category_id, grp)`; deleting a goal or rule empties the link in items. Rule items: `rule_id` + `rule_date` (the rule's date, never changes when Paid moves the item), unique together; `recurrence_rules.done_dates` = dates made or deleted on purpose. A new account (trigger on `auth.users`) gets its profile (name from the sign-up data), "Other" in all 5 groups and the "Other" place; the profile email follows the login email. Guards: "Other" can't be renamed, moved, deleted or made twice; a profile in the trash can only be restored; "delete" from the app always stores now. `public.account_active()` (runs with the person's rights) is in every data rule. Helpers, trash purge and the new-account trigger live in schema `private` (not reachable from the app). Profile language default `pl`. Daily job `purge-deleted-accounts` (pg_cron, 03:15 UTC) removes accounts 30 days in the trash with all their rows.
+  2. `20261207000002_grants.sql`: new Supabase projects don't open new tables to logged-in people (`authenticated` had no select/insert/update/delete: the first check failed with "permission denied"), so this grants them on the data tables, select on `profiles` (update only on name, currency, language, theme, ui, tour_seen, start_done, deleted_at), full use to `service_role`, and takes TRUNCATE/REFERENCES/TRIGGER from everyone. Not logged in (`anon`): nothing. For every new table later: grant it the same way, or the app can't use it.
+- Checks (7 Dec 2026): `app/supabase/tests/rls_check.sql` (run in the SQL Editor; when asked, choose "Run without RLS": it is about the test's own temporary result table; to read 32 rows use Export › Copy as CSV): 32 of 32 PASS: new account rows, own data, rule duplicate refused, category of another group refused, "Other" guards, email by hand refused, rows in someone else's name refused; Ben sees and changes nothing of Anna's and can't use her category; not logged in reads and adds nothing; trash (time stored, data hidden, nothing added or changed, restore, waits 30 days, then all removed, others untouched, job scheduled); RLS on every table; clean-up. Afterwards (connector, read only): 0 users and 0 rows left, 1 job; Security Advisor: no findings; Performance Advisor: only "unused index" (INFO; normal for an empty database, kept for the app's queries).
 
 ## Step 6b decisions (approved, 7 Dec 2026)
 - Login screens layout (owner): two columns as in `html-prototype/`: left a brand side, right the form; the light/dark button top right. Phones: the form only, app name on top.
@@ -210,7 +214,8 @@ Owner: an overview of the year first (option 1); then her picks (7 Dec 2026): 1 
 
 ## Notes for later steps
 - Step 8: tables for items (incl. `purpose`, optional account), categories (general or one-month), places (with groups), goals, plans (default and per month), month openings, recurrence rules. Keep one item table for all groups (see Group features). Recurrence must not create duplicates when two devices open the same month.
-- Step 9: Supabase's password rules don't match ours; enforce them on the server too. After registration always show "Check your email".
+- Step 9: Supabase's password rules don't match ours; enforce them on the server too. After registration always show "Check your email". Logging in to an account in the trash: show "Your account is deleted. Restore it?" (restore = `update profiles set deleted_at = null`). Delete account = `update profiles set deleted_at = now()`, then log out.
+- Step 11: the app's ids become uuids; items made by rules fill `rule_date` and insert with "on conflict do nothing"; the browser's `rule.done` list maps to `done_dates`; view choices (chart, section views) go to `profiles.ui`.
 - Step 13: a privacy policy.
 - After launch (requested): NBP exchange rates; keep the original amount and currency.
 - Later (owner): the whole design system in Figma.
