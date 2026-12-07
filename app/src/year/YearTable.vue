@@ -19,10 +19,19 @@ const plain = (v: number) => formatMoney(v, prefs.currency, { short: true, symbo
 const money = (v: number) => formatMoney(v, prefs.currency, { short: true })
 const now = thisMonth()
 const monthName = (m: string) => parseDate(m + '-01').toLocaleDateString(dateLocale(), { month: 'long' })
+const later = (p: Parts) => p.forecast + p.plan
+/** Tooltip of an amount with a forecast: "Entered X · repeating Y · from plan Z". */
 const cellTitle = (p: Parts) =>
-  p.forecast ? t('year.cellForecast', { entered: money(p.done + p.open), forecast: money(p.forecast) }) : undefined
+  later(p)
+    ? [
+        t('year.cellEntered', { amount: money(p.done + p.open) }),
+        p.forecast && t('year.cellRepeating', { amount: money(p.forecast) }),
+        p.plan && t('year.cellPlan', { amount: money(p.plan) }),
+      ].filter(Boolean).join(' · ')
+    : undefined
 const th = 'text-muted-foreground px-2 py-2 text-right text-xs font-medium whitespace-nowrap last:pr-3 sm:px-3'
-const td = 'px-2 py-2 text-right whitespace-nowrap tabular-nums last:pr-3 sm:px-3'
+// relative: the hidden screen-reader text in a cell stays inside the scrolling table (else it widened the page on phones)
+const td = 'relative px-2 py-2 text-right whitespace-nowrap tabular-nums last:pr-3 sm:px-3'
 // the month column stays when the table scrolls sideways; its own left padding covers the numbers passing under it
 const sticky = 'bg-card sticky left-0 z-[1] pr-3 pl-3 text-left'
 const thMonth = 'text-muted-foreground py-2 text-xs font-medium whitespace-nowrap'
@@ -54,10 +63,10 @@ const groups: Group[] = [...GROUPS]
               >{{ monthName(r.month) }}</button>
               <span v-if="r.month === now" class="text-muted-foreground ml-1.5 text-xs">{{ t('year.now') }}</span>
             </th>
-            <td v-for="g in groups" :key="g" :class="[td, r.groups[g].forecast && 'text-muted-foreground']" :title="cellTitle(r.groups[g])">
+            <td v-for="g in groups" :key="g" :class="[td, later(r.groups[g]) && 'text-muted-foreground']" :title="cellTitle(r.groups[g])">
               <template v-if="partsTotal(r.groups[g])">{{ plain(partsTotal(r.groups[g])) }}</template>
               <span v-else class="text-muted-foreground">–</span>
-              <span v-if="r.groups[g].forecast" class="sr-only"> ({{ cellTitle(r.groups[g]) }})</span>
+              <span v-if="later(r.groups[g])" class="sr-only"> ({{ cellTitle(r.groups[g]) }})</span>
             </td>
             <td
               :class="[td, 'font-medium', r.end < 0 ? 'text-destructive' : r.endForecast ? 'text-muted-foreground' : '']"
@@ -68,7 +77,7 @@ const groups: Group[] = [...GROUPS]
         <tfoot>
           <tr class="border-t-2">
             <th scope="row" :class="[sticky, 'py-2 font-semibold']">{{ t('year.yearRow') }}</th>
-            <td v-for="g in groups" :key="g" :class="[td, 'font-semibold', stats.groups[g].forecast && 'text-muted-foreground']" :title="cellTitle(stats.groups[g])">
+            <td v-for="g in groups" :key="g" :class="[td, 'font-semibold', later(stats.groups[g]) && 'text-muted-foreground']" :title="cellTitle(stats.groups[g])">
               {{ partsTotal(stats.groups[g]) ? plain(partsTotal(stats.groups[g])) : '–' }}
             </td>
             <td :class="[td, 'font-semibold', stats.end < 0 && 'text-destructive']" :title="t('year.endYear')">{{ plain(stats.end) }}</td>

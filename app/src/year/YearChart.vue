@@ -1,7 +1,9 @@
 <script setup lang="ts">
-// Year chart (first version, inspired by v1's "Income and expenses by month"): two bars per month.
+// Year chart (inspired by v1's "Income and expenses by month"): two bars per month.
 // Left: income. Right: money out, stacked Expenses, Bills, Debt, Savings deposits (the Structure donut's groups).
-// Solid = done, striped = still to come (to pay, expected, scheduled, and the forecast from repeating items).
+// Solid = done, striped = still to come (to pay, expected, scheduled, and the forecast: repeating items, rest of plans).
+// Line (owner's idea 2, 7 Dec 2026): balance at the end of each month, on the same zł scale; solid for months that are
+// over, dashed from the current month on (forecast), as the Month page's Balance chart. A red dotted 0 line below zero.
 // Hover / tap: the month's numbers; a click opens the month.
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { t } from '@/i18n'
@@ -11,7 +13,7 @@ import { formatMoney } from '@/budget/money'
 import { monthLong, parseDate, thisMonth } from '@/budget/dates'
 import { dateLocale } from '@/i18n'
 import type { MonthRow, YearStats } from '@/budget/year'
-import { partsTotal } from '@/budget/year'
+import { partsLater, partsTotal } from '@/budget/year'
 import { groupFill } from '@/month/planRows'
 
 const props = defineProps<{ stats: YearStats }>()
@@ -33,22 +35,27 @@ onBeforeUnmount(() => ro?.disconnect())
 const H = 200
 const PAD = { l: 36, r: 4, t: 8, b: 22 }
 const outOf = (r: MonthRow) => OUT.reduce((s, g) => s + partsTotal(r.groups[g]), 0)
+// one scale for bars and the balance line; it starts at 0, or lower when the balance goes below zero
 const scale = computed(() => {
-  const top = Math.max(1, ...props.stats.months.flatMap((r) => [partsTotal(r.groups.income), outOf(r)]))
-  const rough = top / 4
+  const ends = props.stats.months.map((r) => r.end)
+  const top = Math.max(1, ...ends, ...props.stats.months.flatMap((r) => [partsTotal(r.groups.income), outOf(r)]))
+  const low = Math.min(0, ...ends)
+  const rough = (top - low) / 4
   const pow = Math.pow(10, Math.floor(Math.log10(rough)))
   const step = [1, 2, 2.5, 5, 10].map((m) => m * pow).find((s) => s >= rough)!
-  const n = Math.ceil(top / step)
-  return { max: n * step, ticks: Array.from({ length: n + 1 }, (_, i) => i * step) }
+  const min = Math.floor(low / step) * step
+  const n = Math.ceil((top - min) / step)
+  return { min, max: min + n * step, ticks: Array.from({ length: n + 1 }, (_, i) => min + i * step) }
 })
 const band = computed(() => (W.value - PAD.l - PAD.r) / 12)
 const barW = computed(() => Math.max(4, Math.min(20, (band.value - 6) / 2)))
-const y = (v: number) => PAD.t + (H - PAD.t - PAD.b) * (1 - v / scale.value.max)
+const y = (v: number) => PAD.t + (H - PAD.t - PAD.b) * (1 - (v - scale.value.min) / (scale.value.max - scale.value.min))
 const xOf = (i: number) => PAD.l + band.value * (i + 0.5)
 const axis = (v: number) => {
   const n = v / 100
   if (n === 0) return '0'
-  return scale.value.max / 100 >= 10000 ? `${Math.round(n / 100) / 10}k` : String(Math.round(n))
+  const big = Math.max(Math.abs(scale.value.max), Math.abs(scale.value.min)) / 100 >= 10000
+  return big ? `${n < 0 ? '−' : ''}${Math.round(Math.abs(n) / 100) / 10}k` : String(Math.round(n)).replace('-', '−')
 }
 
 /** Rectangles of one bar: per group a solid part (done), then a striped part (still to come). */
@@ -58,7 +65,7 @@ function stack(r: MonthRow, groups: Group[]): Seg[] {
   let v = 0
   for (const g of groups) {
     const p = r.groups[g]
-    for (const [amount, striped] of [[p.done, false], [p.open + p.forecast, true]] as const) {
+    for (const [amount, striped] of [[p.done, false], [partsLater(p), true]] as const) {
       if (amount <= 0) continue
       out.push({ y: y(v + amount), h: y(v) - y(v + amount), cls: fill[g], striped, group: g })
       v += amount
@@ -73,6 +80,16 @@ const bars = computed(() =>
     inSegs: stack(r, ['income']),
     outSegs: stack(r, OUT),
   })),
+)
+// balance line: solid through the months that are over, dashed from there (the current month is still a forecast)
+const pastN = computed(() => props.stats.months.filter((r) => r.month < thisMonth()).length)
+const linePath = (from: number, to: number) =>
+  props.stats.months.slice(from, to + 1).map((r, k) => `${k ? 'L' : 'M'}${xOf(from + k).toFixed(1)},${y(r.end).toFixed(1)}`).join('')
+const solidLine = computed(() => (pastN.value >= 2 ? linePath(0, pastN.value - 1) : ''))
+const dashedLine = computed(() => (pastN.value < 12 ? linePath(Math.max(0, pastN.value - 1), 11) : ''))
+const belowZero = computed(() => scale.value.min < 0)
+const lineSummary = computed(() =>
+  t('year.chartBalanceSummary', { first: money(props.stats.months[0]!.end), last: money(props.stats.months[11]!.end) }),
 )
 const monthShort = (m: string) => parseDate(m + '-01').toLocaleDateString(dateLocale(), { month: 'short' })
 const monthLetter = (m: string) => monthShort(m).slice(0, 1)
@@ -109,6 +126,9 @@ const label = (r: MonthRow) => t('year.chartTip', { month: monthLong(r.month), i
         </li>
         <li class="flex items-center gap-1.5">
           <svg class="text-muted-foreground size-2.5 rounded-sm" viewBox="0 0 10 10" aria-hidden="true"><rect width="10" height="10" fill="url(#ys-legend)" /></svg>{{ t('year.chartForecast') }}
+        </li>
+        <li class="flex items-center gap-1.5">
+          <svg class="h-2.5 w-4" viewBox="0 0 16 10" aria-hidden="true"><line x1="0" x2="16" y1="5" y2="5" class="stroke-foreground" stroke-width="2" /><circle cx="8" cy="5" r="2.5" class="fill-card stroke-foreground" stroke-width="1.5" /></svg>{{ t('year.chartBalance') }}
         </li>
       </ul>
     </div>
@@ -167,7 +187,21 @@ const label = (r: MonthRow) => t('year.chartTip', { month: monthLong(r.month), i
             @keydown.enter="emit('openMonth', b.row.month)"
           />
         </g>
-        <line :x1="PAD.l" :x2="W - PAD.r" :y1="y(0)" :y2="y(0)" class="stroke-muted-foreground" stroke-width="1" />
+        <line :x1="PAD.l" :x2="W - PAD.r" :y1="y(0)" :y2="y(0)" :class="belowZero ? 'stroke-destructive' : 'stroke-muted-foreground'" stroke-width="1" :stroke-dasharray="belowZero ? '2 3' : undefined" />
+        <!-- balance at the end of each month -->
+        <g class="pointer-events-none" role="img" :aria-label="lineSummary">
+          <path v-if="solidLine" :d="solidLine" fill="none" class="stroke-foreground" stroke-width="2" stroke-linejoin="round" />
+          <path v-if="dashedLine" :d="dashedLine" fill="none" class="stroke-foreground" stroke-width="2" stroke-dasharray="4 3" stroke-linejoin="round" />
+          <circle
+            v-for="(r, i) in stats.months"
+            :key="r.month"
+            :cx="xOf(i)"
+            :cy="y(r.end)"
+            :r="hover === i ? 4 : 2.5"
+            :class="[i < pastN ? 'fill-foreground' : 'fill-card', r.end < 0 ? 'stroke-destructive' : 'stroke-foreground']"
+            stroke-width="1.5"
+          />
+        </g>
       </svg>
       <div
         v-if="tip && hover !== null"
