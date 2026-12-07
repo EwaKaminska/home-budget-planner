@@ -14,7 +14,7 @@ This file holds the current state and the decisions in force. Superseded decisio
 | 6b | Move login, registration and onboarding onto components; new tour; approve | Done, approved (7 Dec 2026), tag `step-6b-approved` |
 | 7 | GitHub repository (done early, owner 7 Dec 2026) | Done: https://github.com/EwaKaminska/home-budget-planner (private), branch `main` |
 | 8 | Supabase database with row level security | Done, approved (7 Dec 2026), tag `step-8-approved` |
-| 9 | Email login: register, confirm, log in, reset password | |
+| 9 | Email login: register, confirm, log in, reset password | In progress: planned (7 Dec 2026), part A next |
 | 10 | Google login | |
 | 11 | User data, settings and backup import | |
 | 12 | Vercel test version | |
@@ -22,8 +22,30 @@ This file holds the current state and the decisions in force. Superseded decisio
 
 ## Where we are (7 December 2026)
 - Step 8 done and approved by the owner (7 Dec 2026): Supabase project `Home-budget-planner`, 9 tables, row level security, 30-day account trash; check 32/32 PASS; tag `step-8-approved`, pushed. The app still keeps its data in the browser (connected in step 11).
-- Next: step 9, email login (see "Notes for later steps" › Step 9). First tag `before-login` on the current commit and push it. Then plan the step with the owner, one question at a time. Supabase work: guide the owner click by click in the dashboard (she runs SQL in the SQL Editor herself; Claude only reads through the connector); never ask for passwords or keys in the chat; keys go to `app/.env` (ignored by git), which the owner fills in herself.
+- Step 9 planned with the owner (7 Dec 2026, see "Step 9 decisions"); tag `before-login` pushed. Next: part A, Supabase settings, guided click by click (the owner clicks; SQL, if any, she pastes into the SQL Editor from the clipboard; Claude only reads through the connector); never ask for passwords or keys in the chat; keys go to `app/.env`, test passwords to `app/.env.test` (both ignored by git, `.env.*`), typed by the owner herself.
 - Brand colors: keep the current ones (owner, 6 Dec 2026); she may change them later, not a priority now.
+
+## Step 9 decisions (planned with the owner, 7 Dec 2026)
+- Tag `before-login` on commit `733b47d`, pushed.
+- Emails (owner, 7 Dec 2026): step 9 uses Supabase's built-in email (sends only to the project team's addresses, about 2 an hour: enough for the owner's tests). The owner's own domain (an email service such as Resend + DNS records + SMTP in Supabase) comes in step 12, before the Vercel test version.
+- Password rule (owner, 7 Dec 2026): Supabase's "lowercase, uppercase letters, digits and symbols", minimum 8; the app's hints follow it (see "Decisions (other steps)").
+- Scope (owner, 7 Dec 2026): login and account. On the server: all login screens (register, check your email, confirm, log in, forgot / reset password, log out), "Your account is deleted. Restore it?", and in Settings › Profile: name, email change (confirmed by email), password change, delete account (30-day trash). The `tourSeen` / `startDone` flags move to `profiles`. The budget (items, categories, plans, prefs) stays in the browser per account (key = the Supabase user id) until step 11. The prototype's local test accounts are dropped (no real data).
+- Confirmation link (owner, 7 Dec 2026): logs the person in and opens the app (Month) with a toast "Email confirmed"; the first login's tour starts as before.
+- Google button (owner, 7 Dec 2026): hidden (with its "or" line) until step 10, when it comes back working.
+- Restore screen (owner, 7 Dec 2026): in the login screens' layout (brand side left), "Your account is deleted", "It will be removed for good on <date>, with all your data. Until then you can restore it.", primary "Restore my account", quiet "Log out". The app is not opened (its data are hidden until restored).
+- Claude's choices (approved by the owner, 7 Dec 2026):
+  - Email texts (confirm sign-up, reset password, change email) in English, written by Claude, pasted by the owner in Authentication › Emails. Links valid 1 hour (Supabase default).
+  - An expired or used link opens Log in with "This link has expired or was already used." and a way to get a new one.
+  - Register with an email that already has an account: still "Check your email" (Supabase doesn't say which emails exist, for privacy).
+  - Email change: Supabase's "Secure email change" stays on (a link goes to the old and the new address); the login email changes only after confirming.
+  - Password change in Settings asks for the current password (checked by logging in with it first).
+  - Profile photo stays in this browser until step 11 (storage).
+  - Automated checks: the owner creates 2 test accounts in the dashboard (Add user › auto-confirm, no email sent) and types their passwords into `app/.env.test` (ignored by git) herself; the scripts read them from there. The built-in email (about 2 an hour) is used only for the owner's own hand tests.
+- Parts (approved by the owner, 7 Dec 2026); the owner checks after each:
+  - A Supabase settings, the owner clicks, Claude guides: Authentication › URL Configuration (Site URL and redirect `http://localhost:5173`); Sign In / Providers › Email (confirm email on, password rule); Emails (3 texts by Claude); Project Settings › API (project URL and publishable key into `app/.env`, typed by the owner); Users (2 auto-confirmed test accounts, passwords into `app/.env.test` by the owner). Claude checks through the connector (read only).
+  - B Login screens on the server (register, check your email, confirm, log in, forgot / reset, log out), new password hints, restore screen, Google hidden, local test accounts dropped. Owner: registers with her email, confirms, logs out and in, resets the password.
+  - C Settings › Profile on the server (name, email change, password change, delete account) and `tourSeen` / `startDone` in `profiles`. Owner: changes name and password, deletes the account, logs in and restores it.
+  - D Automated checks (2 test accounts, several widths, light and dark), the owner's click-through, then PLAN cleanup, commit, tag `step-9-approved`, push.
 
 ## Step 8 decisions (approved, 7 Dec 2026)
 - Tags: `before-supabase` (before the step), `step-8-approved`.
@@ -203,8 +225,8 @@ Owner: an overview of the year first (option 1); then her picks (7 Dec 2026): 1 
 - "Must fix" from step 5 (button variants and sizes, labels always shown, select arrows in one place): written when the prototype built its own controls; checked in 6b (7 Dec 2026, owner asked) and solved by the move to Tailwind + shadcn-vue: every button is shadcn's `Button` with its variants and sizes (own `<button>`s only for status circles, segmented switches, text links and tooltip triggers); every select is `NativeSelect` (arrow right 10 px, 16 px), the Picker draws its arrow the same way; every field in the item form, Settings and login screens has a visible label, on phones too. One exception kept on purpose: the end date of a repeat has a screen-reader label only, as it follows the visible "Ends: On date" choice.
 
 ## Decisions (other steps)
-- Password: at least 8 characters, 1 letter, 1 number, 1 special character. Google login too.
-- New users confirm their email. Emails come from the owner's own domain (step 9).
+- Password (owner, 7 Dec 2026, step 9; replaces "8 characters, letter, number, special"): Supabase's rule, at least 8 characters, a lowercase letter, an uppercase letter, a digit and a symbol. Set in Supabase (checked on the server) and shown as the same hints in the app (register, new password, Settings › Profile). Google login too.
+- New users confirm their email. Emails come from the owner's own domain (step 12; step 9 tests on Supabase's built-in email).
 - GitHub repository (owner, 7 Dec 2026): private for now, made public when the app is ready; only `v2-full-app/` (not v1, not course files); no secrets, no Excel template (copyrighted). Should have been set up at step 5; history starts at the state of 7 Dec 2026. Commit at the end of each approved step.
 - English only until the database is ready; Polish is added in step 11 and becomes the default.
 - Currency per user: PLN (default), EUR or USD. It changes the symbol only.
@@ -212,7 +234,7 @@ Owner: an overview of the year first (option 1); then her picks (7 Dec 2026): 1 
 - Tour: popovers on demo data, once per account, only in the tab where the person logged in; "Take the tour again" in the account menu; "Skip tour" is a quiet gray text button. Phone tour card is a bottom sheet: swipe left = next, right = back, down = close, only after a long swipe (≥180 px and 60% of the sheet); a thumb on the sheet never scrolls the page.
 
 ## Notes for later steps
-- Step 9: Supabase's password rules don't match ours; enforce them on the server too. After registration always show "Check your email". Logging in to an account in the trash: show "Your account is deleted. Restore it?" (restore = `update profiles set deleted_at = null`). Delete account = `update profiles set deleted_at = now()`, then log out.
+- Step 9: After registration always show "Check your email". Logging in to an account in the trash: show "Your account is deleted. Restore it?" (restore = `update profiles set deleted_at = null`). Delete account = `update profiles set deleted_at = now()`, then log out.
 - Step 11: the app's ids become uuids; items made by rules fill `rule_date` and insert with "on conflict do nothing"; the browser's `rule.done` list maps to `done_dates`; view choices (chart, section views) go to `profiles.ui`.
 - Step 13: a privacy policy.
 - After launch (requested): NBP exchange rates; keep the original amount and currency.
