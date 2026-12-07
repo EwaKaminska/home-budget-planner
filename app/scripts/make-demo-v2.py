@@ -161,6 +161,9 @@ item('savings', 'Sofa savings', 'emergency', 'mbank', 50000, '2026-12-02', direc
 item('debt', 'Credit card repayment', 'card', 'mbank', 64000, '2026-12-08')
 item('expenses', 'Car repair', 'transport', 'other', 150000, '2026-12-03', note='Brakes and tyres')
 item('savings', 'From emergency fund: car repair', 'emergency', 'mbank', 150000, '2026-12-03', direction='withdrawal')
+# Savings used for everyday spending (the amber warning in Month and Year; owner, 7 Dec 2026): March, the month that
+# overspent the most, ran short and took money from the emergency fund for everyday costs.
+item('savings', 'From emergency fund: everyday costs', 'emergency', 'mbank', 80000, '2026-03-26', direction='withdrawal', purpose='everyday')
 
 budget = {
   'version': 2,
@@ -169,8 +172,9 @@ budget = {
   'items': sorted(items, key=lambda i: i['date']), 'rules': rules,
   'plans': {'groups': {'expenses': 350000, 'income': 980000, 'savings': 180000}},
   'monthPlans': {'2026-12': {'categories': {C['gifts']['id']: 0, C['groceries']['id']: 190000}, 'groups': {'expenses': 400000}}},
+  'openings': {'2026-01': 2500000},  # starts with 25 000 zł on 1 January (was added to the JSON by hand; now made here)
 }
 out = os.path.join(here, '..', 'src', 'budget', 'demo-budget.json')
 os.makedirs(os.path.dirname(out), exist_ok=True)
-json.dump(budget, open(out, 'w'), indent=1, ensure_ascii=False)
+json.dump(budget, open(out, 'w'), indent=2, ensure_ascii=False)
 print(len(items), 'items,', len(rules), 'rules ->', os.path.relpath(out))

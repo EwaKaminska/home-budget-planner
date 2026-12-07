@@ -94,7 +94,8 @@ const MOD = `window.__mod = (n) => { const e = performance.getEntriesByType('res
     if (!exp.count) { console.log('empty', M); await p.evaluate((w) => [...document.querySelectorAll('button')].find(b => b.innerText.trim() === w).click(), moves[step]); await sleep(250); continue; }
     if (exp.orphan) problems.push(`${M}: ${exp.orphan} items with a missing category`);
     // tiles
-    const tiles = await p.$$eval('section[aria-label="Month summary"] button', bs => bs.map(b => b.innerText.split('\n').filter(Boolean)));
+    // the warning's screen-reader line (savings used for everyday spending) isn't a number: skip it
+    const tiles = await p.$$eval('section[aria-label="Month summary"] button', bs => bs.map(b => b.innerText.split('\n').filter((l) => l && !/everyday spending/.test(l))));
     const bal = tiles[0];
     check(M, 'Balance tile now', num(bal[2]), exp.balanceNow);
     check(M, 'Balance tile forecast', Math.abs(num(bal[bal.length - 1])), Math.abs(exp.forecast));

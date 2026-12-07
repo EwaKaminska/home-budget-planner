@@ -1129,6 +1129,18 @@
       "done": true
     },
     {
+      "id": "i0398",
+      "group": "savings",
+      "title": "From emergency fund: everyday costs",
+      "categoryId": "c0018",
+      "placeId": "p0031",
+      "amount": 80000,
+      "date": "2026-03-26",
+      "done": true,
+      "direction": "withdrawal",
+      "purpose": "everyday"
+    },
+    {
       "id": "i0117",
       "group": "income",
       "title": "Side job: design project",
