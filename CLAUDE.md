@@ -1,0 +1,51 @@
+# Home budget planner v2: rules for Claude
+
+Read `PLAN.md` at the start of every session: it holds the current step, "Where we are" and every decision in force. `README.md` is for people (setup, features, structure). This file holds the standing rules of how we work; it stays in English.
+
+## How to work with the owner
+- The owner writes in Polish; reply in Polish.
+- She is a designer, not a developer: explain in plain words, with a short table or example; say which tool does what.
+- Work one step at a time (steps in `PLAN.md`). After each step: a short report, then wait for approval.
+- Ask one question at a time (AskUserQuestion), with a preview when choosing a layout. When she types "stop", stop at once and wait; tell her what was already changed.
+- If a request conflicts with the agreed model or an earlier decision, say so and ask before building.
+- If a source she gives can't be seen, open it in a browser or ask. Never continue on guesses. Figma links: read them with the Figma tools (screenshot + metadata).
+- After a change: a quick browser check matched to the size of the change; full checks at the end of a step or when saving, deleting or demo/own-data logic changes. Record decisions in `PLAN.md`.
+- Never ask for passwords or keys in the chat; guide service setup click by click. Keys go to `app/.env`, test passwords to `app/.env.test` (both ignored by git), typed by the owner herself.
+
+## Supabase
+- Claude writes the SQL, saved in the repo (`app/supabase/migrations/`, numbered, each run once). Claude copies it to the clipboard (`pbcopy`); the owner pastes it into a new SQL Editor tab and clicks Run.
+- Claude only reads through the Supabase connector (tables, advisors, counts) to check the result; never writes through it.
+- Every new table needs grants for `authenticated` (as in `20261207000002_grants.sql`), or the app can't use it.
+
+## Git
+- The repo is `v2-full-app/` (GitHub `EwaKaminska/home-budget-planner`, private, branch `main`). Author set for this repo only, with the GitHub noreply email.
+- Commit and push at the end of each approved step (and at sensible points inside a long step).
+- Tag milestones, not every commit: each approved step (`step-6a-approved`, `step-6b-approved`...) and a safe point right before a risky change (`before-supabase`, `before-login`, `v1.0` at launch). Push tags too (`git push --tags`).
+- Never commit: secrets (`.env`, `.env.*`), the Excel template (copyrighted) or the backup named `(4)`, real budget data, test screenshots (`app/*.png`).
+- End of an approved step (the moment for a `/clear`): before tagging, review the whole `PLAN.md`: remove what is no longer needed, add every new decision, replace superseded decisions with the current ones (no history kept there), update status and "Where we are", and check that nothing needed for the next step lives only in the conversation or a temporary folder (tests go to `app/tests/`). Update the status box and Roadmap in `README.md`. Then commit, tag, push, and give the owner a ready prompt to paste after `/clear` (project, the next step, ask one question at a time, start the dev server, reply in Polish).
+
+## Folders
+- `PLAN.backup.md`: `PLAN.md` as it was before the cleanup on 6 Dec 2026. Don't read it unless the owner asks.
+- `html-prototype/`: steps 2-4. Reference for login, registration, onboarding, old tour. One file, opens with a double-click. Tests in `html-prototype/tests/` (`check.cjs`, `tour.cjs`; run with puppeteer-core from a temporary folder: `node check.cjs <path to index.html>`).
+- `demo-data/`: the old demo budget, kept for `html-prototype/`. The v2 demo `app/src/budget/demo-budget.json` was made from it by `app/scripts/make-demo-v2.py`.
+- `app/supabase/`: the database: `migrations/` (SQL run once each in the SQL Editor, in order), `tests/rls_check.sql` (rules check, run any time, all PASS), `RESTORE.md` (owner's guide to restore a deleted account).
+- `app/`: the Vue app. Run `cd app && npm run dev`, open http://localhost:5173/. Design system page: http://localhost:5173/design-system (dev only; `?theme=light|dark`). shadcn-vue style vega, base color stone, Lucide icons.
+- `app/src`: `i18n/en.ts` texts; `budget/` model (`types.ts` incl. `GROUP_FEATURES`), store with localStorage, totals, openings and demo (`store.ts`), money and formulas (`money.ts`), dates, recurrence; `month/` the Month page; `components/` own components (Picker, AmountInput, RepeatEditor, InfoTip, toasts, `icons.ts`); `settings/` the Settings page; `year/` the Year page; `tour/` the tour and start window; `auth/` login screens; `AppShell.vue` header, menu, demo bar, page switch.
+- `../v1-simple-html`: the old app. Never change it.
+
+## Code rules
+- All UI text lives in `app/src/i18n/en.ts`; no text inside components.
+- Colors: code uses only role classes from `app/src/style.css` (never a Tailwind palette class or a hex). After any color change, check the contrast table on `/design-system`.
+- Icons: Lucide only, imported through `src/components/icons.ts`.
+- Group behavior: change `GROUP_FEATURES` in `app/src/budget/types.ts`; don't add special entities per transaction type.
+- reka-ui marks state with `data-state` (mapped in `style.css`). After `npx shadcn-vue add`: make sure it added no color variables or `@theme` lines, and replace any Tailwind palette class with a role.
+
+## Checks
+- `npx vue-tsc -b` and `npm run build` must pass (run inside `app/`).
+- Browser checks: puppeteer-core with the local Chrome, from a temporary folder (`npm i puppeteer-core` there); the scripts are kept in `app/tests/` (copy them to that folder, dev server running). They log in a test account `t` through localStorage, so its keys end with `:t`.
+  - `audit.cjs [width]` numbers audit (`SCENARIO=unpaid` adds unpaid items in past months), `flow.cjs [width]` Settings click-through, `plan.cjs [width]` plan moving on delete, `cvd.cjs` color blindness, `tabs.cjs` phone tabs, `yearcheck.cjs` Year numbers, `auth.cjs [width]` login screens, accounts and old-data move, `tour.cjs [width] [height]` the tour, `start.cjs [width] [height]` the start window.
+  - Full checks = all of them: `tour.cjs` at 1440×900, 1024×768, 768×1024, 390×844, 360×640; `start.cjs` at 1440, 390, 360; `auth.cjs` at 1440 and 390; `audit.cjs`, `flow.cjs`, `plan.cjs` at 1440, 1024, 390; plus screenshots at 1440, 1024, 768 and 390/360 px, light and dark; no console errors.
+  - In zsh pass width and height as separate words (`node tour.cjs 390 844`), not one quoted string.
+  - Store from a test: the page loads `/src/<name>.ts` twice (HMR `?t=`), so take the earliest loaded one (helper `__mod` in the scripts); return plain objects from `page.evaluate`, not reactive ones.
+  - Load demo data with the "See an example budget" button; prefs live in localStorage `hbp-v2-prefs`.
+- If the dev server shows errors after packages change, delete `node_modules/.vite` and restart it.
