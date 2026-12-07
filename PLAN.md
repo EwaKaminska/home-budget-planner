@@ -11,7 +11,7 @@ This file holds the current state and the decisions in force. Superseded decisio
 | 4 | Onboarding with a rerun button (HTML prototype) | Done |
 | 5 | Vue 3 + Vite + TypeScript + Tailwind CSS + shadcn-vue project and a design system page (`/design-system`), light and dark; approve | Done, approved (7 Dec 2026) |
 | 6a | New budget model: clickable prototype of Month, Year, Settings and demo in the Vue app (data in the browser, no login), in three parts (1 Month; 2 Settings; 3 Year and demo); owner clicks through each part; approve | Done, approved (7 Dec 2026), tag `step-6a-approved` |
-| 6b | Move login, registration and onboarding onto components; new tour; approve | Next |
+| 6b | Move login, registration and onboarding onto components; new tour; approve | In progress (decisions below), part 1 |
 | 7 | GitHub repository (moved before the Year fixes by the owner, 7 Dec 2026) | Done: https://github.com/EwaKaminska/home-budget-planner (private), branch `main` |
 | 8 | Supabase database with row level security | |
 | 9 | Email login: register, confirm, log in, reset password | |
@@ -24,6 +24,16 @@ This file holds the current state and the decisions in force. Superseded decisio
 - Step 6a done and approved by the owner: Month, Settings, Year and demo (tag `step-6a-approved`). Step 7 (GitHub repository) was moved earlier and is done.
 - Next: step 6b (login, registration and onboarding onto components; new tour). Start by asking the owner one question at a time. `html-prototype/` is the reference.
 - Brand colors: keep the current ones (owner, 6 Dec 2026); she may change them later, not a priority now.
+
+## Step 6b decisions (7 Dec 2026, in progress)
+- Login screens layout (owner): two columns as in `html-prototype/`: left a brand side (app name, line "Plan the month before you spend it.", a sample Balance tile from the new model); right the form; the light/dark button top right. Phones: the form only, app name on top.
+- Scope (owner): every screen of the prototype, simulated (nothing sent, any email logs in, passwords never saved): Log in, Create account, Check your email (resend with 30 s wait), Reset your password, Check your email (reset), Set a new password, "Continue with Google" (a window, then a made-up account), and the test emails that show errors (wrong@, unconfirmed@, offline@example.com), with a "Prototype" note. Step 9 then only connects the server.
+- Tour (owner): the full version, 13 steps on demo data, then "You're ready": 1 Welcome (center) · 2 Month nav · 3 Balance tile · 4 Expenses tile · 5 Items | Categories switch (plans per category) · 6 Plan cell (change the plan for one month) · 7 "+ Add transaction" · 8 Repeat icon (repeating bills are created for you) · 9 Status circle (tick when paid) · 10 Still to pay · 11 Chart box (Structure / Balance) · 12 Year in the menu · 13 Avatar → Settings (categories, places, goals). Texts to be written for the new model (old Planned / Actual texts are dropped).
+- Onboarding order (owner): first login → the tour starts by itself → after it (finished or skipped with "Skip tour") a short start: Currency (PLN / EUR / USD) and "How much money do you have today?" (sets this month's start balance; can be skipped, changed later). The tour (Balance tile step) shows first why we ask. Only once per account; "Take the tour again" does not ask again.
+- Start window (owner): a modal (an exception to the windows rule), centered over the person's own empty month, dimmed behind it: "Let's start your budget", Currency (PLN / EUR / USD), "How much money do you have today?" (amount field, formulas allowed), "December starts with this. You can change it later.", Skip and Save; × and Esc = Skip. Skipping also means don't ask again. After Save the Balance tile shows the amount. Phones: full width.
+- Data per account (owner): until step 9 everything stays in this browser, one budget, preferences and profile per email (like after step 9). A new email starts empty and gets the tour and the start window; the budget saved in step 6a goes to the first account that logs in. The session is remembered in this browser; Log out returns to Log in.
+- Parts (Claude, to approve): 1 login screens and accounts (all auth screens, per-account data, Log out in the avatar menu); 2 the tour (13 steps, popover with spotlight on computers, bottom sheet on phones as decided, "Take the tour again"); 3 the start window, the design system's "Must fix" items for forms, full checks. Owner clicks through after each part.
+- Texts (Claude, to approve): taken from the prototype where they still fit; tour texts written new for the model; owner reviews them in the click-through.
 
 ## Checks done (6 Dec 2026)
 - Numbers audit: a script (puppeteer) compares every number on the Month page with sums computed straight from the raw items, for 15 demo months (Feb 2027 back to Jan 2026), at 1440, 1024 and 390 px: Balance tile and popover (opening, came in, went out, now, forecast), each group tile and popover (paid, to pay, total, plan, left / over), section totals, Categories view (header and every row: total, plan, left; rows add up to the group), Still to pay, donut legend (Total and Paid, percents add up to 100) and Balance chart (start, today, end). All match. Also with unpaid items and a corrected opening in past months.
@@ -123,7 +133,7 @@ Sections and rows
 - Deleting: no window, a message "Deleted · Undo". A repeating item first asks in the row: "Only this one / This and all future ones / Cancel".
 - Category, place and goal pickers have search and "+ Add …". Amount fields accept formulas (+ − * / and brackets, comma or dot); on leaving: the result, on entering again: the formula; a wrong formula is clearly marked.
 - Amount format follows the currency: PLN "1 234,56 zł", EUR "1 234,56 €", USD "$1,234.56".
-- Windows (modals) only for: deleting a category, place or goal that items use; Delete account; restoring a backup.
+- Windows (modals) only for: deleting a category, place or goal that items use; Delete account; restoring a backup; the one-time start window after the first tour (step 6b).
 
 Rejected ideas (6 Dec 2026; don't propose again): one merged list for all groups, Plan/Track modes, tiles as tabs, "Safe to spend" as the big Balance number, an "Only to pay" filter over the lists (the Still to pay card covers it), a separate Plan table in the right column, icon-only figures (Σ ◎ =) in the Categories header, the form layout Title Amount Status / Date Category Place / Goal Note (tried from Figma, owner went back).
 
