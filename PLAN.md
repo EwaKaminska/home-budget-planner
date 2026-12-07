@@ -192,4 +192,5 @@ Owner: start with an overview of the year (option 1); later, as their own sectio
 - If a request conflicts with the agreed model or an earlier decision, say so and ask before building.
 - If a source she gives can't be seen, open it in a browser or ask. Never continue on guesses. Figma links: read them with the Figma tools (screenshot + metadata).
 - After a change: a quick browser check matched to the size of the change; full checks at the end of a step or when saving, deleting or demo/own-data logic changes. Record decisions here.
+- Git (owner, 7 Dec 2026): commit and push at the end of each approved step (and at sensible points inside a long step). Tag milestones, not every commit: each approved step (`step-6a-approved`, `step-6b-approved`...) and a safe point right before a risky change (`before-supabase` before step 8, `before-login` before step 9, `v1.0` at launch). Push tags too (`git push --tags`). No tag for the first commit.
 - Short report after each step, then wait for approval. Never ask for passwords; guide service setup click by click.
