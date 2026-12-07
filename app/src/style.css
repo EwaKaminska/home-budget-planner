@@ -33,6 +33,9 @@
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
+  --color-brand-side: var(--brand-side);
+  --color-brand-side-foreground: var(--brand-side-foreground);
+  --color-brand-side-muted: var(--brand-side-muted);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
@@ -200,6 +203,9 @@
   --primary-foreground: var(--white);
   --secondary: var(--plum-100);
   --secondary-foreground: var(--neutral-950);
+  --brand-side: var(--plum-100); /* login screens, left side (step 6b) */
+  --brand-side-foreground: var(--neutral-950);
+  --brand-side-muted: var(--neutral-700); /* muted-foreground fails on plum-100 (4.48) */
   --muted: var(--neutral-100);
   --muted-foreground: var(--neutral-600);
   --accent: var(--plum-100);
@@ -244,6 +250,9 @@
   --primary-foreground: var(--plum-950);
   --secondary: var(--plum-900);
   --secondary-foreground: var(--neutral-50);
+  --brand-side: var(--plum-950); /* owner, 7 Dec 2026 */
+  --brand-side-foreground: var(--neutral-50);
+  --brand-side-muted: var(--neutral-300);
   --muted: var(--neutral-800);
   --muted-foreground: var(--neutral-300);
   --accent: var(--plum-900);

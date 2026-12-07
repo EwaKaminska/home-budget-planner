@@ -88,13 +88,13 @@ const link = 'text-primary font-medium underline underline-offset-4 hover:decora
 
 <template>
   <div class="relative grid min-h-dvh lg:grid-cols-2">
-    <!-- brand side (computers): design system plum (secondary), content centered in the column so it never sits on the edge -->
-    <aside class="bg-secondary text-secondary-foreground hidden px-12 py-10 lg:flex xl:px-24" aria-hidden="true">
+    <!-- brand side (computers): role brand-side (plum-100 light, plum-950 dark), content centered in the column so it never sits on the edge -->
+    <aside class="bg-brand-side text-brand-side-foreground hidden px-12 py-10 lg:flex xl:px-24" aria-hidden="true">
       <div class="mx-auto flex w-full max-w-lg flex-col justify-between gap-10">
         <p class="font-semibold">{{ t('app.name') }}</p>
         <div>
           <p class="text-4xl leading-tight font-semibold tracking-tight text-balance xl:text-[44px]">{{ t('auth.brandLine') }}</p>
-          <p class="text-muted-foreground mt-4 max-w-[44ch] text-base">{{ t('auth.brandLead') }}</p>
+          <p class="text-brand-side-muted mt-4 max-w-[44ch] text-base">{{ t('auth.brandLead') }}</p>
 
           <!-- sample month: Balance now, end of month, where the money goes (group colors) -->
           <div class="bg-card text-card-foreground mt-8 rounded-xl border p-5 shadow-lg shadow-black/5">

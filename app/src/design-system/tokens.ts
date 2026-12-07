@@ -76,6 +76,8 @@ const pairs: { fg: string; bg: string; min: number; use: string; tint?: number }
   { fg: 'primary', bg: 'background', min: 4.5, use: 'Link' },
   { fg: 'primary', bg: 'card', min: 4.5, use: 'Link on a card' },
   { fg: 'secondary-foreground', bg: 'secondary', min: 4.5, use: 'Secondary button' },
+  { fg: 'brand-side-foreground', bg: 'brand-side', min: 4.5, use: 'Login screens: brand side text' },
+  { fg: 'brand-side-muted', bg: 'brand-side', min: 4.5, use: 'Login screens: brand side lead' },
   { fg: 'destructive', bg: 'card', min: 4.5, use: 'Error text' },
   { fg: 'destructive', bg: 'card', min: 4.5, use: 'Delete button (10% red tint)', tint: 0.1 },
   { fg: 'input', bg: 'background', min: 3, use: 'Field border' },

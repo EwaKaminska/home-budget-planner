@@ -51,6 +51,7 @@ const colorGroups = [
       { name: 'primary', use: 'Main button, links, checked controls' },
       { name: 'primary-foreground', use: 'Text on primary' },
       { name: 'secondary', use: 'Secondary button, hover fill' },
+      { name: 'brand-side', use: 'Login screens, left side (plum-950 in dark)' },
       { name: 'ring', use: 'Keyboard focus outline' },
       { name: 'overlay', use: 'Dims the page behind windows (with opacity)' },
       { name: 'destructive', use: 'Errors, over plan, Delete' },
