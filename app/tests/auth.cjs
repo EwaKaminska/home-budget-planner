@@ -118,6 +118,25 @@ const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) fails++
   await sleep(200);
   ok(before !== await p.evaluate(() => document.documentElement.classList.contains('dark')), 'theme button works on Log in');
   await shot('login-theme');
+  // the light/dark button is one choice for this browser: login screens and app stay in step (owner, 7 Dec 2026)
+  const dark = () => p.evaluate(() => document.documentElement.classList.contains('dark'));
+  const onLogin = await dark();
+  await type('email', 'ewa@example.com'); await type('password', 'x'); await submit();
+  await closeTour();
+  ok(await dark() === onLogin, 'theme from the login screen stays after login');
+  const toggled = await p.evaluate(() => { const b = [...document.querySelectorAll('header button')].find((x) => /theme/i.test(x.textContent)); b.click(); return true; });
+  await sleep(200);
+  const inApp = await dark();
+  ok(toggled && inApp !== onLogin, 'theme button inside the app');
+  await p.reload(); await sleep(500);
+  ok(await dark() === inApp, 'theme kept after reload');
+  await closeTour(); await p.click('header button.rounded-full'); await sleep(300);
+  await clickText('Log out', '[role=menuitem]'); await sleep(400);
+  ok(await dark() === inApp, 'theme kept after Log out');
+  await type('email', 'other@example.com'); await type('password', 'x'); await submit();
+  ok(await dark() === inApp, 'another account opens in the same theme');
+  await closeTour(); await p.click('header button.rounded-full'); await sleep(300);
+  await clickText('Log out', '[role=menuitem]'); await sleep(400);
   // back/forward between login screens
   await clickText('Create an account'); await sleep(200);
   await p.goBack(); await sleep(300);

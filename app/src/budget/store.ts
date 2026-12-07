@@ -98,8 +98,7 @@ export type SectionView = 'items' | 'categories'
 /** Structure chart: what it counts (owner, 6 Dec 2026). Total = paid + to pay, as the Total column and section headers. */
 export type StructureScope = 'paid' | 'total'
 interface Prefs {
-  theme: ThemeChoice // default, set in Settings
-  themeNow?: 'light' | 'dark' // the header button, remembered in this browser
+  theme: ThemeChoice // default, set in Settings (per account)
   chartNow?: ChartView
   currency: Currency
   sectionView: Partial<Record<Group, SectionView>> // remembered per section; default items
@@ -109,10 +108,20 @@ const prefsDefault: Prefs = { theme: 'system', currency: 'PLN', sectionView: {} 
 const readPrefs = (): Prefs => {
   const p = { ...prefsDefault, sectionView: {}, ...JSON.parse(localStorage.getItem(keyOf(PREFS_KEY)) || '{}') }
   // settings that no longer exist
-  for (const k of ['chartDefault', 'planFolded']) delete (p as unknown as Record<string, unknown>)[k]
+  for (const k of ['chartDefault', 'planFolded', 'themeNow']) delete (p as unknown as Record<string, unknown>)[k]
   if (p.chartNow !== 'balance') p.chartNow = 'structure'
   return p
 }
+// The header's light/dark button (owner, 7 Dec 2026): one choice for this browser, the same on the login screens and
+// inside the app, whoever is logged in. Older versions kept it in the preferences: taken from there once.
+const THEME_KEY = 'hbp-v2-theme-now'
+type ThemeNow = 'light' | 'dark'
+const oldThemeNow = (JSON.parse(localStorage.getItem(PREFS_KEY) || '{}') as { themeNow?: ThemeNow }).themeNow
+const themeNow = ref<ThemeNow | undefined>((localStorage.getItem(THEME_KEY) as ThemeNow | null) ?? oldThemeNow)
+watch(themeNow, (v) => (v ? localStorage.setItem(THEME_KEY, v) : localStorage.removeItem(THEME_KEY)), { immediate: true })
+/** Settings › Theme: choosing a default drops the button's choice, so it shows at once. */
+export const clearThemeNow = () => (themeNow.value = undefined)
+
 export const prefs = reactive<Prefs>(readPrefs())
 watch(prefs, () => localStorage.setItem(keyOf(PREFS_KEY), JSON.stringify(prefs)), { deep: true })
 
@@ -120,10 +129,10 @@ const systemDark = window.matchMedia('(prefers-color-scheme: dark)')
 const systemIsDark = ref(systemDark.matches)
 systemDark.addEventListener('change', (e) => (systemIsDark.value = e.matches))
 export const isDark = computed(() =>
-  prefs.themeNow ? prefs.themeNow === 'dark' : prefs.theme === 'dark' || (prefs.theme === 'system' && systemIsDark.value),
+  themeNow.value ? themeNow.value === 'dark' : prefs.theme === 'dark' || (prefs.theme === 'system' && systemIsDark.value),
 )
 watch(isDark, (dark) => document.documentElement.classList.toggle('dark', dark), { immediate: true })
-export const toggleTheme = () => (prefs.themeNow = isDark.value ? 'light' : 'dark')
+export const toggleTheme = () => (themeNow.value = isDark.value ? 'light' : 'dark')
 export const chartView = computed({
   get: () => prefs.chartNow ?? 'structure',
   set: (v: ChartView) => (prefs.chartNow = v),
@@ -137,10 +146,10 @@ export const budget = computed<Budget>(() => demo.value ?? mine.value)
 // logged out nothing is saved, so the old (step 6a) budget is never overwritten before an account claims it
 watch(mine, (b) => account && localStorage.setItem(keyOf(BUDGET_KEY), JSON.stringify(b)), { deep: true })
 
-/** Opens another account's data (or the logged-out state with ''). The theme chosen on the login screens
- * carries over when the account hasn't chosen one. Writes happen through the watchers, under the new keys. */
+/** Opens another account's data (or the logged-out state with ''). Writes happen through the watchers, under the new
+ * keys. Logging out keeps the account's default theme on the login screens, so the look doesn't jump. */
 export function switchStoreAccount(id: string) {
-  const themeNow = prefs.themeNow
+  const theme = prefs.theme
   account = id
   demo.value = null
   undoCopy = null
@@ -148,7 +157,7 @@ export function switchStoreAccount(id: string) {
   const next = readPrefs()
   for (const k of Object.keys(prefs)) delete (prefs as unknown as Record<string, unknown>)[k]
   Object.assign(prefs, next)
-  if (!prefs.themeNow && themeNow && !localStorage.getItem(keyOf(PREFS_KEY))) prefs.themeNow = themeNow
+  if (!id) prefs.theme = theme
 }
 /** Storage keys of one account, for moving the step 6a data and for deleting an account. */
 export const storeKeys = (id: string) => [`${BUDGET_KEY}:${id}`, `${PREFS_KEY}:${id}`]

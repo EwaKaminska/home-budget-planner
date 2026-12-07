@@ -7,7 +7,7 @@ import { Label } from '@/components/ui/label'
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
 import { showToast } from '@/components/toast'
 import { t } from '@/i18n'
-import { prefs } from '@/budget/store'
+import { clearThemeNow, prefs } from '@/budget/store'
 import type { ThemeChoice } from '@/budget/store'
 import type { Currency } from '@/budget/money'
 
@@ -20,7 +20,7 @@ const currency = computed({
 })
 const theme = computed({
   get: () => prefs.theme,
-  set: (v: ThemeChoice) => { prefs.theme = v; delete prefs.themeNow; saved() },
+  set: (v: ThemeChoice) => { prefs.theme = v; clearThemeNow(); saved() },
 })
 const card = 'bg-card text-card-foreground rounded-lg border p-4'
 const title = 'text-sm font-semibold'
