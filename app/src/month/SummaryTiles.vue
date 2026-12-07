@@ -181,7 +181,7 @@ const small = 'text-muted-foreground text-xs leading-3.5 font-semibold tabular-n
   <section :aria-label="t('month.tiles')">
     <ul class="flex flex-col gap-1.5 sm:grid sm:grid-cols-3 sm:gap-2 lg:grid-cols-6">
       <!-- Balance -->
-      <li>
+      <li data-tour="tile-balance">
         <Popover :open="openTile === 'balance'" @update:open="(v: boolean) => setOpen('balance', v)">
           <PopoverTrigger as-child>
             <button
@@ -267,7 +267,7 @@ const small = 'text-muted-foreground text-xs leading-3.5 font-semibold tabular-n
         </Popover>
       </li>
 
-      <li v-for="tile in tiles" :key="tile.group">
+      <li v-for="tile in tiles" :key="tile.group" :data-tour="`tile-${tile.group}`">
         <Popover :open="openTile === tile.group" @update:open="(v: boolean) => setOpen(tile.group, v)">
           <PopoverTrigger as-child>
             <button

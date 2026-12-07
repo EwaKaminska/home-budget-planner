@@ -23,6 +23,8 @@ const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) fails++
   const type = async (id, v) => { await p.$eval('#' + id, (e) => { e.value = ''; e.dispatchEvent(new Event('input', { bubbles: true })); }); await p.type('#' + id, v); };
   const submit = async () => { await p.click('form button[type=submit]'); await sleep(800); };
   const shot = (n) => p.screenshot({ path: `auth-${n}-${W}.png` });
+  // a new account gets the tour (tests/tour.cjs); close it before using the page
+  const closeTour = async () => { await sleep(900); if (await p.$('dialog[open]')) { await p.keyboard.press('Escape'); await sleep(400); } };
 
   // an old (step 6a) budget in the browser, to check it goes to the first account
   await p.goto('http://localhost:5173/');
@@ -70,7 +72,7 @@ const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) fails++
   await p.reload(); await sleep(400);
   ok(!!(await p.$('header')), 'reload keeps you logged in');
   // account menu: name, email, Log out
-  await p.click('header button.rounded-full'); await sleep(300);
+  await closeTour(); await p.click('header button.rounded-full'); await sleep(300);
   t = await text();
   ok(t.includes('Ewa Test') && t.includes('ewa@example.com'), 'account menu shows name and email');
   await shot('menu');
@@ -81,13 +83,13 @@ const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) fails++
   await type('email', 'other@example.com'); await type('password', 'x'); await submit();
   ok(await p.evaluate(() => JSON.parse(localStorage.getItem('hbp-v2-budget:' + localStorage.getItem('hbp-v2-session')) || '{"items":[]}').items.length === 0), 'new email: empty budget');
   ok(!(await text()).includes('Old item'), 'new email does not see the old item');
-  await p.click('header button.rounded-full'); await sleep(300);
+  await closeTour(); await p.click('header button.rounded-full'); await sleep(300);
   await clickText('Log out', '[role=menuitem]'); await sleep(400);
 
   // the first account again: its data is back
   await type('email', 'EWA@example.com'); await type('password', 'x'); await submit();
   ok(await p.evaluate(() => JSON.parse(localStorage.getItem('hbp-v2-budget:' + localStorage.getItem('hbp-v2-session'))).items.some((i) => i.title === 'Old item')), 'same email (other case) opens the same budget');
-  await p.click('header button.rounded-full'); await sleep(300);
+  await closeTour(); await p.click('header button.rounded-full'); await sleep(300);
   await clickText('Log out', '[role=menuitem]'); await sleep(400);
 
   // forgot → sent → reset → login notice
@@ -109,7 +111,7 @@ const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) fails++
   ok(!!(await p.$('header')), 'Google logs in');
 
   // theme button on the login screen
-  await p.click('header button.rounded-full'); await sleep(300);
+  await closeTour(); await p.click('header button.rounded-full'); await sleep(300);
   await clickText('Log out', '[role=menuitem]'); await sleep(400);
   const before = await p.evaluate(() => document.documentElement.classList.contains('dark'));
   await p.click('main ~ button, button.absolute');

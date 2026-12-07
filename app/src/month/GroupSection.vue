@@ -90,14 +90,14 @@ const dot: Record<Group, string> = { income: 'bg-income', expenses: 'bg-expenses
 </script>
 
 <template>
-  <section ref="root" class="bg-card text-card-foreground rounded-lg border" :aria-labelledby="`sec-${group}`">
+  <section ref="root" class="bg-card text-card-foreground rounded-lg border" :aria-labelledby="`sec-${group}`" :data-tour="`section-${group}`">
     <header class="border-b px-4 py-2.5">
       <div class="flex flex-wrap items-start gap-x-2 gap-y-1">
       <!-- name + switch stay on one line, centered with each other -->
       <div class="flex min-h-7 items-center gap-2">
       <span class="size-2.5 shrink-0 rounded-full" :class="dot[group]" aria-hidden="true" />
       <h2 :id="`sec-${group}`" class="text-base font-semibold">{{ t(`groups.${group}`) }}</h2>
-      <div v-if="has(group, 'plan')" class="bg-muted ml-2 inline-flex rounded-md p-0.5" role="radiogroup" :aria-label="t('section.view', { group: t(`groups.${group}`) })">
+      <div v-if="has(group, 'plan')" class="bg-muted ml-2 inline-flex rounded-md p-0.5" role="radiogroup" :aria-label="t('section.view', { group: t(`groups.${group}`) })" data-tour="view-switch">
         <button
           v-for="v in views"
           :key="v"

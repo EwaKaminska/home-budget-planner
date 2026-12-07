@@ -99,10 +99,10 @@ const otherMonths = computed(() => monthsWithItems.value.filter((m) => m !== mon
     <!-- computers: the month row sticks under the app header, "+ Add transaction" at its right end (owner, 6 Dec 2026) -->
     <!-- -mt-2/py-2 so the sticky row has its own background around it; mb-1 + its bottom padding = the usual 12 px gap
          (a negative bottom margin made it cover the tiles' top edge) -->
-    <div ref="nav" class="bg-background z-20 -mt-2 mb-1 py-2 md:sticky" :style="navStyle">
+    <div ref="nav" class="bg-background z-20 -mt-2 mb-1 py-2 md:sticky" :style="navStyle" data-tour-sticky>
       <MonthNav v-model:month="month">
         <!-- "+ Add transaction" at the top from 768 px, on its own threshold, not the right column's (owner, 6 Dec 2026) -->
-        <AddMenu class="hidden md:inline-flex" @add="addFirst($event, true)" />
+        <AddMenu class="hidden md:inline-flex" data-tour="add" @add="addFirst($event, true)" />
       </MonthNav>
     </div>
 
@@ -147,13 +147,13 @@ const otherMonths = computed(() => monthsWithItems.value.filter((m) => m !== mon
       <!-- Right column: chart, then "Still to pay" (owner, 6 Dec 2026). Phones: Still to pay above the lists, the chart last
            (the wrapper dissolves into the grid there, so each box takes its own place). -->
       <div ref="column" class="contents lg:order-2 lg:block lg:space-y-3" :style="columnStyle">
-        <ChartBox :month="month" class="order-3 lg:order-none" />
-        <StillToPay :month="month" class="order-1 lg:order-none" @go-to="goTo" />
+        <ChartBox :month="month" class="order-3 lg:order-none" data-tour="chart" />
+        <StillToPay :month="month" class="order-1 lg:order-none" data-tour="still-to-pay" @go-to="goTo" />
       </div>
     </div>
     <!-- phones and tablets: the same button sticks to the bottom right -->
     <div class="fixed right-4 bottom-4 z-30 md:hidden">
-      <AddMenu side="top" class="shadow-lg" @add="addFirst($event, true)" />
+      <AddMenu side="top" class="shadow-lg" data-tour="add" @add="addFirst($event, true)" />
     </div>
   </div>
 </template>

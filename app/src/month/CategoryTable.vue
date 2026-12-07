@@ -52,7 +52,7 @@ const sub = 'col-span-full grid grid-cols-subgrid'
             <span role="cell" class="col-span-full min-w-0 break-words md:col-span-1">{{ r.name }}</span>
             <span role="cell" class="min-w-0 md:pr-4"><ProgressBar :row="r" /></span>
             <span role="cell" class="text-right tabular-nums">{{ money(r.used) }}</span>
-            <span role="cell"><PlanCell :row="r" :month="month" :keep-slot="slot" /></span>
+            <span role="cell" data-tour="plan"><PlanCell :row="r" :month="month" :keep-slot="slot" /></span>
             <span role="cell" class="text-right tabular-nums" :class="(leftOf(r) ?? 0) < 0 && 'text-destructive'">
               <template v-if="leftOf(r) !== undefined">{{ money(leftOf(r)!) }}</template>
               <span v-else class="text-muted-foreground" :aria-label="t('cats.noPlan')">–</span>

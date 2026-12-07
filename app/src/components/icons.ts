@@ -30,6 +30,7 @@ export {
   TagsIcon,
   WalletIcon,
   CircleCheckIcon,
+  CompassIcon,
   CopyIcon,
   FlagIcon,
   RepeatIcon,

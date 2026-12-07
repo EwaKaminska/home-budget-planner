@@ -29,7 +29,7 @@ const wide = window.matchMedia('(min-width: 640px)').matches
 </script>
 
 <template>
-  <nav class="flex w-full flex-wrap items-center gap-x-2 gap-y-2" :aria-label="monthLong(month)">
+  <nav class="flex w-full flex-wrap items-center gap-x-2 gap-y-2" :aria-label="monthLong(month)" data-tour="month-nav">
     <div class="flex w-full items-center gap-1.5 sm:w-auto sm:gap-2">
       <label class="sr-only" for="pick-month">{{ t('month.monthPicker') }}</label>
       <NativeSelect

@@ -1,19 +1,21 @@
 <script setup lang="ts">
 // The app frame: header (home, Month · Year, light/dark, account menu), the demo bar, the page, and messages.
 // Pages switch by the address (/, /year, /settings). Login is simulated until step 9 (budget/account.ts).
-import { computed, ref } from 'vue'
+import { computed, nextTick, onMounted, ref } from 'vue'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { TooltipProvider } from '@/components/ui/tooltip'
-import { EyeIcon, HouseIcon, LogOutIcon, MoonIcon, SettingsIcon, SunIcon, UserIcon } from '@/components/icons'
+import { CompassIcon, EyeIcon, HouseIcon, LogOutIcon, MoonIcon, SettingsIcon, SunIcon, UserIcon } from '@/components/icons'
 import ToastHost from '@/components/ToastHost.vue'
 import { t } from '@/i18n'
 import { closeDemo, demoMode, isDark, openDemo, toggleTheme } from '@/budget/store'
 import { thisMonth } from '@/budget/dates'
 import { profile } from '@/budget/profile'
-import { logOut } from '@/budget/account'
+import { clearTourPending, logOut, tourPending } from '@/budget/account'
+import TourLayer from '@/tour/TourLayer.vue'
+import { setTourHost, startTour } from '@/tour/tour'
 import { auth } from '@/auth/authState'
 import MonthView from '@/month/MonthView.vue'
 import SettingsView from '@/settings/SettingsView.vue'
@@ -42,6 +44,14 @@ function viewDemo() {
   openDemo()
   home()
 }
+// The tour runs on the Month page of the current month; it starts by itself once per account, in this tab only.
+setTourHost(home)
+onMounted(async () => {
+  if (!tourPending()) return
+  clearTourPending()
+  await nextTick()
+  startTour(true)
+})
 function leave() {
   auth.notice = t('auth.loggedOut')
   logOut()
@@ -59,7 +69,7 @@ const nav = computed(() => [
 <template>
   <TooltipProvider>
     <div class="min-h-dvh">
-      <header class="bg-background/95 sticky top-0 z-30 border-b backdrop-blur">
+      <header class="bg-background/95 sticky top-0 z-30 border-b backdrop-blur" data-tour-sticky>
         <div class="mx-auto flex h-14 max-w-7xl items-center gap-2 px-4">
           <a href="/" class="mr-2 flex items-center gap-2 font-semibold" :aria-label="t('app.home')" @click.prevent="home">
             <HouseIcon class="size-5" aria-hidden="true" />
@@ -71,6 +81,7 @@ const nav = computed(() => [
               :key="n.id"
               :href="n.id === 'month' ? '/' : `/${n.id}`"
               :aria-current="page === n.id ? 'page' : undefined"
+              :data-tour="`nav-${n.id}`"
               class="text-muted-foreground hover:text-foreground aria-[current=page]:bg-muted aria-[current=page]:text-foreground focus-visible:ring-ring/50 rounded-md px-3 py-1.5 text-sm font-medium outline-none focus-visible:ring-3"
               @click.prevent="go(n.id)"
             >
@@ -85,7 +96,7 @@ const nav = computed(() => [
             </Button>
             <DropdownMenu>
               <DropdownMenuTrigger as-child>
-                <Button variant="outline" size="icon" class="overflow-hidden rounded-full">
+                <Button variant="outline" size="icon" class="overflow-hidden rounded-full" data-tour="avatar">
                   <img v-if="profile.photo" :src="profile.photo" alt="" class="size-full object-cover" />
                   <UserIcon v-else />
                   <span class="sr-only">{{ t('header.account') }}</span>
@@ -100,6 +111,7 @@ const nav = computed(() => [
                 <DropdownMenuItem @select="go('settings')"><SettingsIcon />{{ t('header.settings') }}</DropdownMenuItem>
                 <DropdownMenuItem v-if="!demoMode" @select="viewDemo"><EyeIcon />{{ t('header.viewDemo') }}</DropdownMenuItem>
                 <DropdownMenuItem v-else @select="leaveDemo"><EyeIcon />{{ t('header.backToMine') }}</DropdownMenuItem>
+                <DropdownMenuItem @select="startTour()"><CompassIcon />{{ t('tour.again') }}</DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem @select="leave"><LogOutIcon />{{ t('header.logOut') }}</DropdownMenuItem>
               </DropdownMenuContent>
@@ -120,6 +132,7 @@ const nav = computed(() => [
         <YearView v-else v-model:month="month" @open-month="openMonth" />
       </main>
       <ToastHost />
+      <TourLayer />
     </div>
   </TooltipProvider>
 </template>

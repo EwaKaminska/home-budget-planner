@@ -62,6 +62,9 @@ const iconBtn =
   </div>
   <div
     v-else
+    data-tour="row"
+    :data-repeat="rule ? 'yes' : undefined"
+    :data-open="has(item.group, 'status') && !item.done ? 'yes' : undefined"
         :class="['group/row hover:bg-muted/60 focus-within:bg-muted/60 relative grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-x-3 gap-y-1 rounded-md px-2 py-2 md:py-1.5', itemCols]"
       >
         <span class="text-muted-foreground hidden text-sm tabular-nums md:block">{{ dateNumeric(item.date) }}</span>
@@ -114,6 +117,7 @@ const iconBtn =
           :title="t(item.done ? `status.done.${way}` : `status.open.${way}`)"
           :aria-label="t(item.done ? `status.markOpen.${way}` : `status.markDone.${way}`, { title: item.title })"
           :aria-pressed="item.done"
+          data-tour="status"
           @click.stop="emit('toggle')"
         >
           <CircleCheckIcon v-if="item.done" class="text-done size-5" aria-hidden="true" />
