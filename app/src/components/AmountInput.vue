@@ -5,6 +5,7 @@ import { computed, ref, watch } from 'vue'
 import { cn } from 'cn'
 import { formatMoney, isFormula, parseAmount, plainAmount } from '@/budget/money'
 import { prefs } from '@/budget/store'
+import type { Currency } from '@/budget/money'
 import { t } from '@/i18n'
 
 const props = defineProps<{
@@ -15,6 +16,7 @@ const props = defineProps<{
   class?: string
   describedby?: string
   label?: string
+  currency?: Currency // shown in this currency instead of the saved one (the start window, before Save)
 }>()
 const emit = defineEmits<{
   change: [value: { amount: number | null; formula?: string; valid: boolean }]
@@ -23,12 +25,12 @@ const emit = defineEmits<{
 const focused = ref(false)
 const text = ref('')
 const bad = ref(false)
-const source = () => props.formula ?? (props.amount === null ? '' : plainAmount(props.amount, prefs.currency))
+const source = () => props.formula ?? (props.amount === null ? '' : plainAmount(props.amount, props.currency ?? prefs.currency))
 watch(() => [props.amount, props.formula], () => { if (!focused.value) text.value = source() }, { immediate: true })
 
 const shown = computed(() => {
   if (focused.value || bad.value) return text.value
-  return props.amount === null ? '' : formatMoney(props.amount, prefs.currency)
+  return props.amount === null ? '' : formatMoney(props.amount, props.currency ?? prefs.currency)
 })
 
 /** Reads the field; called on blur and before saving. */

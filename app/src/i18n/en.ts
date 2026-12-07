@@ -136,6 +136,14 @@ export const en = {
       end: { title: 'You’re ready', text: 'Start your own budget, or keep exploring the example. You can take this tour again from the account menu.' },
     },
   },
+  start: {
+    title: 'Let’s start your budget',
+    currency: 'Currency',
+    money: 'How much money do you have today?',
+    hint: '{month} starts with this. You can change it later.',
+    skip: 'Skip',
+    save: 'Save',
+  },
   demo: {
     bar: 'You’re viewing demo data. Changes aren’t saved.',
     back: 'Back to my data',

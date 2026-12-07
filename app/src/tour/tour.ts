@@ -1,7 +1,8 @@
 // The tour (step 6b, owner 7 Dec 2026): 12 cards on demo data (Year and avatar steps dropped by the owner: obvious), each pointing at one part of the Month page.
 // It starts by itself once per account, only in the tab where the person logged in; "Take the tour again" in the
 // account menu. Skip / Esc puts back what was open before; "Start my budget" opens your own data, "Explore demo data"
-// stays in the demo. Card and phone sheet: TourLayer.vue.
+// stays in the demo. Card and phone sheet: TourLayer.vue. After the first tour the start window (StartWindow.vue)
+// opens by itself once the person's own data show (it reads the account, not the tour's end).
 import { ref } from 'vue'
 import { closeDemo, demoMode, openDemo, prefs } from '@/budget/store'
 import type { SectionView } from '@/budget/store'
@@ -49,16 +50,11 @@ export type TourEnd = 'skip' | 'own' | 'demo'
 /** Set by AppShell: opens the Month page on the current month (the tour always runs there). */
 let showMonth: () => void = () => {}
 export const setTourHost = (fn: () => void) => (showMonth = fn)
-/** Called after the tour closes (part 3: the start window on the first run). */
-let afterTour: (end: TourEnd, firstRun: boolean) => void = () => {}
-export const setAfterTour = (fn: typeof afterTour) => (afterTour = fn)
 
 let before: { demo: boolean; expensesView?: SectionView } | null = null
-let firstRun = false
 
-export function startTour(first = false) {
+export function startTour() {
   if (tourOpen.value) return
-  firstRun = first
   updateAccount({ tourSeen: true })
   before = { demo: demoMode.value, expensesView: prefs.sectionView.expenses }
   openDemo()
@@ -84,5 +80,4 @@ export function endTour(end: TourEnd) {
   if (end === 'demo') openDemo()
   else if (end === 'own' || !b?.demo) closeDemo()
   showMonth()
-  afterTour(end, firstRun)
 }

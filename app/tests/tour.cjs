@@ -2,7 +2,7 @@
 //   node tour.cjs [width] [height]   (default 1440 900; also 1024 768, 768 1024, 390 844 for phones with gestures)
 // Every step: the card is fully inside the window, the part it talks about is found and inside the spotlight,
 // the page under it doesn't scroll by wheel. End: Skip puts back own data; "Explore demo" stays in the demo;
-// the tour starts by itself only once per account. 12 cards (Year and avatar steps dropped, owner 7 Dec 2026). Screenshots tour-<step>-<width>.png in this folder.
+// the tour starts by itself only once per account; the start window (part 3) waits for own data and comes once. 12 cards (Year and avatar steps dropped, owner 7 Dec 2026). Screenshots tour-<step>-<width>.png in this folder.
 const puppeteer = require('puppeteer-core');
 const W = +(process.argv[2] || 1440), H = +(process.argv[3] || 900);
 const PHONE = W < 640;
@@ -108,6 +108,10 @@ const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) fails++
   // reload: no tour again (once per account)
   await p.reload(); await sleep(800);
   ok(!(await state()), 'reload: the tour doesn’t start again');
+  // back on own data the start window (part 3) shows; Esc = Skip, never asked again
+  ok(!!(await p.$('[data-start-window]')), 'reload after Explore demo: own data, the start window shows');
+  await p.keyboard.press('Escape'); await sleep(400);
+  ok(!(await p.$('[data-start-window]')), 'Esc skips the start window');
 
   // Take the tour again from the account menu; Esc / swipe down skips and puts back own data
   await p.click('[data-tour=avatar]'); await sleep(300);
@@ -117,6 +121,8 @@ const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) fails++
   if (PHONE) { await swipe(0, 420); } else { await p.keyboard.press('Escape'); await sleep(400); }
   ok(!(await state()), PHONE ? 'long swipe down closes' : 'Esc closes');
   ok(!(await p.evaluate(() => document.body.innerText)).includes('You’re viewing demo data'), 'skip puts back own data');
+  await sleep(300);
+  ok(!(await p.$('[data-start-window]')), 'Take the tour again doesn’t ask the start again');
 
   ok(!errors.length, 'no console errors' + (errors.length ? ': ' + errors.join(' | ') : ''));
   console.log(fails ? `${fails} FAILED` : 'all passed');

@@ -24,7 +24,11 @@ const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) fails++
   const submit = async () => { await p.click('form button[type=submit]'); await sleep(800); };
   const shot = (n) => p.screenshot({ path: `auth-${n}-${W}.png` });
   // a new account gets the tour (tests/tour.cjs); close it before using the page
-  const closeTour = async () => { await sleep(900); if (await p.$('dialog[open]')) { await p.keyboard.press('Escape'); await sleep(400); } };
+  // then the start window (step 6b part 3): Esc = Skip
+  const closeTour = async () => {
+    await sleep(900); if (await p.$('dialog[open]')) { await p.keyboard.press('Escape'); await sleep(400); }
+    if (await p.$('[data-start-window]')) { await p.keyboard.press('Escape'); await sleep(400); }
+  };
 
   // an old (step 6a) budget in the browser, to check it goes to the first account
   await p.goto('http://localhost:5173/');

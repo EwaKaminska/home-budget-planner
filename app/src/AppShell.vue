@@ -15,6 +15,7 @@ import { thisMonth } from '@/budget/dates'
 import { profile } from '@/budget/profile'
 import { clearTourPending, logOut, tourPending } from '@/budget/account'
 import TourLayer from '@/tour/TourLayer.vue'
+import StartWindow from '@/tour/StartWindow.vue'
 import { setTourHost, startTour } from '@/tour/tour'
 import { auth } from '@/auth/authState'
 import MonthView from '@/month/MonthView.vue'
@@ -50,7 +51,7 @@ onMounted(async () => {
   if (!tourPending()) return
   clearTourPending()
   await nextTick()
-  startTour(true)
+  startTour()
 })
 function leave() {
   auth.notice = t('auth.loggedOut')
@@ -133,6 +134,7 @@ const nav = computed(() => [
       </main>
       <ToastHost />
       <TourLayer />
+      <StartWindow :on-month="page === 'month'" />
     </div>
   </TooltipProvider>
 </template>
