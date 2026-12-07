@@ -20,7 +20,7 @@ function send() {
 
 <template>
   <div class="grid gap-2">
-    <Button type="button" variant="outline" size="lg" class="w-full" :disabled="left > 0" @click="send">
+    <Button type="button" variant="outline" size="lg" class="h-11 w-full" :disabled="left > 0" @click="send">
       {{ left > 0 ? t('auth.resendIn', { s: left }) : t('auth.resend') }}
     </Button>
     <p role="status" class="text-muted-foreground text-sm">{{ status }}</p>

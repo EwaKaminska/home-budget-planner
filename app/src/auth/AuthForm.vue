@@ -62,6 +62,6 @@ function send() {
       </p>
     </div>
     <slot />
-    <Button type="submit" size="lg" class="w-full" :disabled="busy">{{ busy ? busyLabel : button }}</Button>
+    <Button type="submit" size="lg" class="h-11 w-full" :disabled="busy">{{ busy ? busyLabel : button }}</Button>
   </form>
 </template>

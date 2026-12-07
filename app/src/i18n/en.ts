@@ -22,8 +22,7 @@ export const en = {
   auth: {
     brandLine: 'Plan the month before you spend it.',
     brandLead: 'Income, expenses, bills, debt and savings in one place, and what’s left at the end of the month.',
-    sampleTitle: 'Balance',
-    sampleForecast: 'End of month',
+    sample: { balance: 'Balance now', end: 'End of month', where: 'Where the money goes this month' },
     or: 'or use your email',
     google: 'Continue with Google',
     googleTitle: 'Google login',

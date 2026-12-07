@@ -71,31 +71,63 @@ function toRegister() {
   goAuth('register')
 }
 
-const sample = { now: formatMoney(421000, 'PLN', { short: true }), end: formatMoney(183000, 'PLN', { short: true }) }
-const link = 'text-foreground font-medium underline decoration-muted-foreground/60 underline-offset-4 hover:decoration-foreground focus-visible:ring-ring/50 rounded-sm outline-none focus-visible:ring-3'
+// A made-up month for the brand side (amounts in grosz).
+const money = (cents: number) => formatMoney(cents, 'PLN', { short: true })
+const sample = {
+  now: 421000,
+  end: 183000,
+  groups: [
+    { key: 'expenses', amount: 312000, bg: 'bg-expenses' },
+    { key: 'bills', amount: 215000, bg: 'bg-bills' },
+    { key: 'debt', amount: 90000, bg: 'bg-debt' },
+    { key: 'savings', amount: 100000, bg: 'bg-savings' },
+  ],
+}
+const link = 'text-primary font-medium underline underline-offset-4 hover:decoration-2 focus-visible:ring-ring/50 rounded-sm outline-none focus-visible:ring-3'
 </script>
 
 <template>
   <div class="relative grid min-h-dvh lg:grid-cols-2">
-    <!-- brand side (computers) -->
-    <aside class="bg-muted/60 hidden flex-col justify-between border-r p-10 lg:flex" aria-hidden="true">
-      <p class="font-semibold">{{ t('app.name') }}</p>
-      <div class="max-w-md">
-        <p class="text-3xl leading-tight font-semibold tracking-tight">{{ t('auth.brandLine') }}</p>
-        <p class="text-muted-foreground mt-3">{{ t('auth.brandLead') }}</p>
-        <div class="bg-card text-card-foreground mt-8 w-64 rounded-lg border p-3 shadow-xs">
-          <p class="flex items-center gap-1.5">
-            <WalletIcon class="text-quiet-icon size-4" />
-            <span class="text-[10px] font-semibold">{{ t('auth.sampleTitle') }}</span>
-          </p>
-          <p class="text-figure mt-1 text-2xl font-bold tabular-nums">{{ sample.now }}</p>
-          <p class="text-muted-foreground mt-1 flex items-center gap-1 text-xs tabular-nums">
-            <ArrowRightToLineIcon class="text-quiet-icon size-3.5" />
-            {{ t('auth.sampleForecast') }} {{ sample.end }}
-          </p>
+    <!-- brand side (computers): design system plum (secondary), content centered in the column so it never sits on the edge -->
+    <aside class="bg-secondary text-secondary-foreground hidden px-12 py-10 lg:flex xl:px-24" aria-hidden="true">
+      <div class="mx-auto flex w-full max-w-lg flex-col justify-between gap-10">
+        <p class="font-semibold">{{ t('app.name') }}</p>
+        <div>
+          <p class="text-4xl leading-tight font-semibold tracking-tight text-balance xl:text-[44px]">{{ t('auth.brandLine') }}</p>
+          <p class="text-muted-foreground mt-4 max-w-[44ch] text-base">{{ t('auth.brandLead') }}</p>
+
+          <!-- sample month: Balance now, end of month, where the money goes (group colors) -->
+          <div class="bg-card text-card-foreground mt-8 rounded-xl border p-5 shadow-lg shadow-black/5">
+            <div class="flex items-start justify-between gap-4">
+              <div>
+                <p class="flex items-center gap-1.5">
+                  <WalletIcon class="text-quiet-icon size-4" />
+                  <span class="text-xs font-semibold">{{ t('auth.sample.balance') }}</span>
+                </p>
+                <p class="text-figure mt-1 text-[38px] leading-none font-bold tabular-nums">{{ money(sample.now) }}</p>
+              </div>
+              <div class="text-right">
+                <p class="text-muted-foreground text-xs">{{ t('auth.sample.end') }}</p>
+                <p class="mt-1 flex items-center justify-end gap-1 text-sm font-semibold tabular-nums">
+                  <ArrowRightToLineIcon class="text-quiet-icon size-3.5" />{{ money(sample.end) }}
+                </p>
+              </div>
+            </div>
+            <p class="text-muted-foreground mt-5 text-xs font-medium">{{ t('auth.sample.where') }}</p>
+            <div class="mt-2 flex h-3 gap-0.5 overflow-hidden rounded-full">
+              <span v-for="g in sample.groups" :key="g.key" :class="g.bg" :style="{ flex: `${g.amount} 1 0` }" />
+            </div>
+            <ul class="mt-3 grid grid-cols-2 gap-x-6 gap-y-1.5 text-xs">
+              <li v-for="g in sample.groups" :key="g.key" class="flex items-center gap-1.5">
+                <span class="size-2 rounded-full" :class="g.bg" />
+                <span class="text-muted-foreground">{{ t(`groups.${g.key}`) }}</span>
+                <b class="ml-auto font-semibold tabular-nums">{{ money(g.amount) }}</b>
+              </li>
+            </ul>
+          </div>
         </div>
+        <span />
       </div>
-      <span />
     </aside>
 
     <Button variant="ghost" size="icon" class="absolute top-3 right-3" @click="toggleTheme">
@@ -104,10 +136,10 @@ const link = 'text-foreground font-medium underline decoration-muted-foreground/
       <span class="sr-only">{{ isDark ? t('header.themeToLight') : t('header.themeToDark') }}</span>
     </Button>
 
-    <main class="flex flex-col items-center px-4 pt-16 pb-10 sm:justify-center sm:pt-10">
-      <div class="w-full max-w-sm">
+    <main class="flex flex-col items-center px-6 pt-16 pb-10 sm:justify-center sm:pt-10">
+      <div class="w-full max-w-[400px]">
         <p class="mb-8 font-semibold lg:hidden">{{ t('app.name') }}</p>
-        <h1 ref="heading" tabindex="-1" class="text-2xl font-semibold tracking-tight outline-none">{{ title }}</h1>
+        <h1 ref="heading" tabindex="-1" class="text-[32px] leading-tight font-semibold tracking-tight outline-none">{{ title }}</h1>
 
         <!-- Log in -->
         <template v-if="authView === 'login'">

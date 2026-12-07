@@ -52,13 +52,13 @@ defineExpose({ validate, focus })
         :autocomplete="autocomplete"
         :aria-invalid="!!error || undefined"
         :aria-describedby="describedBy"
-        :class="type === 'password' && 'pr-10'"
+        :class="['h-11', type === 'password' && 'pr-11']"
         @input="onInput"
       />
       <button
         v-if="type === 'password'"
         type="button"
-        class="text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 absolute inset-y-0 right-0 flex w-10 items-center justify-center rounded-r-md outline-none focus-visible:ring-3"
+        class="text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-md outline-none focus-visible:ring-3"
         :aria-pressed="shown"
         @click="shown = !shown"
       >
