@@ -66,6 +66,22 @@ const norm = (s) => s.replace(/\s+/g, ' ');
   await setAmount('12+*'); await clickText('[data-start-window] button', 'Save'); await sleep(300);
   ok(!!(await win()) && (await p.evaluate(() => document.querySelector('[data-start-window] input[inputmode=decimal]').getAttribute('aria-invalid'))) === 'true', 'wrong sum: marked, window stays');
 
+  // typing (owner, 7 Dec 2026): letters dropped, a space every three digits, also in sums; the cursor stays in place
+  const f = '[data-start-window] input[inputmode=decimal]';
+  const val = () => p.$eval(f, (e) => e.value);
+  await setAmount('abc4250zł');
+  ok(await val() === '4 250', `letters dropped, thousands grouped while typing (${await val()})`);
+  await setAmount('4000+1250,5');
+  ok(await val() === '4 000+1 250,5', `grouped inside a sum (${await val()})`);
+  await setAmount('1000000');
+  ok(await val() === '1 000 000', `millions (${await val()})`);
+  await p.$eval(f, (e) => e.setSelectionRange(1, 1)); await p.keyboard.type('9');
+  ok(await val() === '19 000 000' && (await p.$eval(f, (e) => e.selectionStart)) === 2, 'a digit typed in the middle: regrouped, cursor after it');
+  await setAmount('12,3456');
+  ok(await val() === '12,3456', 'decimals are not grouped');
+  await p.$eval(f, (e) => { e.value = '2 500 zł'; e.dispatchEvent(new Event('input', { bubbles: true })); });
+  ok(await val() === '2 500', 'paste "2 500 zł": the sign dropped');
+
   // EUR + sum → Save
   await p.click('#start-cur-EUR'); await setAmount('4000+250'); await p.keyboard.press('Tab'); await sleep(200);
   ok(norm(await p.$eval('[data-start-window] input[inputmode=decimal]', (e) => e.value)) === '4 250,00 €', 'the field shows the sum in the chosen currency');

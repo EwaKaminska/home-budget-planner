@@ -1,9 +1,10 @@
 <script setup lang="ts">
 // Amount field that accepts sums: "53*2", "120+35,50". Outside the field it shows the result,
-// inside it shows what was typed. A sum it can't read is marked and keeps the old value.
+// inside it shows what was typed. A sum it can't read is marked and keeps the old value. While typing only digits,
+// , . and + − * / ( ) get in, and thousands get a space (owner, 7 Dec 2026; money.ts › typedAmount).
 import { computed, ref, watch } from 'vue'
 import { cn } from 'cn'
-import { formatMoney, isFormula, parseAmount, plainAmount } from '@/budget/money'
+import { formatMoney, isFormula, keptBefore, parseAmount, plainAmount, typedAmount } from '@/budget/money'
 import { prefs } from '@/budget/store'
 import type { Currency } from '@/budget/money'
 import { t } from '@/i18n'
@@ -25,7 +26,7 @@ const emit = defineEmits<{
 const focused = ref(false)
 const text = ref('')
 const bad = ref(false)
-const source = () => props.formula ?? (props.amount === null ? '' : plainAmount(props.amount, props.currency ?? prefs.currency))
+const source = () => typedAmount(props.formula ?? (props.amount === null ? '' : plainAmount(props.amount, props.currency ?? prefs.currency)))
 watch(() => [props.amount, props.formula], () => { if (!focused.value) text.value = source() }, { immediate: true })
 
 const shown = computed(() => {
@@ -43,7 +44,7 @@ function commit() {
   }
   const value = parseAmount(raw)
   bad.value = value === null
-  emit('change', value === null ? { amount: props.amount, formula: props.formula, valid: false } : { amount: value, formula: isFormula(raw) ? raw : undefined, valid: true })
+  emit('change', value === null ? { amount: props.amount, formula: props.formula, valid: false } : { amount: value, formula: isFormula(raw) ? raw.replace(/\s/g, '') : undefined, valid: true })
   return value !== null
 }
 defineExpose({ commit })
@@ -52,6 +53,20 @@ function onFocus(e: FocusEvent) {
   focused.value = true
   if (!bad.value) text.value = source()
   requestAnimationFrame(() => (e.target as HTMLInputElement).select())
+}
+/** Each key or paste: drop what isn't part of an amount, group thousands, keep the cursor after the same character. */
+function onInput(e: Event) {
+  const el = e.target as HTMLInputElement
+  const raw = el.value
+  const keep = keptBefore(raw, el.selectionStart ?? raw.length)
+  const next = typedAmount(raw)
+  text.value = next
+  bad.value = false
+  if (next === raw) return
+  el.value = next
+  let pos = 0
+  for (let n = 0; pos < next.length && n < keep; pos++) if (next[pos] !== ' ') n++
+  el.setSelectionRange(pos, pos)
 }
 function onBlur() {
   focused.value = false
@@ -76,7 +91,7 @@ function onBlur() {
     )"
     @focus="onFocus"
     @blur="onBlur"
-    @input="text = ($event.target as HTMLInputElement).value; bad = false"
+    @input="onInput"
     @keydown.enter="commit()"
   >
 </template>

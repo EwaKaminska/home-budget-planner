@@ -100,6 +100,20 @@ export function parseAmount(input: string): number | null {
   return Math.round(value * 100)
 }
 
+// ---------- typing in an amount field (owner, 7 Dec 2026) ----------
+/** Everything an amount field drops: letters, currency signs, spaces (they are put back by grouping). */
+const NOT_AMOUNT = /[^0-9.,+\-−–*/×÷()]/g
+/** What the field shows while typing: only digits, , . + − * / ( ), and a space every three digits of each number's whole
+ * part, also inside sums: "abc4000+1250,5" → "4 000+1 250,5". The same space for every currency (a comma would clash
+ * with the decimal comma); parseAmount ignores spaces. */
+export function typedAmount(raw: string) {
+  return raw.replace(NOT_AMOUNT, '').replace(/\d+/g, (run, at: number, all: string) =>
+    all[at - 1] === ',' || all[at - 1] === '.' ? run : run.replace(/\B(?=(\d{3})+(?!\d))/g, ' '),
+  )
+}
+/** How many characters that stay (not dropped, not spaces) come before a position: keeps the cursor in its place. */
+export const keptBefore = (raw: string, pos: number) => raw.slice(0, pos).replace(NOT_AMOUNT, '').length
+
 /** True when the text is a sum (has an operator), so it is worth keeping as a formula. */
 export const isFormula = (input: string) => /\d\s*[-+*/×÷−]\s*[\d(.]|[()]/.test(input.trim().replace(/^[-−]/, ''))
 
