@@ -12,7 +12,7 @@ This file holds the current state and the decisions in force. Superseded decisio
 | 5 | Vue 3 + Vite + TypeScript + Tailwind CSS + shadcn-vue project (local only) and a design system page (`/design-system`), light and dark; approve | Built, waiting for approval |
 | 6a | New budget model: clickable prototype of Month, Year, Settings and demo in the Vue app (data in the browser, no login), in three parts (1 Month; 2 Settings; 3 Year and demo); owner clicks through each part; approve | Parts 1 (Month) and 2 (Settings) approved (6 Dec 2026); part 3: Year, first version built, waiting for the owner's click-through |
 | 6b | Move login, registration and onboarding onto components; new tour; approve | |
-| 7 | GitHub repository (moved before the Year fixes by the owner, 7 Dec 2026) | In progress |
+| 7 | GitHub repository (moved before the Year fixes by the owner, 7 Dec 2026) | Done: https://github.com/EwaKaminska/home-budget-planner (private), branch `main` |
 | 8 | Supabase database with row level security | |
 | 9 | Email login: register, confirm, log in, reset password | |
 | 10 | Google login | |
@@ -175,6 +175,7 @@ Owner: start with an overview of the year (option 1); later, as their own sectio
 - Later (owner): the whole design system in Figma.
 
 ## Folders
+- Repository: `v2-full-app/` is the git repo (GitHub `EwaKaminska/home-budget-planner`, private). Author set for this repo only, with the GitHub noreply email. Test screenshots in `app/*.png` are ignored.
 - `PLAN.backup.md`: this file as it was before the cleanup on 6 Dec 2026. Don't read it unless the owner asks.
 - `html-prototype/`: steps 2-4. Reference for step 6b only (login, registration, onboarding, old tour). One file, opens with a double-click. Tests in `html-prototype/tests/` (`check.cjs`, `tour.cjs`; run with puppeteer-core from a temporary folder: `node check.cjs <path to index.html>`).
 - `demo-data/`: the old demo budget, kept for `html-prototype/`. The v2 demo `app/src/budget/demo-budget.json` was made from it by `app/scripts/make-demo-v2.py`.
