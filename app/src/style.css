@@ -1,0 +1,286 @@
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* The generated components use short state variants; reka-ui marks state with data-state and data-orientation. */
+@custom-variant data-checked (&[data-state=checked]);
+@custom-variant data-unchecked (&[data-state=unchecked]);
+@custom-variant data-open (&[data-state=open]);
+@custom-variant data-closed (&[data-state=closed]);
+@custom-variant data-active (&[data-state=active]);
+@custom-variant data-horizontal (&[data-orientation=horizontal]);
+@custom-variant data-vertical (&[data-orientation=vertical]);
+
+/* ===== Layer 3: Tailwind classes =====
+   Turns each semantic role into classes: --color-primary gives bg-primary, text-primary, border-primary.
+   --color-*: initial switches off Tailwind's own palette (bg-red-600, text-stone-500...),
+   so only our roles exist as color classes. transparent and current still work. */
+@theme inline {
+  --color-*: initial;
+  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-sans);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-overlay: var(--overlay);
+  --color-expenses: var(--expenses);
+  --color-savings: var(--savings);
+  --color-income: var(--income);
+  --color-plan: var(--plan);
+  --color-remaining: var(--remaining);
+  --color-bills: var(--bills);
+  --color-debt: var(--debt);
+  --color-done: var(--done);
+  --color-warning: var(--warning);
+  --color-figure: var(--figure);
+  --color-quiet-icon: var(--quiet-icon);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+/* ===== Layer 1: primitives =====
+   Raw colors with no meaning, 11 steps from 50 (lightest) to 950 (darkest).
+   Every palette uses the same lightness per step, so e.g. all 600s are equally dark.
+   Final colors from the owner replace this block. Components never use these names directly. */
+:root {
+  --white: #ffffff;
+  --black: #000000;
+  /* plum */
+  --plum-50: #fef3f8;
+  --plum-100: #ffe5ef;
+  --plum-200: #f6cbde;
+  --plum-300: #e6a9c4;
+  --plum-400: #d188a9;
+  --plum-500: #b5688d;
+  --plum-600: #9a4f74;
+  --plum-700: #813b5e;
+  --plum-800: #622946;
+  --plum-900: #3d172a;
+  --plum-950: #260e1a;
+  /* neutral */
+  --neutral-50: #faf5f7;
+  --neutral-100: #f0ebed;
+  --neutral-200: #ddd7d9;
+  --neutral-300: #c3bbbe;
+  --neutral-400: #a79fa1;
+  --neutral-500: #8b8285;
+  --neutral-600: #72696c;
+  --neutral-700: #5c5457;
+  --neutral-800: #443e40;
+  --neutral-900: #2a2526;
+  --neutral-950: #1a1617;
+  /* red */
+  --red-50: #fff4f5;
+  --red-100: #ffe6e9;
+  --red-200: #fec9d0;
+  --red-300: #ff9dad;
+  --red-400: #fe6687;
+  --red-500: #e43969;
+  --red-600: #cb0252; /* owner's error red (6 Dec 2026), exact; the rest of the palette is built around it */
+  --red-700: #a10240;
+  --red-800: #7a012e;
+  --red-900: #4d011b;
+  --red-950: #32010f;
+  /* blue */
+  --blue-50: #f0f8ff;
+  --blue-100: #dfeffe;
+  --blue-200: #b9deff;
+  --blue-300: #8ac4f7;
+  --blue-400: #5fa8e5;
+  --blue-500: #358bcc;
+  --blue-600: #0f71b1;
+  --blue-700: #015b92;
+  --blue-800: #01436d;
+  --blue-900: #012945;
+  --blue-950: #00192d;
+  /* amber */
+  --amber-50: #fef5ec;
+  --amber-100: #fee9d3;
+  --amber-200: #fad1a5;
+  --amber-300: #ecb06f;
+  --amber-400: #d89037;
+  --amber-500: #b97206;
+  --amber-600: #975d04;
+  --amber-700: #7b4a00;
+  --amber-800: #5b3602;
+  --amber-900: #392000;
+  --amber-950: #241200;
+  /* magenta */
+  --magenta-50: #fef3f8;
+  --magenta-100: #fee5f0;
+  --magenta-200: #ffc6e1;
+  --magenta-300: #f69fc9;
+  --magenta-400: #e27aaf;
+  --magenta-500: #c75793;
+  --magenta-600: #ab3b7a;
+  --magenta-700: #8f2764;
+  --magenta-800: #6e164a;
+  --magenta-900: #450b2e;
+  --magenta-950: #2b081c;
+  /* teal */
+  --teal-50: #e8fcf9;
+  --teal-100: #d4f5f0;
+  --teal-200: #ade6df;
+  --teal-300: #78d0c6;
+  --teal-400: #3eb7ab;
+  --teal-500: #0c998e;
+  --teal-600: #087d73;
+  --teal-700: #01655d;
+  --teal-800: #044a45;
+  --teal-900: #002e2a;
+  --teal-950: #011c19;
+  /* green: "done" (Paid / Received) */
+  --green-50: #ecfced;
+  --green-100: #dbf5dd;
+  --green-200: #b9e7be;
+  --green-300: #8dd195;
+  --green-400: #62b86f;
+  --green-500: #389c4d;
+  --green-600: #128233;
+  --green-700: #046925;
+  --green-800: #014e19;
+  --green-900: #00300c;
+  --green-950: #011e06;
+  /* violet */
+  --violet-50: #f7f5ff;
+  --violet-100: #eee9ff;
+  --violet-200: #ddd1fe;
+  --violet-300: #c5aefe;
+  --violet-400: #ab8def;
+  --violet-500: #906cd7;
+  --violet-600: #7752bb;
+  --violet-700: #623e9f;
+  --violet-800: #492a7b;
+  --violet-900: #2d184e;
+  --violet-950: #1b0f30;
+}
+
+/* ===== Layer 2: semantic roles, light =====
+   Each role points to a primitive, never to a hex value.
+   Naming: "x" is a background, "x-foreground" is text on it.
+   Contrast (WCAG): text 4.5:1, field borders, focus ring and bars 3:1. The /design-system page checks it live. */
+:root {
+  --radius: 0.5rem;
+  --background: var(--neutral-50);
+  --foreground: var(--neutral-950);
+  --card: var(--white);
+  --card-foreground: var(--neutral-950);
+  --popover: var(--white);
+  --popover-foreground: var(--neutral-950);
+  --primary: var(--plum-600);
+  --primary-foreground: var(--white);
+  --secondary: var(--plum-100);
+  --secondary-foreground: var(--neutral-950);
+  --muted: var(--neutral-100);
+  --muted-foreground: var(--neutral-600);
+  --accent: var(--plum-100);
+  --accent-foreground: var(--neutral-950);
+  --destructive: var(--red-600);
+  --border: var(--neutral-200);
+  --input: var(--neutral-500);
+  --ring: var(--plum-600);
+  --overlay: var(--black); /* dims the page behind dialogs and sheets, used with opacity: bg-overlay/10 */
+  /* the four outflow colors (expenses, bills, debt, savings) were checked as a set for color blindness
+     (dataviz validator; light passes all checks, dark passes except a slightly high lightness, needed for 3:1 on the dark card).
+     Donut order Expenses, Bills, Debt, Savings keeps the closest pair (bills/savings) apart. */
+  --expenses: var(--magenta-700);
+  --bills: var(--amber-500);
+  --debt: var(--violet-500);
+  --savings: var(--teal-500);
+  --income: var(--blue-700); /* group colors as in the owner's Figma tiles (6 Dec 2026) */
+  --figure: var(--neutral-800); /* big numbers in summary tiles */
+  --quiet-icon: var(--neutral-500); /* small icons in summary tiles (3:1) */
+  --done: var(--green-600); /* Paid / Received check icon */
+  --warning: var(--amber-600); /* calm warning icon, e.g. savings used for everyday spending */
+  --plan: var(--neutral-500);
+  --remaining: var(--neutral-200);
+  /* shadcn-vue's chart names point to the budget names */
+  --chart-1: var(--expenses);
+  --chart-2: var(--savings);
+  --chart-3: var(--income);
+  --chart-4: var(--plan);
+  --chart-5: var(--remaining);
+}
+
+/* ===== Layer 2: semantic roles, dark =====
+   Same roles, other steps of the same palettes. */
+.dark {
+  --background: var(--neutral-950);
+  --foreground: var(--neutral-50);
+  --card: var(--neutral-900);
+  --card-foreground: var(--neutral-50);
+  --popover: var(--neutral-900);
+  --popover-foreground: var(--neutral-50);
+  --primary: var(--plum-300);
+  --primary-foreground: var(--plum-950);
+  --secondary: var(--plum-900);
+  --secondary-foreground: var(--neutral-50);
+  --muted: var(--neutral-800);
+  --muted-foreground: var(--neutral-300);
+  --accent: var(--plum-900);
+  --accent-foreground: var(--neutral-50);
+  --destructive: var(--red-300);
+  --border: var(--neutral-800);
+  --input: var(--neutral-500);
+  --ring: var(--plum-300);
+  --expenses: var(--magenta-500);
+  --bills: var(--amber-400);
+  --debt: var(--violet-500);
+  --savings: var(--teal-300); /* teal-400 was too close to expenses (deuteranopia) and income (tritanopia); checked 6 Dec 2026 */
+  --income: var(--blue-400);
+  --figure: var(--neutral-100);
+  --quiet-icon: var(--neutral-400);
+  --done: var(--green-400);
+  --warning: var(--amber-400);
+  --plan: var(--neutral-400);
+  --remaining: var(--neutral-800);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  /* native controls (the date input's calendar icon, select lists) follow the app's theme, not the system's */
+  :root {
+    color-scheme: light;
+  }
+  .dark {
+    color-scheme: dark;
+  }
+  /* Lucide icons: thinner line than Lucide's default 2, for a calmer look. */
+  .lucide {
+    stroke-width: 1.5;
+  }
+}

@@ -1,0 +1,617 @@
+// The budget in the browser (prototype 6a: no login, no database).
+// Your own budget is saved in localStorage; the demo lives only in memory and resets on reload.
+import { computed, reactive, ref, watch } from 'vue'
+import demoJson from './demo-budget.json'
+import type { Budget, Category, Goal, Group, Item, ItemFields, Place, Rule } from './types'
+import { GROUPS, has, isInflow } from './types'
+import type { Currency } from './money'
+import { addDays, addMonths, dayIn, monthOf, monthsBetween, parseDate, thisMonth, today } from './dates'
+import { occurrences } from './recurrence'
+
+const BUDGET_KEY = 'hbp-v2-budget'
+const PREFS_KEY = 'hbp-v2-prefs'
+
+// Copies plain data; structuredClone can't copy Vue's reactive objects.
+const clone = <T>(x: T): T => JSON.parse(JSON.stringify(x))
+
+export const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4)
+
+/** Every group has a built-in category "Other" (owner, 6 Dec 2026): items of a deleted category move there by default.
+ * A category already named "Other" becomes the built-in one, so there are never two. */
+function withOthers(b: Budget): Budget {
+  for (const g of GROUPS) {
+    if (b.categories.some((c) => c.group === g && c.other)) continue
+    const named = b.categories.find((c) => c.group === g && !c.month && c.name.trim().toLowerCase() === 'other')
+    if (named) named.other = true
+    else b.categories.push({ id: uid(), group: g, name: 'Other', other: true })
+  }
+  return b
+}
+
+function emptyBudget(): Budget {
+  return withOthers({
+    version: 2,
+    categories: [
+      { id: uid(), group: 'income', name: 'Salary' },
+      { id: uid(), group: 'expenses', name: 'Groceries' },
+      { id: uid(), group: 'expenses', name: 'Eating out' },
+      { id: uid(), group: 'bills', name: 'Rent' },
+      { id: uid(), group: 'debt', name: 'Loan' },
+      { id: uid(), group: 'savings', name: 'Emergency fund' },
+    ],
+    places: [{ id: uid(), name: 'Other', groups: [...GROUPS], other: true }],
+    goals: [],
+    items: [],
+    rules: [],
+    plans: { groups: {} },
+    monthPlans: {},
+  })
+}
+
+/** The demo, moved in time so its "current" month is today's month. */
+function demoBudget(): Budget {
+  const src = withOthers(clone(demoJson) as Budget)
+  const shift = monthsBetween(src.anchorMonth ?? thisMonth(), thisMonth())
+  if (!shift) return src
+  const moveDate = (d: string) => dayIn(addMonths(monthOf(d), shift), parseDate(d).getDate())
+  const moveMonth = (m: string) => addMonths(m, shift)
+  const now = today()
+  src.items.forEach((i) => {
+    i.date = moveDate(i.date)
+    i.done = i.date <= now
+  })
+  src.rules.forEach((r) => {
+    r.start = moveDate(r.start)
+    if (r.until) r.until = moveDate(r.until)
+    r.done = r.done.map(moveDate)
+  })
+  src.categories.forEach((c) => c.month && (c.month = moveMonth(c.month)))
+  src.goals.forEach((g) => g.deadline && (g.deadline = moveDate(g.deadline)))
+  src.monthPlans = Object.fromEntries(Object.entries(src.monthPlans).map(([m, p]) => [moveMonth(m), p]))
+  if (src.openings) src.openings = Object.fromEntries(Object.entries(src.openings).map(([m, v]) => [moveMonth(m), v]))
+  return src
+}
+
+function load(): Budget {
+  try {
+    const raw = localStorage.getItem(BUDGET_KEY)
+    if (raw) {
+      const b = JSON.parse(raw) as Budget
+      if (b.version === 2) return withOthers(b)
+    }
+  } catch {
+    /* broken storage: start fresh */
+  }
+  return emptyBudget()
+}
+
+// ---------- preferences (saved at once) ----------
+export type ThemeChoice = 'light' | 'dark' | 'system'
+/** Chart box views (owner, 6 Dec 2026: charts only; the Plan table moved into the sections as "Categories"). */
+export type ChartView = 'structure' | 'balance'
+/** What a group section shows: its items, or one row per category with plans (owner, 6 Dec 2026). */
+export type SectionView = 'items' | 'categories'
+/** Structure chart: what it counts (owner, 6 Dec 2026). Total = paid + to pay, as the Total column and section headers. */
+export type StructureScope = 'paid' | 'total'
+interface Prefs {
+  theme: ThemeChoice // default, set in Settings
+  themeNow?: 'light' | 'dark' // the header button, remembered in this browser
+  chartNow?: ChartView
+  currency: Currency
+  sectionView: Partial<Record<Group, SectionView>> // remembered per section; default items
+  structureScope?: StructureScope // Structure chart: Paid only or Total (paid + to pay); default Total
+}
+const prefsDefault: Prefs = { theme: 'system', currency: 'PLN', sectionView: {} }
+export const prefs = reactive<Prefs>({ ...prefsDefault, ...JSON.parse(localStorage.getItem(PREFS_KEY) || '{}') })
+// settings that no longer exist
+for (const k of ['chartDefault', 'planFolded']) delete (prefs as unknown as Record<string, unknown>)[k]
+if (prefs.chartNow !== 'balance') prefs.chartNow = 'structure'
+watch(prefs, () => localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)), { deep: true })
+
+const systemDark = window.matchMedia('(prefers-color-scheme: dark)')
+const systemIsDark = ref(systemDark.matches)
+systemDark.addEventListener('change', (e) => (systemIsDark.value = e.matches))
+export const isDark = computed(() =>
+  prefs.themeNow ? prefs.themeNow === 'dark' : prefs.theme === 'dark' || (prefs.theme === 'system' && systemIsDark.value),
+)
+watch(isDark, (dark) => document.documentElement.classList.toggle('dark', dark), { immediate: true })
+export const toggleTheme = () => (prefs.themeNow = isDark.value ? 'light' : 'dark')
+export const chartView = computed({
+  get: () => prefs.chartNow ?? 'structure',
+  set: (v: ChartView) => (prefs.chartNow = v),
+})
+
+// ---------- budget state ----------
+const mine = ref<Budget>(load())
+const demo = ref<Budget | null>(null)
+export const demoMode = computed(() => demo.value !== null)
+export const budget = computed<Budget>(() => demo.value ?? mine.value)
+watch(mine, (b) => localStorage.setItem(BUDGET_KEY, JSON.stringify(b)), { deep: true })
+
+export function openDemo() {
+  demo.value = demoBudget()
+}
+export function closeDemo() {
+  demo.value = null
+}
+export const hasAnyItems = computed(() => budget.value.items.length > 0)
+
+// Undo: a copy of the whole budget before a change.
+let undoCopy: { budget: Budget; demo: boolean } | null = null
+function remember() {
+  undoCopy = { budget: clone(budget.value), demo: demoMode.value }
+}
+export function undo() {
+  if (!undoCopy || undoCopy.demo !== demoMode.value) return
+  if (undoCopy.demo) demo.value = undoCopy.budget
+  else mine.value = undoCopy.budget
+  undoCopy = null
+}
+
+// ---------- lookups ----------
+export const categoryById = (id?: string) => budget.value.categories.find((c) => c.id === id)
+export const placeById = (id?: string) => budget.value.places.find((p) => p.id === id)
+export const goalById = (id?: string) => budget.value.goals.find((g) => g.id === id)
+export const ruleById = (id?: string) => budget.value.rules.find((r) => r.id === id)
+export const otherPlace = () => budget.value.places.find((p) => p.other)!
+
+/** Categories that can be picked in a group in a month: general ones plus that month's own. */
+export const categoriesFor = (group: Group, month: string) =>
+  budget.value.categories.filter((c) => c.group === group && (!c.month || c.month === month))
+export const placesFor = (group: Group) => budget.value.places.filter((p) => p.other || p.groups.includes(group))
+
+export const itemsIn = (month: string) =>
+  budget.value.items.filter((i) => monthOf(i.date) === month).sort((a, b) => a.date.localeCompare(b.date) || a.title.localeCompare(b.title))
+
+// ---------- totals ----------
+/** Sums of one month. Top level = all items (Paid + To pay); `done` = Paid / Received only. */
+export interface Sums {
+  income: number
+  expenses: number
+  bills: number
+  debt: number
+  deposits: number
+  withdrawals: number
+  everyday: number // withdrawals marked "everyday spending"
+  savingsNet: number
+}
+export interface MonthTotals extends Sums {
+  done: Sums
+  opening: number // money at the start of the month
+  balanceNow: number // opening + what came in − what went out, so far
+  forecast: number // opening + all items: the expected end of the month
+}
+/** Savings have no status (owner, 6 Dec 2026): a deposit or withdrawal counts as done on its date (likely a standing
+ * transfer), so a future one is still to come. */
+export const isDone = (i: Item) => (has(i.group, 'status') ? i.done : i.date <= today())
+const zero = (): Sums => ({ income: 0, expenses: 0, bills: 0, debt: 0, deposits: 0, withdrawals: 0, everyday: 0, savingsNet: 0 })
+export function totals(month: string): MonthTotals {
+  const start = openingOf(month).value
+  const t: MonthTotals = { ...zero(), done: zero(), opening: start, balanceNow: start, forecast: start }
+  for (const i of itemsIn(month)) {
+    const add = (s: Sums) => {
+      if (i.group === 'savings') {
+        if (i.direction === 'withdrawal') {
+          s.withdrawals += i.amount
+          if (i.purpose === 'everyday') s.everyday += i.amount
+        }
+        else s.deposits += i.amount
+      } else s[i.group] += i.amount
+    }
+    add(t)
+    const done = isDone(i)
+    if (done) add(t.done)
+    const signed = isInflow(i) ? i.amount : -i.amount
+    t.forecast += signed
+    if (done) t.balanceNow += signed
+  }
+  t.savingsNet = t.deposits - t.withdrawals
+  t.done.savingsNet = t.done.deposits - t.done.withdrawals
+  return t
+}
+/** "Still to pay" card (owner, 6 Dec 2026): unpaid Expenses, Bills and Debt (groups with a status, money going out).
+ * `sum` = this month only, as the tiles. In the current month the list also holds unpaid items of earlier months. */
+export function stillToPay(month: string) {
+  const now = today()
+  const open = (i: Item) => has(i.group, 'status') && !isInflow(i) && !i.done
+  const mine = itemsIn(month).filter(open)
+  const earlier =
+    month === thisMonth()
+      ? budget.value.items.filter((i) => open(i) && monthOf(i.date) < month).sort((a, b) => a.date.localeCompare(b.date))
+      : []
+  const all = [...earlier, ...mine]
+  return {
+    sum: mine.reduce((s, i) => s + i.amount, 0),
+    hasEarlier: earlier.length > 0,
+    overdue: all.filter((i) => i.date < now),
+    upcoming: all.filter((i) => i.date >= now),
+  }
+}
+
+// ---------- start of month ----------
+/** Net change of a month with all its items (the end-of-month forecast without the start). */
+function netOf(month: string) {
+  return itemsIn(month).reduce((s, i) => s + (isInflow(i) ? i.amount : -i.amount), 0)
+}
+/** Money at the start of a month (owner, 6 Dec 2026): carried over from the end of the month before, unless the person
+ * corrected it to match the bank. `carried` is the carried-over value, also when a correction is set. */
+export function openingOf(month: string): { value: number; own: boolean; carried: number } {
+  const openings = budget.value.openings ?? {}
+  const earlier = [...budget.value.items.map((i) => monthOf(i.date)), ...Object.keys(openings)].filter((m) => m < month).sort()
+  let carried = 0
+  for (let m = earlier[0]; m && m < month; m = addMonths(m, 1)) carried = (openings[m] ?? carried) + netOf(m)
+  const own = openings[month]
+  return own === undefined ? { value: carried, own: false, carried } : { value: own, own: true, carried }
+}
+/** Correct the start of a month; undefined = back to the carried-over value. */
+export function setOpening(month: string, value: number | undefined) {
+  const openings = (budget.value.openings ??= {})
+  if (value === undefined) delete openings[month]
+  else openings[month] = value
+}
+
+/** Amount that counts against a group plan. Savings: deposits only; withdrawals are separate (owner, 6 Dec 2026). */
+export const groupUsed = (tot: MonthTotals, g: Group) => (g === 'savings' ? tot.deposits : tot[g])
+export const categoryUsed = (month: string, categoryId: string, doneOnly = false) =>
+  itemsIn(month)
+    .filter((i) => i.categoryId === categoryId && (!doneOnly || isDone(i)))
+    .reduce((s, i) => s + (i.group === 'savings' && i.direction === 'withdrawal' ? 0 : i.amount), 0) // savings: deposits only
+
+// ---------- plans ----------
+export function categoryPlan(month: string, c: Category): { value?: number; own: boolean } {
+  if (!has(c.group, 'plan')) return { own: false } // stored plans of a group without plans are kept, just not used
+  const m = budget.value.monthPlans[month]?.categories
+  if (m && c.id in m) return { value: m[c.id] ?? undefined, own: true }
+  return { value: c.plan, own: false }
+}
+export function groupPlan(month: string, g: Group): { value?: number; own: boolean; fromCategories: boolean } {
+  if (!has(g, 'plan')) return { own: false, fromCategories: false }
+  const m = budget.value.monthPlans[month]?.groups
+  if (m && g in m) return { value: m[g] ?? undefined, own: true, fromCategories: false }
+  const def = budget.value.plans.groups[g]
+  if (def !== undefined) return { value: def, own: false, fromCategories: false }
+  const sum = categoriesFor(g, month).reduce((s, c) => s + (categoryPlan(month, c).value ?? 0), 0)
+  return { value: sum || undefined, own: false, fromCategories: sum > 0 }
+}
+/** Change a plan for one month only. undefined = back to the default. */
+export function setMonthPlan(month: string, target: { group: Group } | { categoryId: string }, value: number | null | undefined) {
+  const plans = (budget.value.monthPlans[month] ??= {})
+  if ('group' in target) {
+    plans.groups ??= {}
+    if (value === undefined) delete plans.groups[target.group]
+    else plans.groups[target.group] = value
+  } else {
+    plans.categories ??= {}
+    if (value === undefined) delete plans.categories[target.categoryId]
+    else plans.categories[target.categoryId] = value
+  }
+}
+/** Categories shown in a month: with items or a plan there. */
+export const visibleCategories = (group: Group, month: string) => {
+  const used = new Set(itemsIn(month).map((i) => i.categoryId))
+  return categoriesFor(group, month).filter((c) => used.has(c.id) || (categoryPlan(month, c).value ?? 0) > 0)
+}
+
+// ---------- adding values from a picker ----------
+export function addCategory(group: Group, name: string, month?: string): Category {
+  const c: Category = { id: uid(), group, name: name.trim(), ...(month ? { month } : {}) }
+  budget.value.categories.push(c)
+  return c
+}
+export function addPlace(group: Group, name: string): Place {
+  const p: Place = { id: uid(), name: name.trim(), groups: [group] }
+  budget.value.places.push(p)
+  return p
+}
+export function addGoal(name: string): Goal {
+  const g: Goal = { id: uid(), name: name.trim() }
+  budget.value.goals.push(g)
+  return g
+}
+
+// ---------- repeating items ----------
+/** Creates the month's repeating items. Only for the current and future months, never in the past. */
+export function ensureMonth(month: string) {
+  if (month < thisMonth()) return
+  for (const rule of budget.value.rules) {
+    for (const date of occurrences(rule, month)) {
+      if (rule.done.includes(date)) continue
+      rule.done.push(date)
+      budget.value.items.push({ ...clone(rule.template), id: uid(), date, done: false, ruleId: rule.id })
+    }
+  }
+}
+
+// ---------- items ----------
+export type Scope = 'one' | 'future'
+export interface Draft extends ItemFields {
+  date: string
+  done: boolean
+  repeat?: Rule['repeat'] | null
+  until?: string
+}
+const fieldsOf = (d: Draft): ItemFields => {
+  const f: ItemFields = { group: d.group, title: d.title.trim(), categoryId: d.categoryId, placeId: d.placeId, amount: d.amount }
+  if (d.formula) f.formula = d.formula
+  if (has(d.group, 'direction')) f.direction = d.direction ?? 'deposit'
+  if (f.direction === 'withdrawal') f.purpose = d.purpose ?? 'planned'
+  if (d.goalId) f.goalId = d.goalId
+  if (d.note?.trim()) f.note = d.note.trim()
+  if (d.accountId) f.accountId = d.accountId
+  return f
+}
+
+export function addItem(d: Draft): Item {
+  const item: Item = { ...fieldsOf(d), id: uid(), date: d.date, done: d.done }
+  if (d.repeat) {
+    const rule: Rule = { id: uid(), start: d.date, repeat: d.repeat, template: fieldsOf(d), done: [d.date] }
+    if (d.until) rule.until = d.until
+    budget.value.rules.push(rule)
+    item.ruleId = rule.id
+  }
+  budget.value.items.push(item)
+  if (d.repeat) ensureMonth(monthOf(d.date) < thisMonth() ? thisMonth() : monthOf(d.date))
+  return item
+}
+
+/** Ends a rule before a date and removes its not-yet-paid items from that date on (except keepId). */
+function endRule(rule: Rule, from: string, keepId?: string) {
+  rule.until = addDays(from, -1)
+  budget.value.items = budget.value.items.filter((i) => !(i.ruleId === rule.id && i.date >= from && !i.done && i.id !== keepId))
+}
+
+export function updateItem(id: string, d: Draft, scope: Scope = 'one') {
+  const item = budget.value.items.find((i) => i.id === id)
+  if (!item) return
+  remember()
+  const rule = ruleById(item.ruleId)
+  const fields = fieldsOf(d)
+  const from = item.date
+  // replace the item's fields
+  for (const key of ['formula', 'direction', 'purpose', 'goalId', 'note', 'accountId'] as const) delete item[key]
+  Object.assign(item, fields, { date: d.date, done: d.done })
+
+  if (!rule) {
+    if (d.repeat) {
+      // a plain item that starts repeating
+      const r: Rule = { id: uid(), start: item.date, repeat: d.repeat, template: fields, done: [item.date] }
+      if (d.until) r.until = d.until
+      budget.value.rules.push(r)
+      item.ruleId = r.id
+      ensureMonth(monthOf(item.date) < thisMonth() ? thisMonth() : monthOf(item.date))
+    }
+    return
+  }
+  if (scope === 'one') {
+    if (!d.repeat) delete item.ruleId // "stop repeating" for this one only: it leaves the series
+    return
+  }
+  // This and all future ones: the old rule ends here; a new rule (if still repeating) starts at this item.
+  endRule(rule, from, item.id)
+  if (d.repeat) {
+    const r: Rule = { id: uid(), start: item.date, repeat: d.repeat, template: fields, done: [item.date] }
+    if (d.until) r.until = d.until
+    budget.value.rules.push(r)
+    item.ruleId = r.id
+    // future months that were already opened get the new items again
+    const opened = new Set(budget.value.items.filter((i) => i.date > item.date).map((i) => monthOf(i.date)))
+    opened.add(monthOf(item.date))
+    for (const m of [...opened].sort()) ensureMonth(m)
+  } else {
+    delete item.ruleId
+  }
+}
+
+export function deleteItem(id: string, scope: Scope = 'one') {
+  const item = budget.value.items.find((i) => i.id === id)
+  if (!item) return
+  remember()
+  const rule = ruleById(item.ruleId)
+  budget.value.items = budget.value.items.filter((i) => i.id !== id)
+  if (rule && scope === 'future') endRule(rule, item.date)
+}
+
+/** Paid / Received: the date becomes today (the payment date counts). Returns the new month if it moved. */
+export function toggleDone(id: string): { done: boolean; movedTo?: string } {
+  const item = budget.value.items.find((i) => i.id === id)!
+  remember()
+  if (item.done) {
+    item.done = false
+    return { done: false }
+  }
+  const before = monthOf(item.date)
+  item.done = true
+  item.date = today()
+  const after = monthOf(item.date)
+  return { done: true, movedTo: after !== before ? after : undefined }
+}
+
+/** Copies a month into another: items as To pay on the same day; repeating items skipped; one-month plans too. */
+export function copyMonth(from: string, to: string): number {
+  remember()
+  const src = itemsIn(from).filter((i) => !i.ruleId)
+  for (const i of src) {
+    const copy: Item = { ...clone(i), id: uid(), date: dayIn(to, parseDate(i.date).getDate()), done: false }
+    delete copy.ruleId
+    budget.value.items.push(copy)
+  }
+  const plan = budget.value.monthPlans[from]
+  if (plan) budget.value.monthPlans[to] = clone(plan)
+  return src.length
+}
+
+/** Months that have items, newest first (for "Copy from"). */
+export const monthsWithItems = computed(() =>
+  [...new Set(budget.value.items.map((i) => monthOf(i.date)))].sort().reverse(),
+)
+
+// ---------- Settings (step 6a part 2) ----------
+export const otherCategory = (g: Group) => budget.value.categories.find((c) => c.group === g && c.other)!
+const sameName = (a: string, b: string) => a.trim().toLocaleLowerCase() === b.trim().toLocaleLowerCase()
+/** A name already used by another value in the same list (categories: in the same group). */
+export const categoryNameTaken = (group: Group, name: string, exceptId?: string) =>
+  budget.value.categories.some((c) => c.group === group && c.id !== exceptId && sameName(c.name, name))
+export const placeNameTaken = (name: string, exceptId?: string) =>
+  budget.value.places.some((p) => p.id !== exceptId && sameName(p.name, name))
+export const goalNameTaken = (name: string, exceptId?: string) =>
+  budget.value.goals.some((g) => g.id !== exceptId && sameName(g.name, name))
+
+type UseKey = 'categoryId' | 'placeId' | 'goalId'
+/** How many items (in any month) and repeating rules use a category, place or goal. */
+export function usage(key: UseKey, id: string) {
+  return {
+    items: budget.value.items.filter((i) => i[key] === id).length,
+    rules: budget.value.rules.filter((r) => r.template[key] === id && !ruleEnded(r)).length,
+  }
+}
+const ruleEnded = (r: Rule) => !!r.until && r.until < today()
+/** Moves items and repeating rules from one value to another (undefined = none, goals only). */
+function moveUses(key: UseKey, from: string, to: string | undefined) {
+  const set = (x: ItemFields) => {
+    if (to === undefined) delete x[key]
+    else x[key] = to
+  }
+  budget.value.items.forEach((i) => i[key] === from && set(i))
+  budget.value.rules.forEach((r) => r.template[key] === from && set(r.template))
+}
+
+export function renameCategory(id: string, name: string) {
+  const c = categoryById(id)
+  if (c && !c.other) c.name = name.trim()
+}
+/** Default monthly plan of a category (Settings); undefined = no plan. */
+export function setCategoryDefaultPlan(id: string, value: number | undefined) {
+  const c = categoryById(id)
+  if (!c) return
+  if (value === undefined) delete c.plan
+  else c.plan = value
+}
+/** Default monthly plan of a whole group (Settings); undefined = the sum of its category plans. */
+export function setGroupDefaultPlan(g: Group, value: number | undefined) {
+  if (value === undefined) delete budget.value.plans.groups[g]
+  else budget.value.plans.groups[g] = value
+}
+/** "Use in every month": a one-month category becomes general. */
+export function makeGeneral(id: string) {
+  const c = categoryById(id)
+  if (c) delete c.month
+}
+/** Does a category have a plan anywhere (default or any month)? */
+export const categoryHasPlan = (c: Category) =>
+  has(c.group, 'plan') &&
+  ((c.plan ?? 0) > 0 || Object.values(budget.value.monthPlans).some((p) => (p.categories?.[c.id] ?? 0) > 0))
+
+/** Deletes a category; its items and repeating rules move to another one of the same group (owner, 6 Dec 2026).
+ * movePlan (default on, owner, 6 Dec 2026): its plan is added to the target's plan in every month, so the group's
+ * planned total stays the same. Otherwise its plans are dropped. Can be undone. */
+export function deleteCategory(id: string, moveTo?: string, movePlan = true) {
+  const c = categoryById(id)
+  if (!c || c.other) return
+  remember()
+  const target = categoryById(moveTo ?? otherCategory(c.group).id)!
+  moveUses('categoryId', id, target.id)
+  if (movePlan && has(c.group, 'plan')) addPlanTo(c, target)
+  for (const p of Object.values(budget.value.monthPlans)) if (p.categories) delete p.categories[id]
+  budget.value.categories = budget.value.categories.filter((x) => x.id !== id)
+}
+
+export function renamePlace(id: string, name: string) {
+  const p = placeById(id)
+  if (p && !p.other) p.name = name.trim()
+}
+export function setPlaceGroups(id: string, groups: Group[]) {
+  const p = placeById(id)
+  if (p && !p.other) p.groups = GROUPS.filter((g) => groups.includes(g))
+}
+export function addPlaceIn(name: string, groups: Group[]): Place {
+  const p: Place = { id: uid(), name: name.trim(), groups: GROUPS.filter((g) => groups.includes(g)) }
+  budget.value.places.push(p)
+  return p
+}
+/** Adds one category's plan to another's, month by month (target is a general category). */
+function addPlanTo(from: Category, to: Category) {
+  const months = new Set<string>(from.month ? [from.month] : [])
+  for (const [m, p] of Object.entries(budget.value.monthPlans))
+    if (p.categories && (from.id in p.categories || to.id in p.categories)) months.add(m)
+  const before = [...months].map((m) => ({ m, want: (categoryPlan(m, to).value ?? 0) + (categoryPlan(m, from).value ?? 0) }))
+  if (!from.month && (from.plan ?? 0) > 0) to.plan = (to.plan ?? 0) + from.plan!
+  for (const { m, want } of before)
+    if (want !== (categoryPlan(m, to).value ?? 0)) setMonthPlan(m, { categoryId: to.id }, want || null)
+}
+
+/** Deletes a place; its items move to another place ("Other" by default). Can be undone. */
+export function deletePlace(id: string, moveTo?: string) {
+  const p = placeById(id)
+  if (!p || p.other) return
+  remember()
+  moveUses('placeId', id, moveTo ?? otherPlace().id)
+  budget.value.places = budget.value.places.filter((x) => x.id !== id)
+}
+
+export function updateGoal(id: string, fields: Partial<Omit<Goal, 'id'>>) {
+  const g = goalById(id)
+  if (!g) return
+  for (const [k, v] of Object.entries(fields) as [keyof Goal, string | number | undefined][]) {
+    if (v === undefined || v === '') delete g[k]
+    else (g as unknown as Record<string, unknown>)[k] = typeof v === 'string' ? v.trim() : v
+  }
+}
+/** Deletes a goal; its items move to another goal, or keep no goal (undefined). Can be undone. */
+export function deleteGoal(id: string, moveTo?: string) {
+  remember()
+  moveUses('goalId', id, moveTo)
+  budget.value.goals = budget.value.goals.filter((x) => x.id !== id)
+}
+/** A goal's progress over all months, done items only: saved = Savings deposits − withdrawals with this goal;
+ * spent = money that went out with it (Expenses, Bills, Debt). */
+export function goalProgress(id: string) {
+  let saved = 0
+  let spent = 0
+  for (const i of budget.value.items) {
+    if (i.goalId !== id || !isDone(i)) continue
+    if (i.group === 'savings') saved += i.direction === 'withdrawal' ? -i.amount : i.amount
+    else if (!isInflow(i)) spent += i.amount
+  }
+  return { saved, spent }
+}
+
+// ---------- backup ----------
+export interface Backup {
+  app: 'home-budget-planner'
+  version: 2
+  saved: string // ISO date and time
+  budget: Budget
+}
+export function makeBackup(): Backup {
+  const b = clone(budget.value)
+  delete b.anchorMonth
+  return { app: 'home-budget-planner', version: 2, saved: new Date().toISOString(), budget: b }
+}
+/** Reads a backup file's text; null when it isn't a backup of this app (old backups aren't supported). */
+export function readBackup(text: string): Backup | null {
+  try {
+    const x = JSON.parse(text) as Partial<Backup>
+    const b = x?.budget
+    if (x?.app !== 'home-budget-planner' || x.version !== 2 || !b || b.version !== 2) return null
+    if (![b.categories, b.places, b.goals, b.items, b.rules].every(Array.isArray) || !b.plans || !b.monthPlans) return null
+    return x as Backup
+  } catch {
+    return null
+  }
+}
+/** Replaces your own budget with a backup's (never the demo's). */
+export function restoreBackup(backup: Backup) {
+  mine.value = withOthers(clone(backup.budget))
+  demo.value = null
+  undoCopy = null
+}
+/** Prototype only: "Delete account" clears this browser's budget, preferences and profile. */
+export function deleteEverything() {
+  mine.value = emptyBudget()
+  demo.value = null
+  undoCopy = null
+  Object.assign(prefs, prefsDefault, { sectionView: {} })
+  delete prefs.themeNow
+  delete prefs.chartNow
+  delete prefs.structureScope
+}

@@ -1,0 +1,4325 @@
+{
+  "version": 2,
+  "anchorMonth": "2026-12",
+  "categories": [
+    {
+      "id": "c0001",
+      "group": "income",
+      "name": "Salary"
+    },
+    {
+      "id": "c0002",
+      "group": "income",
+      "name": "Side job"
+    },
+    {
+      "id": "c0003",
+      "group": "expenses",
+      "name": "Groceries",
+      "plan": 170000
+    },
+    {
+      "id": "c0004",
+      "group": "expenses",
+      "name": "Eating out",
+      "plan": 35000
+    },
+    {
+      "id": "c0005",
+      "group": "expenses",
+      "name": "Household",
+      "plan": 20000
+    },
+    {
+      "id": "c0006",
+      "group": "expenses",
+      "name": "Transport",
+      "plan": 45000
+    },
+    {
+      "id": "c0007",
+      "group": "expenses",
+      "name": "Health & personal",
+      "plan": 12000
+    },
+    {
+      "id": "c0008",
+      "group": "expenses",
+      "name": "Gifts",
+      "plan": 25000
+    },
+    {
+      "id": "c0009",
+      "group": "expenses",
+      "name": "Trips"
+    },
+    {
+      "id": "c0010",
+      "group": "expenses",
+      "name": "Christmas gifts",
+      "plan": 60000,
+      "month": "2026-12"
+    },
+    {
+      "id": "c0011",
+      "group": "bills",
+      "name": "Rent",
+      "plan": 320000
+    },
+    {
+      "id": "c0012",
+      "group": "bills",
+      "name": "Energy",
+      "plan": 75000
+    },
+    {
+      "id": "c0013",
+      "group": "bills",
+      "name": "Internet & phone",
+      "plan": 17000
+    },
+    {
+      "id": "c0014",
+      "group": "bills",
+      "name": "Subscriptions",
+      "plan": 20000
+    },
+    {
+      "id": "c0015",
+      "group": "bills",
+      "name": "Insurance"
+    },
+    {
+      "id": "c0016",
+      "group": "debt",
+      "name": "Car loan"
+    },
+    {
+      "id": "c0017",
+      "group": "debt",
+      "name": "Credit card"
+    },
+    {
+      "id": "c0018",
+      "group": "savings",
+      "name": "Emergency fund"
+    },
+    {
+      "id": "c0019",
+      "group": "savings",
+      "name": "Holidays"
+    },
+    {
+      "id": "c0020",
+      "group": "savings",
+      "name": "Investments"
+    }
+  ],
+  "places": [
+    {
+      "id": "p0021",
+      "name": "Other",
+      "groups": [
+        "income",
+        "expenses",
+        "bills",
+        "debt",
+        "savings"
+      ],
+      "other": true
+    },
+    {
+      "id": "p0022",
+      "name": "Biedronka",
+      "groups": [
+        "expenses"
+      ]
+    },
+    {
+      "id": "p0023",
+      "name": "Lidl",
+      "groups": [
+        "expenses"
+      ]
+    },
+    {
+      "id": "p0024",
+      "name": "Orlen",
+      "groups": [
+        "expenses"
+      ]
+    },
+    {
+      "id": "p0025",
+      "name": "Rossmann",
+      "groups": [
+        "expenses"
+      ]
+    },
+    {
+      "id": "p0026",
+      "name": "IKEA",
+      "groups": [
+        "expenses"
+      ]
+    },
+    {
+      "id": "p0027",
+      "name": "Allegro",
+      "groups": [
+        "expenses"
+      ]
+    },
+    {
+      "id": "p0028",
+      "name": "Northwind Ltd",
+      "groups": [
+        "income"
+      ]
+    },
+    {
+      "id": "p0029",
+      "name": "Landlord",
+      "groups": [
+        "bills"
+      ]
+    },
+    {
+      "id": "p0030",
+      "name": "PGE",
+      "groups": [
+        "bills"
+      ]
+    },
+    {
+      "id": "p0031",
+      "name": "mBank",
+      "groups": [
+        "savings",
+        "debt"
+      ]
+    },
+    {
+      "id": "p0032",
+      "name": "XTB",
+      "groups": [
+        "savings"
+      ]
+    }
+  ],
+  "goals": [
+    {
+      "id": "g0033",
+      "name": "Holidays 2027",
+      "target": 1200000,
+      "deadline": "2027-07-31"
+    },
+    {
+      "id": "g0034",
+      "name": "New sofa",
+      "target": 400000,
+      "deadline": "2027-03-31"
+    }
+  ],
+  "items": [
+    {
+      "id": "i0049",
+      "group": "bills",
+      "title": "Rent",
+      "categoryId": "c0011",
+      "placeId": "p0029",
+      "amount": 320000,
+      "date": "2026-01-01",
+      "done": true,
+      "ruleId": "r0036",
+      "note": "Transfer by the 1st, account in the lease"
+    },
+    {
+      "id": "i0060",
+      "group": "expenses",
+      "title": "Groceries",
+      "categoryId": "c0003",
+      "placeId": "p0022",
+      "amount": 11800,
+      "date": "2026-01-02",
+      "done": true
+    },
+    {
+      "id": "i0070",
+      "group": "expenses",
+      "title": "Fuel",
+      "categoryId": "c0006",
+      "placeId": "p0024",
+      "amount": 5334,
+      "date": "2026-01-02",
+      "done": true
+    },
+    {
+      "id": "i0067",
+      "group": "expenses",
+      "title": "Lunch with Mira",
+      "categoryId": "c0004",
+      "placeId": "p0021",
+      "amount": 1914,
+      "date": "2026-01-03",
+      "done": true
+    },
+    {
+      "id": "i0061",
+      "group": "expenses",
+      "title": "Weekly shop",
+      "categoryId": "c0003",
+      "placeId": "p0023",
+      "amount": 5057,
+      "date": "2026-01-04",
+      "done": true
+    },
+    {
+      "id": "i0073",
+      "group": "expenses",
+      "title": "Pharmacy",
+      "categoryId": "c0007",
+      "placeId": "p0025",
+      "amount": 10747,
+      "date": "2026-01-04",
+      "done": true
+    },
+    {
+      "id": "i0052",
+      "group": "bills",
+      "title": "Gym",
+      "categoryId": "c0014",
+      "placeId": "p0021",
+      "amount": 14000,
+      "date": "2026-01-05",
+      "done": true,
+      "ruleId": "r0039"
+    },
+    {
+      "id": "i0068",
+      "group": "expenses",
+      "title": "Pizza night",
+      "categoryId": "c0004",
+      "placeId": "p0021",
+      "amount": 8805,
+      "date": "2026-01-08",
+      "done": true
+    },
+    {
+      "id": "i0074",
+      "group": "expenses",
+      "title": "Toiletries",
+      "categoryId": "c0007",
+      "placeId": "p0021",
+      "amount": 3974,
+      "date": "2026-01-08",
+      "done": true
+    },
+    {
+      "id": "i0048",
+      "group": "income",
+      "title": "Salary",
+      "categoryId": "c0001",
+      "placeId": "p0028",
+      "amount": 850000,
+      "date": "2026-01-10",
+      "done": true,
+      "ruleId": "r0035"
+    },
+    {
+      "id": "i0057",
+      "group": "savings",
+      "title": "Emergency fund",
+      "categoryId": "c0018",
+      "placeId": "p0031",
+      "amount": 100000,
+      "date": "2026-01-11",
+      "done": true,
+      "ruleId": "r0044",
+      "direction": "deposit"
+    },
+    {
+      "id": "i0058",
+      "group": "savings",
+      "title": "Holiday savings",
+      "categoryId": "c0019",
+      "placeId": "p0031",
+      "amount": 50000,
+      "date": "2026-01-11",
+      "done": true,
+      "ruleId": "r0045",
+      "direction": "deposit",
+      "goalId": "g0033"
+    },
+    {
+      "id": "i0053",
+      "group": "bills",
+      "title": "Streaming",
+      "categoryId": "c0014",
+      "placeId": "p0021",
+      "amount": 6000,
+      "date": "2026-01-12",
+      "done": true,
+      "ruleId": "r0040"
+    },
+    {
+      "id": "i0062",
+      "group": "expenses",
+      "title": "Groceries",
+      "categoryId": "c0003",
+      "placeId": "p0022",
+      "amount": 16857,
+      "date": "2026-01-12",
+      "done": true
+    },
+    {
+      "id": "i0069",
+      "group": "expenses",
+      "title": "Coffee and cake",
+      "categoryId": "c0004",
+      "placeId": "p0021",
+      "amount": 27563,
+      "date": "2026-01-14",
+      "done": true
+    },
+    {
+      "id": "i0071",
+      "group": "expenses",
+      "title": "Fuel",
+      "categoryId": "c0006",
+      "placeId": "p0024",
+      "amount": 26227,
+      "date": "2026-01-14",
+      "done": true
+    },
+    {
+      "id": "i0075",
+      "group": "expenses",
+      "title": "Birthday gift",
+      "categoryId": "c0008",
+      "placeId": "p0027",
+      "amount": 6466,
+      "date": "2026-01-14",
+      "done": true
+    },
+    {
+      "id": "i0050",
+      "group": "bills",
+      "title": "Internet",
+      "categoryId": "c0013",
+      "placeId": "p0021",
+      "amount": 8000,
+      "date": "2026-01-15",
+      "done": true,
+      "ruleId": "r0037"
+    },
+    {
+      "id": "i0063",
+      "group": "expenses",
+      "title": "Bread and milk",
+      "categoryId": "c0003",
+      "placeId": "p0021",
+      "amount": 37085,
+      "date": "2026-01-17",
+      "done": true
+    },
+    {
+      "id": "i0054",
+      "group": "bills",
+      "title": "Electricity",
+      "categoryId": "c0012",
+      "placeId": "p0030",
+      "amount": 55366,
+      "date": "2026-01-18",
+      "done": true,
+      "ruleId": "r0041",
+      "note": "Billed every two months"
+    },
+    {
+      "id": "i0064",
+      "group": "expenses",
+      "title": "Groceries",
+      "categoryId": "c0003",
+      "placeId": "p0022",
+      "amount": 15171,
+      "date": "2026-01-18",
+      "done": true
+    },
+    {
+      "id": "i0065",
+      "group": "expenses",
+      "title": "Weekly shop",
+      "categoryId": "c0003",
+      "placeId": "p0023",
+      "amount": 55628,
+      "date": "2026-01-19",
+      "done": true
+    },
+    {
+      "id": "i0076",
+      "group": "expenses",
+      "title": "Weekend trip",
+      "categoryId": "c0009",
+      "placeId": "p0021",
+      "amount": 20163,
+      "date": "2026-01-19",
+      "done": true
+    },
+    {
+      "id": "i0051",
+      "group": "bills",
+      "title": "Phone",
+      "categoryId": "c0013",
+      "placeId": "p0021",
+      "amount": 9000,
+      "date": "2026-01-20",
+      "done": true,
+      "ruleId": "r0038"
+    },
+    {
+      "id": "i0055",
+      "group": "bills",
+      "title": "Heating",
+      "categoryId": "c0012",
+      "placeId": "p0021",
+      "amount": 53607,
+      "date": "2026-01-22",
+      "done": true,
+      "ruleId": "r0042"
+    },
+    {
+      "id": "i0056",
+      "group": "debt",
+      "title": "Car loan installment",
+      "categoryId": "c0016",
+      "placeId": "p0031",
+      "amount": 120000,
+      "date": "2026-01-25",
+      "done": true,
+      "ruleId": "r0043"
+    },
+    {
+      "id": "i0059",
+      "group": "income",
+      "title": "Side job: design project",
+      "categoryId": "c0002",
+      "placeId": "p0021",
+      "amount": 132138,
+      "date": "2026-01-27",
+      "done": true
+    },
+    {
+      "id": "i0066",
+      "group": "expenses",
+      "title": "Groceries",
+      "categoryId": "c0003",
+      "placeId": "p0022",
+      "amount": 26971,
+      "date": "2026-01-27",
+      "done": true
+    },
+    {
+      "id": "i0072",
+      "group": "expenses",
+      "title": "Fuel",
+      "categoryId": "c0006",
+      "placeId": "p0024",
+      "amount": 12891,
+      "date": "2026-01-27",
+      "done": true
+    },
+    {
+      "id": "i0078",
+      "group": "bills",
+      "title": "Rent",
+      "categoryId": "c0011",
+      "placeId": "p0029",
+      "amount": 320000,
+      "date": "2026-02-01",
+      "done": true,
+      "ruleId": "r0036",
+      "note": "Transfer by the 1st, account in the lease"
+    },
+    {
+      "id": "i0088",
+      "group": "expenses",
+      "title": "Groceries",
+      "categoryId": "c0003",
+      "placeId": "p0022",
+      "amount": 12042,
+      "date": "2026-02-02",
+      "done": true
+    },
+    {
+      "id": "i0098",
+      "group": "expenses",
+      "title": "Fuel",
+      "categoryId": "c0006",
+      "placeId": "p0024",
+      "amount": 10396,
+      "date": "2026-02-04",
+      "done": true
+    },
+    {
+      "id": "i0101",
+      "group": "expenses",
+      "title": "Pharmacy",
+      "categoryId": "c0007",
+      "placeId": "p0025",
+      "amount": 2799,
+      "date": "2026-02-04",
+      "done": true
+    },
+    {
+      "id": "i0081",
+      "group": "bills",
+      "title": "Gym",
+      "categoryId": "c0014",
+      "placeId": "p0021",
+      "amount": 14000,
+      "date": "2026-02-05",
+      "done": true,
+      "ruleId": "r0039"
+    },
+    {
+      "id": "i0089",
+      "group": "expenses",
+      "title": "Weekly shop",
+      "categoryId": "c0003",
+      "placeId": "p0023",
+      "amount": 1720,
+      "date": "2026-02-05",
+      "done": true
+    },
+    {
+      "id": "i0090",
+      "group": "expenses",
+      "title": "Groceries",
+      "categoryId": "c0003",
+      "placeId": "p0022",
+      "amount": 73977,
+      "date": "2026-02-08",
+      "done": true
+    },
+    {
+      "id": "i0077",
+      "group": "income",
+      "title": "Salary",
+      "categoryId": "c0001",
+      "placeId": "p0028",
+      "amount": 850000,
+      "date": "2026-02-10",
+      "done": true,
+      "ruleId": "r0035"
+    },
+    {
+      "id": "i0091",
+      "group": "expenses",
+      "title": "Bread and milk",
+      "categoryId": "c0003",
+      "placeId": "p0021",
+      "amount": 39569,
+      "date": "2026-02-10",
+      "done": true
+    },
+    {
+      "id": "i0095",
+      "group": "expenses",
+      "title": "Lunch with Mira",
+      "categoryId": "c0004",
+      "placeId": "p0021",
+      "amount": 7367,
+      "date": "2026-02-10",
+      "done": true
+    },
+    {
+      "id": "i0085",
+      "group": "savings",
+      "title": "Emergency fund",
+      "categoryId": "c0018",
+      "placeId": "p0031",
+      "amount": 100000,
+      "date": "2026-02-11",
+      "done": true,
+      "ruleId": "r0044",
+      "direction": "deposit"
+    },
+    {
+      "id": "i0086",
+      "group": "savings",
+      "title": "Holiday savings",
+      "categoryId": "c0019",
+      "placeId": "p0031",
+      "amount": 50000,
+      "date": "2026-02-11",
+      "done": true,
+      "ruleId": "r0045",
+      "direction": "deposit",
+      "goalId": "g0033"
+    },
+    {
+      "id": "i0082",
+      "group": "bills",
+      "title": "Streaming",
+      "categoryId": "c0014",
+      "placeId": "p0021",
+      "amount": 6000,
+      "date": "2026-02-12",
+      "done": true,
+      "ruleId": "r0040"
+    },
+    {
+      "id": "i0102",
+      "group": "expenses",
+      "title": "Toiletries",
+      "categoryId": "c0007",
+      "placeId": "p0021",
+      "amount": 8397,
+      "date": "2026-02-12",
+      "done": true
+    },
+    {
+      "id": "i0092",
+      "group": "expenses",
+      "title": "Groceries",
+      "categoryId": "c0003",
+      "placeId": "p0022",
+      "amount": 1720,
+      "date": "2026-02-14",
+      "done": true
+    },
+    {
+      "id": "i0103",
+      "group": "expenses",
+      "title": "Birthday gift",
+      "categoryId": "c0008",
+      "placeId": "p0027",
+      "amount": 7065,
+      "date": "2026-02-14",
+      "done": true
+    },
+    {
+      "id": "i0079",
+      "group": "bills",
+      "title": "Internet",
+      "categoryId": "c0013",
+      "placeId": "p0021",
+      "amount": 8000,
+      "date": "2026-02-15",
+      "done": true,
+      "ruleId": "r0037"
+    },
+    {
+      "id": "i0093",
+      "group": "expenses",
+      "title": "Weekly shop",
+      "categoryId": "c0003",
+      "placeId": "p0023",
+      "amount": 10322,
+      "date": "2026-02-18",
+      "done": true
+    },
+    {
+      "id": "i0096",
+      "group": "expenses",
+      "title": "Pizza night",
+      "categoryId": "c0004",
+      "placeId": "p0021",
+      "amount": 24864,
+      "date": "2026-02-18",
+      "done": true
+    },
+    {
+      "id": "i0097",
+      "group": "expenses",
+      "title": "Coffee and cake",
+      "categoryId": "c0004",
+      "placeId": "p0021",
+      "amount": 13813,
+      "date": "2026-02-19",
+      "done": true
+    },
+    {
+      "id": "i0099",
+      "group": "expenses",
+      "title": "Fuel",
+      "categoryId": "c0006",
+      "placeId": "p0024",
+      "amount": 27724,
+      "date": "2026-02-19",
+      "done": true
+    },
+    {
+      "id": "i0104",
+      "group": "expenses",
+      "title": "Weekend trip",
+      "categoryId": "c0009",
+      "placeId": "p0021",
+      "amount": 18241,
+      "date": "2026-02-19",
+      "done": true
+    },
+    {
+      "id": "i0080",
+      "group": "bills",
+      "title": "Phone",
+      "categoryId": "c0013",
+      "placeId": "p0021",
+      "amount": 9000,
+      "date": "2026-02-20",
+      "done": true,
+      "ruleId": "r0038"
+    },
+    {
+      "id": "i0100",
+      "group": "expenses",
+      "title": "Fuel",
+      "categoryId": "c0006",
+      "placeId": "p0024",
+      "amount": 5198,
+      "date": "2026-02-21",
+      "done": true
+    },
+    {
+      "id": "i0083",
+      "group": "bills",
+      "title": "Heating",
+      "categoryId": "c0012",
+      "placeId": "p0021",
+      "amount": 48615,
+      "date": "2026-02-22",
+      "done": true,
+      "ruleId": "r0042"
+    },
+    {
+      "id": "i0084",
+      "group": "debt",
+      "title": "Car loan installment",
+      "categoryId": "c0016",
+      "placeId": "p0031",
+      "amount": 120000,
+      "date": "2026-02-25",
+      "done": true,
+      "ruleId": "r0043"
+    },
+    {
+      "id": "i0094",
+      "group": "expenses",
+      "title": "Groceries",
+      "categoryId": "c0003",
+      "placeId": "p0022",
+      "amount": 32687,
+      "date": "2026-02-25",
+      "done": true
+    },
+    {
+      "id": "i0087",
+      "group": "income",
+      "title": "Side job: design project",
+      "categoryId": "c0002",
+      "placeId": "p0021",
+      "amount": 157128,
+      "date": "2026-02-27",
+      "done": true
+    },
+    {
+      "id": "i0106",
+      "group": "bills",
+      "title": "Rent",
+      "categoryId": "c0011",
+      "placeId": "p0029",
+      "amount": 320000,
+      "date": "2026-03-01",
+      "done": true,
+      "ruleId": "r0036",
+      "note": "Transfer by the 1st, account in the lease"
+    },
+    {
+      "id": "i0128",
+      "group": "expenses",
+      "title": "Fuel",
+      "categoryId": "c0006",
+      "placeId": "p0024",
+      "amount": 11647,
+      "date": "2026-03-03",
+      "done": true
+    },
+    {
+      "id": "i0109",
+      "group": "bills",
+      "title": "Gym",
+      "categoryId": "c0014",
+      "placeId": "p0021",
+      "amount": 14000,
+      "date": "2026-03-05",
+      "done": true,
+      "ruleId": "r0039"
+    },
+    {
+      "id": "i0118",
+      "group": "expenses",
+      "title": "Groceries",
+      "categoryId": "c0003",
+      "placeId": "p0022",
+      "amount": 13099,
+      "date": "2026-03-07",
+      "done": true
+    },
+    {
+      "id": "i0125",
+      "group": "expenses",
+      "title": "Lunch with Mira",
+      "categoryId": "c0004",
+      "placeId": "p0021",
+      "amount": 24329,
+      "date": "2026-03-08",
+      "done": true
+    },
+    {
+      "id": "i0129",
+      "group": "expenses",
+      "title": "Fuel",
+      "categoryId": "c0006",
+      "placeId": "p0024",
+      "amount": 32029,
+      "date": "2026-03-08",
+      "done": true
+    },
+    {
+      "id": "i0135",
+      "group": "bills",
+      "title": "Car insurance (year)",
+      "categoryId": "c0015",
+      "placeId": "p0021",
+      "amount": 180000,
+      "date": "2026-03-08",
+      "done": true
+    },
+    {
+      "id": "i0105",
+      "group": "income",
+      "title": "Salary",
+      "categoryId": "c0001",
+      "placeId": "p0028",
+      "amount": 850000,
+      "date": "2026-03-10",
+      "done": true,
+      "ruleId": "r0035"
+    },
+    {
+      "id": "i0126",
+      "group": "expenses",
+      "title": "Pizza night",
+      "categoryId": "c0004",
+      "placeId": "p0021",
+      "amount": 6597,
+      "date": "2026-03-10",
+      "done": true
+    },
+    {
+      "id": "i0131",
+      "group": "expenses",
+      "title": "Pharmacy",
+      "categoryId": "c0007",
+      "placeId": "p0025",
+      "amount": 7795,
+      "date": "2026-03-10",
+      "done": true
+    },
+    {
+      "id": "i0114",
+      "group": "savings",
+      "title": "Emergency fund",
+      "categoryId": "c0018",
+      "placeId": "p0031",
+      "amount": 100000,
+      "date": "2026-03-11",
+      "done": true,
+      "ruleId": "r0044",
+      "direction": "deposit"
+    },
+    {
+      "id": "i0115",
+      "group": "savings",
+      "title": "Holiday savings",
+      "categoryId": "c0019",
+      "placeId": "p0031",
+      "amount": 50000,
+      "date": "2026-03-11",
+      "done": true,
+      "ruleId": "r0045",
+      "direction": "deposit",
+      "goalId": "g0033"
+    },
+    {
+      "id": "i0119",
+      "group": "expenses",
+      "title": "Weekly shop",
+      "categoryId": "c0003",
+      "placeId": "p0023",
+      "amount": 1637,
+      "date": "2026-03-11",
+      "done": true
+    },
+    {
+      "id": "i0110",
+      "group": "bills",
+      "title": "Streaming",
+      "categoryId": "c0014",
+      "placeId": "p0021",
+      "amount": 6000,
+      "date": "2026-03-12",
+      "done": true,
+      "ruleId": "r0040"
+    },
+    {
+      "id": "i0127",
+      "group": "expenses",
+      "title": "Coffee and cake",
+      "categoryId": "c0004",
+      "placeId": "p0021",
+      "amount": 10309,
+      "date": "2026-03-12",
+      "done": true
+    },
+    {
+      "id": "i0120",
+      "group": "expenses",
+      "title": "Groceries",
+      "categoryId": "c0003",
+      "placeId": "p0022",
+      "amount": 101521,
+      "date": "2026-03-14",
+      "done": true
+    },
+    {
+      "id": "i0133",
+      "group": "expenses",
+      "title": "Birthday gift",
+      "categoryId": "c0008",
+      "placeId": "p0027",
+      "amount": 9909,
+      "date": "2026-03-14",
+      "done": true
+    },
+    {
+      "id": "i0107",
+      "group": "bills",
+      "title": "Internet",
+      "categoryId": "c0013",
+      "placeId": "p0021",
+      "amount": 8000,
+      "date": "2026-03-15",
+      "done": true,
+      "ruleId": "r0037"
+    },
+    {
+      "id": "i0121",
+      "group": "expenses",
+      "title": "Bread and milk",
+      "categoryId": "c0003",
+      "placeId": "p0021",
+      "amount": 3274,
+      "date": "2026-03-15",
+      "done": true
+    },
+    {
+      "id": "i0122",
+      "group": "expenses",
+      "title": "Groceries",
+      "categoryId": "c0003",
+      "placeId": "p0022",
+      "amount": 11462,
+      "date": "2026-03-16",
+      "done": true
+    },
+    {
+      "id": "i0132",
+      "group": "expenses",
+      "title": "Toiletries",
+      "categoryId": "c0007",
+      "placeId": "p0021",
+      "amount": 2739,
+      "date": "2026-03-17",
+      "done": true
+    },
+    {
+      "id": "i0111",
+      "group": "bills",
+      "title": "Electricity",
+      "categoryId": "c0012",
+      "placeId": "p0030",
+      "amount": 44326,
+      "date": "2026-03-18",
+      "done": true,
+      "ruleId": "r0041",
+      "note": "Billed every two months"
+    },
+    {
+      "id": "i0123",
+      "group": "expenses",
+      "title": "Weekly shop",
+      "categoryId": "c0003",
+      "placeId": "p0023",
+      "amount": 19649,
+      "date": "2026-03-18",
+      "done": true
+    },
+    {
+      "id": "i0134",
+      "group": "expenses",
+      "title": "Weekend trip",
+      "categoryId": "c0009",
+      "placeId": "p0021",
+      "amount": 32922,
+      "date": "2026-03-19",
+      "done": true
+    },
+    {
+      "id": "i0108",
+      "group": "bills",
+      "title": "Phone",
+      "categoryId": "c0013",
+      "placeId": "p0021",
+      "amount": 9000,
+      "date": "2026-03-20",
+      "done": true,
+      "ruleId": "r0038"
+    },
+    {
+      "id": "i0112",
+      "group": "bills",
+      "title": "Heating",
+      "categoryId": "c0012",
+      "placeId": "p0021",
+      "amount": 40517,
+      "date": "2026-03-22",
+      "done": true,
+      "ruleId": "r0042"
+    },
+    {
+      "id": "i0124",
+      "group": "expenses",
+      "title": "Groceries",
+      "categoryId": "c0003",
+      "placeId": "p0022",
+      "amount": 13099,
+      "date": "2026-03-22",
+      "done": true
+    },
+    {
+      "id": "i0113",
+      "group": "debt",
+      "title": "Car loan installment",
+      "categoryId": "c0016",
+      "placeId": "p0031",
+      "amount": 120000,
+      "date": "2026-03-25",
+      "done": true,
+      "ruleId": "r0043"
+    },
+    {
+      "id": "i0130",
+      "group": "expenses",
+      "title": "Fuel",
+      "categoryId": "c0006",
+      "placeId": "p0024",
+      "amount": 4853,
+      "date": "2026-03-25",
+      "done": true
+    },
+    {
+      "id": "i0117",
+      "group": "income",
+      "title": "Side job: design project",
+      "categoryId": "c0002",
+      "placeId": "p0021",
+      "amount": 81738,
+      "date": "2026-03-27",
+      "done": true
+    },
+    {
+      "id": "i0116",
+      "group": "savings",
+      "title": "ETF purchase",
+      "categoryId": "c0020",
+      "placeId": "p0032",
+      "amount": 30000,
+      "date": "2026-03-28",
+      "done": true,
+      "ruleId": "r0046",
+      "direction": "deposit"
+    },
+    {
+      "id": "i0137",
+      "group": "bills",
+      "title": "Rent",
+      "categoryId": "c0011",
+      "placeId": "p0029",
+      "amount": 320000,
+      "date": "2026-04-01",
+      "done": true,
+      "ruleId": "r0036",
+      "note": "Transfer by the 1st, account in the lease"
+    },
+    {
+      "id": "i0155",
+      "group": "expenses",
+      "title": "Lunch with Mira",
+      "categoryId": "c0004",
+      "placeId": "p0021",
+      "amount": 23541,
+      "date": "2026-04-02",
+      "done": true
+    },
+    {
+      "id": "i0148",
+      "group": "expenses",
+      "title": "Groceries",
+      "categoryId": "c0003",
+      "placeId": "p0022",
+      "amount": 64394,
+      "date": "2026-04-03",
+      "done": true
+    },
+    {
+      "id": "i0156",
+      "group": "expenses",
+      "title": "Pizza night",
+      "categoryId": "c0004",
+      "placeId": "p0021",
+      "amount": 3923,
+      "date": "2026-04-03",
+      "done": true
+    },
+    {
+      "id": "i0149",
+      "group": "expenses",
+      "title": "Weekly shop",
+      "categoryId": "c0003",
+      "placeId": "p0023",
+      "amount": 12182,
+      "date": "2026-04-04",
+      "done": true
+    },
+    {
+      "id": "i0140",
+      "group": "bills",
+      "title": "Gym",
+      "categoryId": "c0014",
+      "placeId": "p0021",
+      "amount": 14000,
+      "date": "2026-04-05",
+      "done": true,
+      "ruleId": "r0039"
+    },
+    {
+      "id": "i0150",
+      "group": "expenses",
+      "title": "Groceries",
+      "categoryId": "c0003",
+      "placeId": "p0022",
+      "amount": 24365,
+      "date": "2026-04-05",
+      "done": true
+    },
+    {
+      "id": "i0151",
+      "group": "expenses",
+      "title": "Bread and milk",
+      "categoryId": "c0003",
+      "placeId": "p0021",
+      "amount": 10442,
+      "date": "2026-04-06",
+      "done": true
+    },
+    {
+      "id": "i0136",
+      "group": "income",
+      "title": "Salary",
+      "categoryId": "c0001",
+      "placeId": "p0028",
+      "amount": 850000,
+      "date": "2026-04-10",
+      "done": true,
+      "ruleId": "r0035"
+    },
+    {
+      "id": "i0144",
+      "group": "savings",
+      "title": "Emergency fund",
+      "categoryId": "c0018",
+      "placeId": "p0031",
+      "amount": 100000,
+      "date": "2026-04-11",
+      "done": true,
+      "ruleId": "r0044",
+      "direction": "deposit"
+    },
+    {
+      "id": "i0145",
+      "group": "savings",
+      "title": "Holiday savings",
+      "categoryId": "c0019",
+      "placeId": "p0031",
+      "amount": 50000,
+      "date": "2026-04-11",
+      "done": true,
+      "ruleId": "r0045",
+      "direction": "deposit",
+      "goalId": "g0033"
+    },
+    {
+      "id": "i0152",
+      "group": "expenses",
+      "title": "Groceries",
+      "categoryId": "c0003",
+      "placeId": "p0022",
+      "amount": 24365,
+      "date": "2026-04-11",
+      "done": true
+    },
+    {
+      "id": "i0161",
+      "group": "expenses",
+      "title": "Pharmacy",
+      "categoryId": "c0007",
+      "placeId": "p0025",
+      "amount": 5042,
+      "date": "2026-04-11",
+      "done": true
+    },
+    {
+      "id": "i0141",
+      "group": "bills",
+      "title": "Streaming",
+      "categoryId": "c0014",
+      "placeId": "p0021",
+      "amount": 6000,
+      "date": "2026-04-12",
+      "done": true,
+      "ruleId": "r0040"
+    },
+    {
+      "id": "i0153",
+      "group": "expenses",
+      "title": "Weekly shop",
+      "categoryId": "c0003",
+      "placeId": "p0023",
+      "amount": 27846,
+      "date": "2026-04-14",
+      "done": true
+    },
+    {
+      "id": "i0163",
+      "group": "expenses",
+      "title": "Birthday gift",
+      "categoryId": "c0008",
+      "placeId": "p0027",
+      "amount": 15339,
+      "date": "2026-04-14",
+      "done": true
+    },
+    {
+      "id": "i0138",
+      "group": "bills",
+      "title": "Internet",
+      "categoryId": "c0013",
+      "placeId": "p0021",
+      "amount": 8000,
+      "date": "2026-04-15",
+      "done": true,
+      "ruleId": "r0037"
+    },
+    {
+      "id": "i0154",
+      "group": "expenses",
+      "title": "Groceries",
+      "categoryId": "c0003",
+      "placeId": "p0022",
+      "amount": 10442,
+      "date": "2026-04-17",
+      "done": true
+    },
+    {
+      "id": "i0158",
+      "group": "expenses",
+      "title": "Fuel",
+      "categoryId": "c0006",
+      "placeId": "p0024",
+      "amount": 27418,
+      "date": "2026-04-19",
+      "done": true
+    },
+    {
+      "id": "i0164",
+      "group": "expenses",
+      "title": "Weekend trip",
+      "categoryId": "c0009",
+      "placeId": "p0021",
+      "amount": 35008,
+      "date": "2026-04-19",
+      "done": true
+    },
+    {
+      "id": "i0139",
+      "group": "bills",
+      "title": "Phone",
+      "categoryId": "c0013",
+      "placeId": "p0021",
+      "amount": 9000,
+      "date": "2026-04-20",
+      "done": true,
+      "ruleId": "r0038"
+    },
+    {
+      "id": "i0142",
+      "group": "bills",
+      "title": "Heating",
+      "categoryId": "c0012",
+      "placeId": "p0021",
+      "amount": 28044,
+      "date": "2026-04-22",
+      "done": true,
+      "ruleId": "r0042"
+    },
+    {
+      "id": "i0157",
+      "group": "expenses",
+      "title": "Coffee and cake",
+      "categoryId": "c0004",
+      "placeId": "p0021",
+      "amount": 16130,
+      "date": "2026-04-22",
+      "done": true
+    },
+    {
+      "id": "i0162",
+      "group": "expenses",
+      "title": "Toiletries",
+      "categoryId": "c0007",
+      "placeId": "p0021",
+      "amount": 7256,
+      "date": "2026-04-23",
+      "done": true
+    },
+    {
+      "id": "i0143",
+      "group": "debt",
+      "title": "Car loan installment",
+      "categoryId": "c0016",
+      "placeId": "p0031",
+      "amount": 120000,
+      "date": "2026-04-25",
+      "done": true,
+      "ruleId": "r0043"
+    },
+    {
+      "id": "i0159",
+      "group": "expenses",
+      "title": "Fuel",
+      "categoryId": "c0006",
+      "placeId": "p0024",
+      "amount": 9901,
+      "date": "2026-04-26",
+      "done": true
+    },
+    {
+      "id": "i0147",
+      "group": "income",
+      "title": "Side job: design project",
+      "categoryId": "c0002",
+      "placeId": "p0021",
+      "amount": 104166,
+      "date": "2026-04-27",
+      "done": true
+    },
+    {
+      "id": "i0160",
+      "group": "expenses",
+      "title": "Fuel",
+      "categoryId": "c0006",
+      "placeId": "p0024",
+      "amount": 761,
+      "date": "2026-04-27",
+      "done": true
+    },
+    {
+      "id": "i0146",
+      "group": "savings",
+      "title": "ETF purchase",
+      "categoryId": "c0020",
+      "placeId": "p0032",
+      "amount": 30000,
+      "date": "2026-04-28",
+      "done": true,
+      "ruleId": "r0046",
+      "direction": "deposit"
+    },
+    {
+      "id": "i0166",
+      "group": "bills",
+      "title": "Rent",
+      "categoryId": "c0011",
+      "placeId": "p0029",
+      "amount": 320000,
+      "date": "2026-05-01",
+      "done": true,
+      "ruleId": "r0036",
+      "note": "Transfer by the 1st, account in the lease"
+    },
+    {
+      "id": "i0178",
+      "group": "expenses",
+      "title": "Groceries",
+      "categoryId": "c0003",
+      "placeId": "p0022",
+      "amount": 15754,
+      "date": "2026-05-03",
+      "done": true
+    },
+    {
+      "id": "i0169",
+      "group": "bills",
+      "title": "Gym",
+      "categoryId": "c0014",
+      "placeId": "p0021",
+      "amount": 14000,
+      "date": "2026-05-05",
+      "done": true,
+      "ruleId": "r0039"
+    },
+    {
+      "id": "i0179",
+      "group": "expenses",
+      "title": "Weekly shop",
+      "categoryId": "c0003",
+      "placeId": "p0023",
+      "amount": 63016,
+      "date": "2026-05-09",
+      "done": true
+    },
+    {
+      "id": "i0165",
+      "group": "income",
+      "title": "Salary",
+      "categoryId": "c0001",
+      "placeId": "p0028",
+      "amount": 850000,
+      "date": "2026-05-10",
+      "done": true,
+      "ruleId": "r0035"
+    },
+    {
+      "id": "i0185",
+      "group": "expenses",
+      "title": "Lunch with Mira",
+      "categoryId": "c0004",
+      "placeId": "p0021",
+      "amount": 2942,
+      "date": "2026-05-10",
+      "done": true
+    },
+    {
+      "id": "i0188",
+      "group": "expenses",
+      "title": "Fuel",
+      "categoryId": "c0006",
+      "placeId": "p0024",
+      "amount": 28591,
+      "date": "2026-05-10",
+      "done": true
+    },
+    {
+      "id": "i0174",
+      "group": "savings",
+      "title": "Emergency fund",
+      "categoryId": "c0018",
+      "placeId": "p0031",
+      "amount": 100000,
+      "date": "2026-05-11",
+      "done": true,
+      "ruleId": "r0044",
+      "direction": "deposit"
+    },
+    {
+      "id": "i0175",
+      "group": "savings",
+      "title": "Holiday savings",
+      "categoryId": "c0019",
+      "placeId": "p0031",
+      "amount": 50000,
+      "date": "2026-05-11",
+      "done": true,
+      "ruleId": "r0045",
+      "direction": "deposit",
+      "goalId": "g0033"
+    },
+    {
+      "id": "i0170",
+      "group": "bills",
+      "title": "Streaming",
+      "categoryId": "c0014",
+      "placeId": "p0021",
+      "amount": 6000,
+      "date": "2026-05-12",
+      "done": true,
+      "ruleId": "r0040"
+    },
+    {
+      "id": "i0191",
+      "group": "expenses",
+      "title": "Pharmacy",
+      "categoryId": "c0007",
+      "placeId": "p0025",
+      "amount": 8655,
+      "date": "2026-05-13",
+      "done": true
+    },
+    {
+      "id": "i0193",
+      "group": "expenses",
+      "title": "Birthday gift",
+      "categoryId": "c0008",
+      "placeId": "p0027",
+      "amount": 20496,
+      "date": "2026-05-14",
+      "done": true
+    },
+    {
+      "id": "i0167",
+      "group": "bills",
+      "title": "Internet",
+      "categoryId": "c0013",
+      "placeId": "p0021",
+      "amount": 8000,
+      "date": "2026-05-15",
+      "done": true,
+      "ruleId": "r0037"
+    },
+    {
+      "id": "i0189",
+      "group": "expenses",
+      "title": "Fuel",
+      "categoryId": "c0006",
+      "placeId": "p0024",
+      "amount": 5409,
+      "date": "2026-05-15",
+      "done": true
+    },
+    {
+      "id": "i0180",
+      "group": "expenses",
+      "title": "Groceries",
+      "categoryId": "c0003",
+      "placeId": "p0022",
+      "amount": 24506,
+      "date": "2026-05-16",
+      "done": true
+    },
+    {
+      "id": "i0171",
+      "group": "bills",
+      "title": "Electricity",
+      "categoryId": "c0012",
+      "placeId": "p0030",
+      "amount": 33310,
+      "date": "2026-05-18",
+      "done": true,
+      "ruleId": "r0041",
+      "note": "Billed every two months"
+    },
+    {
+      "id": "i0194",
+      "group": "expenses",
+      "title": "Weekend trip",
+      "categoryId": "c0009",
+      "placeId": "p0021",
+      "amount": 54749,
+      "date": "2026-05-19",
+      "done": true
+    },
+    {
+      "id": "i0168",
+      "group": "bills",
+      "title": "Phone",
+      "categoryId": "c0013",
+      "placeId": "p0021",
+      "amount": 9000,
+      "date": "2026-05-20",
+      "done": true,
+      "ruleId": "r0038"
+    },
+    {
+      "id": "i0186",
+      "group": "expenses",
+      "title": "Pizza night",
+      "categoryId": "c0004",
+      "placeId": "p0021",
+      "amount": 31635,
+      "date": "2026-05-21",
+      "done": true
+    },
+    {
+      "id": "i0172",
+      "group": "bills",
+      "title": "Heating",
+      "categoryId": "c0012",
+      "placeId": "p0021",
+      "amount": 9670,
+      "date": "2026-05-22",
+      "done": true,
+      "ruleId": "r0042"
+    },
+    {
+      "id": "i0181",
+      "group": "expenses",
+      "title": "Bread and milk",
+      "categoryId": "c0003",
+      "placeId": "p0021",
+      "amount": 8752,
+      "date": "2026-05-22",
+      "done": true
+    },
+    {
+      "id": "i0192",
+      "group": "expenses",
+      "title": "Toiletries",
+      "categoryId": "c0007",
+      "placeId": "p0021",
+      "amount": 752,
+      "date": "2026-05-22",
+      "done": true
+    },
+    {
+      "id": "i0182",
+      "group": "expenses",
+      "title": "Groceries",
+      "categoryId": "c0003",
+      "placeId": "p0022",
+      "amount": 19255,
+      "date": "2026-05-23",
+      "done": true
+    },
+    {
+      "id": "i0187",
+      "group": "expenses",
+      "title": "Coffee and cake",
+      "categoryId": "c0004",
+      "placeId": "p0021",
+      "amount": 2207,
+      "date": "2026-05-23",
+      "done": true
+    },
+    {
+      "id": "i0173",
+      "group": "debt",
+      "title": "Car loan installment",
+      "categoryId": "c0016",
+      "placeId": "p0031",
+      "amount": 120000,
+      "date": "2026-05-25",
+      "done": true,
+      "ruleId": "r0043"
+    },
+    {
+      "id": "i0177",
+      "group": "income",
+      "title": "Side job: design project",
+      "categoryId": "c0002",
+      "placeId": "p0021",
+      "amount": 136254,
+      "date": "2026-05-27",
+      "done": true
+    },
+    {
+      "id": "i0183",
+      "group": "expenses",
+      "title": "Weekly shop",
+      "categoryId": "c0003",
+      "placeId": "p0023",
+      "amount": 3500,
+      "date": "2026-05-27",
+      "done": true
+    },
+    {
+      "id": "i0190",
+      "group": "expenses",
+      "title": "Fuel",
+      "categoryId": "c0006",
+      "placeId": "p0024",
+      "amount": 4636,
+      "date": "2026-05-27",
+      "done": true
+    },
+    {
+      "id": "i0176",
+      "group": "savings",
+      "title": "ETF purchase",
+      "categoryId": "c0020",
+      "placeId": "p0032",
+      "amount": 30000,
+      "date": "2026-05-28",
+      "done": true,
+      "ruleId": "r0046",
+      "direction": "deposit"
+    },
+    {
+      "id": "i0184",
+      "group": "expenses",
+      "title": "Groceries",
+      "categoryId": "c0003",
+      "placeId": "p0022",
+      "amount": 40260,
+      "date": "2026-05-28",
+      "done": true
+    },
+    {
+      "id": "i0196",
+      "group": "bills",
+      "title": "Rent",
+      "categoryId": "c0011",
+      "placeId": "p0029",
+      "amount": 320000,
+      "date": "2026-06-01",
+      "done": true,
+      "ruleId": "r0036",
+      "note": "Transfer by the 1st, account in the lease"
+    },
+    {
+      "id": "i0207",
+      "group": "expenses",
+      "title": "Groceries",
+      "categoryId": "c0003",
+      "placeId": "p0022",
+      "amount": 5115,
+      "date": "2026-06-02",
+      "done": true
+    },
+    {
+      "id": "i0214",
+      "group": "expenses",
+      "title": "Lunch with Mira",
+      "categoryId": "c0004",
+      "placeId": "p0021",
+      "amount": 20909,
+      "date": "2026-06-03",
+      "done": true
+    },
+    {
+      "id": "i0208",
+      "group": "expenses",
+      "title": "Weekly shop",
+      "categoryId": "c0003",
+      "placeId": "p0023",
+      "amount": 32398,
+      "date": "2026-06-04",
+      "done": true
+    },
+    {
+      "id": "i0199",
+      "group": "bills",
+      "title": "Gym",
+      "categoryId": "c0014",
+      "placeId": "p0021",
+      "amount": 14000,
+      "date": "2026-06-05",
+      "done": true,
+      "ruleId": "r0039"
+    },
+    {
+      "id": "i0209",
+      "group": "expenses",
+      "title": "Groceries",
+      "categoryId": "c0003",
+      "placeId": "p0022",
+      "amount": 39218,
+      "date": "2026-06-05",
+      "done": true
+    },
+    {
+      "id": "i0217",
+      "group": "expenses",
+      "title": "Fuel",
+      "categoryId": "c0006",
+      "placeId": "p0024",
+      "amount": 22026,
+      "date": "2026-06-05",
+      "done": true
+    },
+    {
+      "id": "i0215",
+      "group": "expenses",
+      "title": "Pizza night",
+      "categoryId": "c0004",
+      "placeId": "p0021",
+      "amount": 5329,
+      "date": "2026-06-06",
+      "done": true
+    },
+    {
+      "id": "i0210",
+      "group": "expenses",
+      "title": "Bread and milk",
+      "categoryId": "c0003",
+      "placeId": "p0021",
+      "amount": 1705,
+      "date": "2026-06-07",
+      "done": true
+    },
+    {
+      "id": "i0211",
+      "group": "expenses",
+      "title": "Groceries",
+      "categoryId": "c0003",
+      "placeId": "p0022",
+      "amount": 23872,
+      "date": "2026-06-08",
+      "done": true
+    },
+    {
+      "id": "i0218",
+      "group": "expenses",
+      "title": "Fuel",
+      "categoryId": "c0006",
+      "placeId": "p0024",
+      "amount": 8048,
+      "date": "2026-06-09",
+      "done": true
+    },
+    {
+      "id": "i0195",
+      "group": "income",
+      "title": "Salary",
+      "categoryId": "c0001",
+      "placeId": "p0028",
+      "amount": 850000,
+      "date": "2026-06-10",
+      "done": true,
+      "ruleId": "r0035"
+    },
+    {
+      "id": "i0212",
+      "group": "expenses",
+      "title": "Weekly shop",
+      "categoryId": "c0003",
+      "placeId": "p0023",
+      "amount": 32398,
+      "date": "2026-06-10",
+      "done": true
+    },
+    {
+      "id": "i0203",
+      "group": "savings",
+      "title": "Emergency fund",
+      "categoryId": "c0018",
+      "placeId": "p0031",
+      "amount": 100000,
+      "date": "2026-06-11",
+      "done": true,
+      "ruleId": "r0044",
+      "direction": "deposit"
+    },
+    {
+      "id": "i0204",
+      "group": "savings",
+      "title": "Holiday savings",
+      "categoryId": "c0019",
+      "placeId": "p0031",
+      "amount": 50000,
+      "date": "2026-06-11",
+      "done": true,
+      "ruleId": "r0045",
+      "direction": "deposit",
+      "goalId": "g0033"
+    },
+    {
+      "id": "i0200",
+      "group": "bills",
+      "title": "Streaming",
+      "categoryId": "c0014",
+      "placeId": "p0021",
+      "amount": 6000,
+      "date": "2026-06-12",
+      "done": true,
+      "ruleId": "r0040"
+    },
+    {
+      "id": "i0222",
+      "group": "expenses",
+      "title": "Birthday gift",
+      "categoryId": "c0008",
+      "placeId": "p0027",
+      "amount": 9798,
+      "date": "2026-06-14",
+      "done": true
+    },
+    {
+      "id": "i0197",
+      "group": "bills",
+      "title": "Internet",
+      "categoryId": "c0013",
+      "placeId": "p0021",
+      "amount": 8000,
+      "date": "2026-06-15",
+      "done": true,
+      "ruleId": "r0037"
+    },
+    {
+      "id": "i0216",
+      "group": "expenses",
+      "title": "Coffee and cake",
+      "categoryId": "c0004",
+      "placeId": "p0021",
+      "amount": 14759,
+      "date": "2026-06-15",
+      "done": true
+    },
+    {
+      "id": "i0213",
+      "group": "expenses",
+      "title": "Groceries",
+      "categoryId": "c0003",
+      "placeId": "p0022",
+      "amount": 35808,
+      "date": "2026-06-16",
+      "done": true
+    },
+    {
+      "id": "i0220",
+      "group": "expenses",
+      "title": "Pharmacy",
+      "categoryId": "c0007",
+      "placeId": "p0025",
+      "amount": 6270,
+      "date": "2026-06-18",
+      "done": true
+    },
+    {
+      "id": "i0223",
+      "group": "expenses",
+      "title": "Weekend trip",
+      "categoryId": "c0009",
+      "placeId": "p0021",
+      "amount": 76139,
+      "date": "2026-06-19",
+      "done": true
+    },
+    {
+      "id": "i0198",
+      "group": "bills",
+      "title": "Phone",
+      "categoryId": "c0013",
+      "placeId": "p0021",
+      "amount": 9000,
+      "date": "2026-06-20",
+      "done": true,
+      "ruleId": "r0038"
+    },
+    {
+      "id": "i0201",
+      "group": "bills",
+      "title": "Heating",
+      "categoryId": "c0012",
+      "placeId": "p0021",
+      "amount": 6315,
+      "date": "2026-06-22",
+      "done": true,
+      "ruleId": "r0042"
+    },
+    {
+      "id": "i0202",
+      "group": "debt",
+      "title": "Car loan installment",
+      "categoryId": "c0016",
+      "placeId": "p0031",
+      "amount": 120000,
+      "date": "2026-06-25",
+      "done": true,
+      "ruleId": "r0043"
+    },
+    {
+      "id": "i0206",
+      "group": "income",
+      "title": "Side job: design project",
+      "categoryId": "c0002",
+      "placeId": "p0021",
+      "amount": 115170,
+      "date": "2026-06-27",
+      "done": true
+    },
+    {
+      "id": "i0219",
+      "group": "expenses",
+      "title": "Fuel",
+      "categoryId": "c0006",
+      "placeId": "p0024",
+      "amount": 12283,
+      "date": "2026-06-27",
+      "done": true
+    },
+    {
+      "id": "i0205",
+      "group": "savings",
+      "title": "ETF purchase",
+      "categoryId": "c0020",
+      "placeId": "p0032",
+      "amount": 30000,
+      "date": "2026-06-28",
+      "done": true,
+      "ruleId": "r0046",
+      "direction": "deposit"
+    },
+    {
+      "id": "i0221",
+      "group": "expenses",
+      "title": "Toiletries",
+      "categoryId": "c0007",
+      "placeId": "p0021",
+      "amount": 4926,
+      "date": "2026-06-28",
+      "done": true
+    },
+    {
+      "id": "i0225",
+      "group": "bills",
+      "title": "Rent",
+      "categoryId": "c0011",
+      "placeId": "p0029",
+      "amount": 320000,
+      "date": "2026-07-01",
+      "done": true,
+      "ruleId": "r0036",
+      "note": "Transfer by the 1st, account in the lease"
+    },
+    {
+      "id": "i0247",
+      "group": "expenses",
+      "title": "Fuel",
+      "categoryId": "c0006",
+      "placeId": "p0024",
+      "amount": 10440,
+      "date": "2026-07-01",
+      "done": true
+    },
+    {
+      "id": "i0237",
+      "group": "expenses",
+      "title": "Groceries",
+      "categoryId": "c0003",
+      "placeId": "p0022",
+      "amount": 64999,
+      "date": "2026-07-03",
+      "done": true
+    },
+    {
+      "id": "i0228",
+      "group": "bills",
+      "title": "Gym",
+      "categoryId": "c0014",
+      "placeId": "p0021",
+      "amount": 14000,
+      "date": "2026-07-05",
+      "done": true,
+      "ruleId": "r0039"
+    },
+    {
+      "id": "i0238",
+      "group": "expenses",
+      "title": "Weekly shop",
+      "categoryId": "c0003",
+      "placeId": "p0023",
+      "amount": 18055,
+      "date": "2026-07-05",
+      "done": true
+    },
+    {
+      "id": "i0248",
+      "group": "expenses",
+      "title": "Fuel",
+      "categoryId": "c0006",
+      "placeId": "p0024",
+      "amount": 4350,
+      "date": "2026-07-05",
+      "done": true
+    },
+    {
+      "id": "i0239",
+      "group": "expenses",
+      "title": "Groceries",
+      "categoryId": "c0003",
+      "placeId": "p0022",
+      "amount": 5416,
+      "date": "2026-07-06",
+      "done": true
+    },
+    {
+      "id": "i0240",
+      "group": "expenses",
+      "title": "Bread and milk",
+      "categoryId": "c0003",
+      "placeId": "p0021",
+      "amount": 9027,
+      "date": "2026-07-08",
+      "done": true
+    },
+    {
+      "id": "i0224",
+      "group": "income",
+      "title": "Salary",
+      "categoryId": "c0001",
+      "placeId": "p0028",
+      "amount": 850000,
+      "date": "2026-07-10",
+      "done": true,
+      "ruleId": "r0035"
+    },
+    {
+      "id": "i0249",
+      "group": "expenses",
+      "title": "Fuel",
+      "categoryId": "c0006",
+      "placeId": "p0024",
+      "amount": 28711,
+      "date": "2026-07-10",
+      "done": true
+    },
+    {
+      "id": "i0233",
+      "group": "savings",
+      "title": "Emergency fund",
+      "categoryId": "c0018",
+      "placeId": "p0031",
+      "amount": 100000,
+      "date": "2026-07-11",
+      "done": true,
+      "ruleId": "r0044",
+      "direction": "deposit"
+    },
+    {
+      "id": "i0234",
+      "group": "savings",
+      "title": "Holiday savings",
+      "categoryId": "c0019",
+      "placeId": "p0031",
+      "amount": 50000,
+      "date": "2026-07-11",
+      "done": true,
+      "ruleId": "r0045",
+      "direction": "deposit",
+      "goalId": "g0033"
+    },
+    {
+      "id": "i0229",
+      "group": "bills",
+      "title": "Streaming",
+      "categoryId": "c0014",
+      "placeId": "p0021",
+      "amount": 6000,
+      "date": "2026-07-12",
+      "done": true,
+      "ruleId": "r0040"
+    },
+    {
+      "id": "i0250",
+      "group": "expenses",
+      "title": "Pharmacy",
+      "categoryId": "c0007",
+      "placeId": "p0025",
+      "amount": 7724,
+      "date": "2026-07-12",
+      "done": true
+    },
+    {
+      "id": "i0252",
+      "group": "expenses",
+      "title": "Birthday gift",
+      "categoryId": "c0008",
+      "placeId": "p0027",
+      "amount": 5812,
+      "date": "2026-07-14",
+      "done": true
+    },
+    {
+      "id": "i0226",
+      "group": "bills",
+      "title": "Internet",
+      "categoryId": "c0013",
+      "placeId": "p0021",
+      "amount": 8000,
+      "date": "2026-07-15",
+      "done": true,
+      "ruleId": "r0037"
+    },
+    {
+      "id": "i0244",
+      "group": "expenses",
+      "title": "Lunch with Mira",
+      "categoryId": "c0004",
+      "placeId": "p0021",
+      "amount": 803,
+      "date": "2026-07-16",
+      "done": true
+    },
+    {
+      "id": "i0230",
+      "group": "bills",
+      "title": "Electricity",
+      "categoryId": "c0012",
+      "placeId": "p0030",
+      "amount": 33776,
+      "date": "2026-07-18",
+      "done": true,
+      "ruleId": "r0041",
+      "note": "Billed every two months"
+    },
+    {
+      "id": "i0251",
+      "group": "expenses",
+      "title": "Toiletries",
+      "categoryId": "c0007",
+      "placeId": "p0021",
+      "amount": 6579,
+      "date": "2026-07-18",
+      "done": true
+    },
+    {
+      "id": "i0245",
+      "group": "expenses",
+      "title": "Pizza night",
+      "categoryId": "c0004",
+      "placeId": "p0021",
+      "amount": 11254,
+      "date": "2026-07-19",
+      "done": true
+    },
+    {
+      "id": "i0253",
+      "group": "expenses",
+      "title": "Weekend trip",
+      "categoryId": "c0009",
+      "placeId": "p0021",
+      "amount": 127688,
+      "date": "2026-07-19",
+      "done": true
+    },
+    {
+      "id": "i0227",
+      "group": "bills",
+      "title": "Phone",
+      "categoryId": "c0013",
+      "placeId": "p0021",
+      "amount": 9000,
+      "date": "2026-07-20",
+      "done": true,
+      "ruleId": "r0038"
+    },
+    {
+      "id": "i0231",
+      "group": "bills",
+      "title": "Heating",
+      "categoryId": "c0012",
+      "placeId": "p0021",
+      "amount": 6189,
+      "date": "2026-07-22",
+      "done": true,
+      "ruleId": "r0042"
+    },
+    {
+      "id": "i0241",
+      "group": "expenses",
+      "title": "Groceries",
+      "categoryId": "c0003",
+      "placeId": "p0022",
+      "amount": 61388,
+      "date": "2026-07-22",
+      "done": true
+    },
+    {
+      "id": "i0232",
+      "group": "debt",
+      "title": "Car loan installment",
+      "categoryId": "c0016",
+      "placeId": "p0031",
+      "amount": 120000,
+      "date": "2026-07-25",
+      "done": true,
+      "ruleId": "r0043"
+    },
+    {
+      "id": "i0236",
+      "group": "income",
+      "title": "Side job: design project",
+      "categoryId": "c0002",
+      "placeId": "p0021",
+      "amount": 80100,
+      "date": "2026-07-27",
+      "done": true
+    },
+    {
+      "id": "i0242",
+      "group": "expenses",
+      "title": "Weekly shop",
+      "categoryId": "c0003",
+      "placeId": "p0023",
+      "amount": 5416,
+      "date": "2026-07-27",
+      "done": true
+    },
+    {
+      "id": "i0246",
+      "group": "expenses",
+      "title": "Coffee and cake",
+      "categoryId": "c0004",
+      "placeId": "p0021",
+      "amount": 28135,
+      "date": "2026-07-27",
+      "done": true
+    },
+    {
+      "id": "i0235",
+      "group": "savings",
+      "title": "ETF purchase",
+      "categoryId": "c0020",
+      "placeId": "p0032",
+      "amount": 30000,
+      "date": "2026-07-28",
+      "done": true,
+      "ruleId": "r0046",
+      "direction": "deposit"
+    },
+    {
+      "id": "i0243",
+      "group": "expenses",
+      "title": "Groceries",
+      "categoryId": "c0003",
+      "placeId": "p0022",
+      "amount": 16249,
+      "date": "2026-07-28",
+      "done": true
+    },
+    {
+      "id": "i0255",
+      "group": "bills",
+      "title": "Rent",
+      "categoryId": "c0011",
+      "placeId": "p0029",
+      "amount": 320000,
+      "date": "2026-08-01",
+      "done": true,
+      "ruleId": "r0036",
+      "note": "Transfer by the 1st, account in the lease"
+    },
+    {
+      "id": "i0266",
+      "group": "expenses",
+      "title": "Groceries",
+      "categoryId": "c0003",
+      "placeId": "p0022",
+      "amount": 29064,
+      "date": "2026-08-02",
+      "done": true
+    },
+    {
+      "id": "i0276",
+      "group": "expenses",
+      "title": "Fuel",
+      "categoryId": "c0006",
+      "placeId": "p0024",
+      "amount": 25069,
+      "date": "2026-08-02",
+      "done": true
+    },
+    {
+      "id": "i0277",
+      "group": "expenses",
+      "title": "Fuel",
+      "categoryId": "c0006",
+      "placeId": "p0024",
+      "amount": 14463,
+      "date": "2026-08-03",
+      "done": true
+    },
+    {
+      "id": "i0273",
+      "group": "expenses",
+      "title": "Lunch with Mira",
+      "categoryId": "c0004",
+      "placeId": "p0021",
+      "amount": 19956,
+      "date": "2026-08-04",
+      "done": true
+    },
+    {
+      "id": "i0258",
+      "group": "bills",
+      "title": "Gym",
+      "categoryId": "c0014",
+      "placeId": "p0021",
+      "amount": 14000,
+      "date": "2026-08-05",
+      "done": true,
+      "ruleId": "r0039"
+    },
+    {
+      "id": "i0279",
+      "group": "expenses",
+      "title": "Pharmacy",
+      "categoryId": "c0007",
+      "placeId": "p0025",
+      "amount": 3772,
+      "date": "2026-08-06",
+      "done": true
+    },
+    {
+      "id": "i0278",
+      "group": "expenses",
+      "title": "Fuel",
+      "categoryId": "c0006",
+      "placeId": "p0024",
+      "amount": 8677,
+      "date": "2026-08-07",
+      "done": true
+    },
+    {
+      "id": "i0254",
+      "group": "income",
+      "title": "Salary",
+      "categoryId": "c0001",
+      "placeId": "p0028",
+      "amount": 850000,
+      "date": "2026-08-10",
+      "done": true,
+      "ruleId": "r0035"
+    },
+    {
+      "id": "i0262",
+      "group": "savings",
+      "title": "Emergency fund",
+      "categoryId": "c0018",
+      "placeId": "p0031",
+      "amount": 100000,
+      "date": "2026-08-11",
+      "done": true,
+      "ruleId": "r0044",
+      "direction": "deposit"
+    },
+    {
+      "id": "i0263",
+      "group": "savings",
+      "title": "Holiday savings",
+      "categoryId": "c0019",
+      "placeId": "p0031",
+      "amount": 50000,
+      "date": "2026-08-11",
+      "done": true,
+      "ruleId": "r0045",
+      "direction": "deposit",
+      "goalId": "g0033"
+    },
+    {
+      "id": "i0259",
+      "group": "bills",
+      "title": "Streaming",
+      "categoryId": "c0014",
+      "placeId": "p0021",
+      "amount": 6000,
+      "date": "2026-08-12",
+      "done": true,
+      "ruleId": "r0040"
+    },
+    {
+      "id": "i0274",
+      "group": "expenses",
+      "title": "Pizza night",
+      "categoryId": "c0004",
+      "placeId": "p0021",
+      "amount": 8217,
+      "date": "2026-08-13",
+      "done": true
+    },
+    {
+      "id": "i0281",
+      "group": "expenses",
+      "title": "Birthday gift",
+      "categoryId": "c0008",
+      "placeId": "p0027",
+      "amount": 8432,
+      "date": "2026-08-14",
+      "done": true
+    },
+    {
+      "id": "i0256",
+      "group": "bills",
+      "title": "Internet",
+      "categoryId": "c0013",
+      "placeId": "p0021",
+      "amount": 8000,
+      "date": "2026-08-15",
+      "done": true,
+      "ruleId": "r0037"
+    },
+    {
+      "id": "i0267",
+      "group": "expenses",
+      "title": "Weekly shop",
+      "categoryId": "c0003",
+      "placeId": "p0023",
+      "amount": 41031,
+      "date": "2026-08-15",
+      "done": true
+    },
+    {
+      "id": "i0280",
+      "group": "expenses",
+      "title": "Toiletries",
+      "categoryId": "c0007",
+      "placeId": "p0021",
+      "amount": 10200,
+      "date": "2026-08-15",
+      "done": true
+    },
+    {
+      "id": "i0275",
+      "group": "expenses",
+      "title": "Coffee and cake",
+      "categoryId": "c0004",
+      "placeId": "p0021",
+      "amount": 10956,
+      "date": "2026-08-16",
+      "done": true
+    },
+    {
+      "id": "i0282",
+      "group": "expenses",
+      "title": "Weekend trip",
+      "categoryId": "c0009",
+      "placeId": "p0021",
+      "amount": 134227,
+      "date": "2026-08-19",
+      "done": true
+    },
+    {
+      "id": "i0257",
+      "group": "bills",
+      "title": "Phone",
+      "categoryId": "c0013",
+      "placeId": "p0021",
+      "amount": 9000,
+      "date": "2026-08-20",
+      "done": true,
+      "ruleId": "r0038"
+    },
+    {
+      "id": "i0268",
+      "group": "expenses",
+      "title": "Groceries",
+      "categoryId": "c0003",
+      "placeId": "p0022",
+      "amount": 42741,
+      "date": "2026-08-20",
+      "done": true
+    },
+    {
+      "id": "i0269",
+      "group": "expenses",
+      "title": "Bread and milk",
+      "categoryId": "c0003",
+      "placeId": "p0021",
+      "amount": 11967,
+      "date": "2026-08-21",
+      "done": true
+    },
+    {
+      "id": "i0260",
+      "group": "bills",
+      "title": "Heating",
+      "categoryId": "c0012",
+      "placeId": "p0021",
+      "amount": 5534,
+      "date": "2026-08-22",
+      "done": true,
+      "ruleId": "r0042"
+    },
+    {
+      "id": "i0270",
+      "group": "expenses",
+      "title": "Groceries",
+      "categoryId": "c0003",
+      "placeId": "p0022",
+      "amount": 10257,
+      "date": "2026-08-22",
+      "done": true
+    },
+    {
+      "id": "i0271",
+      "group": "expenses",
+      "title": "Weekly shop",
+      "categoryId": "c0003",
+      "placeId": "p0023",
+      "amount": 17096,
+      "date": "2026-08-24",
+      "done": true
+    },
+    {
+      "id": "i0261",
+      "group": "debt",
+      "title": "Car loan installment",
+      "categoryId": "c0016",
+      "placeId": "p0031",
+      "amount": 120000,
+      "date": "2026-08-25",
+      "done": true,
+      "ruleId": "r0043"
+    },
+    {
+      "id": "i0272",
+      "group": "expenses",
+      "title": "Groceries",
+      "categoryId": "c0003",
+      "placeId": "p0022",
+      "amount": 18806,
+      "date": "2026-08-26",
+      "done": true
+    },
+    {
+      "id": "i0265",
+      "group": "income",
+      "title": "Side job: design project",
+      "categoryId": "c0002",
+      "placeId": "p0021",
+      "amount": 121722,
+      "date": "2026-08-27",
+      "done": true
+    },
+    {
+      "id": "i0264",
+      "group": "savings",
+      "title": "ETF purchase",
+      "categoryId": "c0020",
+      "placeId": "p0032",
+      "amount": 30000,
+      "date": "2026-08-28",
+      "done": true,
+      "ruleId": "r0046",
+      "direction": "deposit"
+    },
+    {
+      "id": "i0284",
+      "group": "bills",
+      "title": "Rent",
+      "categoryId": "c0011",
+      "placeId": "p0029",
+      "amount": 320000,
+      "date": "2026-09-01",
+      "done": true,
+      "ruleId": "r0036",
+      "note": "Transfer by the 1st, account in the lease"
+    },
+    {
+      "id": "i0296",
+      "group": "expenses",
+      "title": "Groceries",
+      "categoryId": "c0003",
+      "placeId": "p0022",
+      "amount": 1809,
+      "date": "2026-09-01",
+      "done": true
+    },
+    {
+      "id": "i0297",
+      "group": "expenses",
+      "title": "Weekly shop",
+      "categoryId": "c0003",
+      "placeId": "p0023",
+      "amount": 10854,
+      "date": "2026-09-04",
+      "done": true
+    },
+    {
+      "id": "i0309",
+      "group": "expenses",
+      "title": "Pharmacy",
+      "categoryId": "c0007",
+      "placeId": "p0025",
+      "amount": 1632,
+      "date": "2026-09-04",
+      "done": true
+    },
+    {
+      "id": "i0287",
+      "group": "bills",
+      "title": "Gym",
+      "categoryId": "c0014",
+      "placeId": "p0021",
+      "amount": 14000,
+      "date": "2026-09-05",
+      "done": true,
+      "ruleId": "r0039"
+    },
+    {
+      "id": "i0298",
+      "group": "expenses",
+      "title": "Groceries",
+      "categoryId": "c0003",
+      "placeId": "p0022",
+      "amount": 12663,
+      "date": "2026-09-05",
+      "done": true
+    },
+    {
+      "id": "i0303",
+      "group": "expenses",
+      "title": "Lunch with Mira",
+      "categoryId": "c0004",
+      "placeId": "p0021",
+      "amount": 4390,
+      "date": "2026-09-05",
+      "done": true
+    },
+    {
+      "id": "i0283",
+      "group": "income",
+      "title": "Salary",
+      "categoryId": "c0001",
+      "placeId": "p0028",
+      "amount": 850000,
+      "date": "2026-09-10",
+      "done": true,
+      "ruleId": "r0035"
+    },
+    {
+      "id": "i0292",
+      "group": "savings",
+      "title": "Emergency fund",
+      "categoryId": "c0018",
+      "placeId": "p0031",
+      "amount": 100000,
+      "date": "2026-09-11",
+      "done": true,
+      "ruleId": "r0044",
+      "direction": "deposit"
+    },
+    {
+      "id": "i0293",
+      "group": "savings",
+      "title": "Holiday savings",
+      "categoryId": "c0019",
+      "placeId": "p0031",
+      "amount": 50000,
+      "date": "2026-09-11",
+      "done": true,
+      "ruleId": "r0045",
+      "direction": "deposit",
+      "goalId": "g0033"
+    },
+    {
+      "id": "i0288",
+      "group": "bills",
+      "title": "Streaming",
+      "categoryId": "c0014",
+      "placeId": "p0021",
+      "amount": 6000,
+      "date": "2026-09-12",
+      "done": true,
+      "ruleId": "r0040"
+    },
+    {
+      "id": "i0299",
+      "group": "expenses",
+      "title": "Bread and milk",
+      "categoryId": "c0003",
+      "placeId": "p0021",
+      "amount": 1809,
+      "date": "2026-09-12",
+      "done": true
+    },
+    {
+      "id": "i0306",
+      "group": "expenses",
+      "title": "Fuel",
+      "categoryId": "c0006",
+      "placeId": "p0024",
+      "amount": 13320,
+      "date": "2026-09-12",
+      "done": true
+    },
+    {
+      "id": "i0304",
+      "group": "expenses",
+      "title": "Pizza night",
+      "categoryId": "c0004",
+      "placeId": "p0021",
+      "amount": 7463,
+      "date": "2026-09-13",
+      "done": true
+    },
+    {
+      "id": "i0311",
+      "group": "expenses",
+      "title": "Birthday gift",
+      "categoryId": "c0008",
+      "placeId": "p0027",
+      "amount": 9106,
+      "date": "2026-09-14",
+      "done": true
+    },
+    {
+      "id": "i0285",
+      "group": "bills",
+      "title": "Internet",
+      "categoryId": "c0013",
+      "placeId": "p0021",
+      "amount": 8000,
+      "date": "2026-09-15",
+      "done": true,
+      "ruleId": "r0037"
+    },
+    {
+      "id": "i0307",
+      "group": "expenses",
+      "title": "Fuel",
+      "categoryId": "c0006",
+      "placeId": "p0024",
+      "amount": 19778,
+      "date": "2026-09-16",
+      "done": true
+    },
+    {
+      "id": "i0289",
+      "group": "bills",
+      "title": "Electricity",
+      "categoryId": "c0012",
+      "placeId": "p0030",
+      "amount": 35750,
+      "date": "2026-09-18",
+      "done": true,
+      "ruleId": "r0041",
+      "note": "Billed every two months"
+    },
+    {
+      "id": "i0300",
+      "group": "expenses",
+      "title": "Groceries",
+      "categoryId": "c0003",
+      "placeId": "p0022",
+      "amount": 52463,
+      "date": "2026-09-18",
+      "done": true
+    },
+    {
+      "id": "i0301",
+      "group": "expenses",
+      "title": "Weekly shop",
+      "categoryId": "c0003",
+      "placeId": "p0023",
+      "amount": 59699,
+      "date": "2026-09-19",
+      "done": true
+    },
+    {
+      "id": "i0312",
+      "group": "expenses",
+      "title": "Weekend trip",
+      "categoryId": "c0009",
+      "placeId": "p0021",
+      "amount": 35078,
+      "date": "2026-09-19",
+      "done": true
+    },
+    {
+      "id": "i0286",
+      "group": "bills",
+      "title": "Phone",
+      "categoryId": "c0013",
+      "placeId": "p0021",
+      "amount": 9000,
+      "date": "2026-09-20",
+      "done": true,
+      "ruleId": "r0038"
+    },
+    {
+      "id": "i0302",
+      "group": "expenses",
+      "title": "Groceries",
+      "categoryId": "c0003",
+      "placeId": "p0022",
+      "amount": 41608,
+      "date": "2026-09-20",
+      "done": true
+    },
+    {
+      "id": "i0305",
+      "group": "expenses",
+      "title": "Coffee and cake",
+      "categoryId": "c0004",
+      "placeId": "p0021",
+      "amount": 32049,
+      "date": "2026-09-20",
+      "done": true
+    },
+    {
+      "id": "i0308",
+      "group": "expenses",
+      "title": "Fuel",
+      "categoryId": "c0006",
+      "placeId": "p0024",
+      "amount": 7265,
+      "date": "2026-09-20",
+      "done": true
+    },
+    {
+      "id": "i0290",
+      "group": "bills",
+      "title": "Heating",
+      "categoryId": "c0012",
+      "placeId": "p0021",
+      "amount": 8154,
+      "date": "2026-09-22",
+      "done": true,
+      "ruleId": "r0042"
+    },
+    {
+      "id": "i0291",
+      "group": "debt",
+      "title": "Car loan installment",
+      "categoryId": "c0016",
+      "placeId": "p0031",
+      "amount": 120000,
+      "date": "2026-09-25",
+      "done": true,
+      "ruleId": "r0043"
+    },
+    {
+      "id": "i0295",
+      "group": "income",
+      "title": "Side job: design project",
+      "categoryId": "c0002",
+      "placeId": "p0021",
+      "amount": 83250,
+      "date": "2026-09-27",
+      "done": true
+    },
+    {
+      "id": "i0294",
+      "group": "savings",
+      "title": "ETF purchase",
+      "categoryId": "c0020",
+      "placeId": "p0032",
+      "amount": 30000,
+      "date": "2026-09-28",
+      "done": true,
+      "ruleId": "r0046",
+      "direction": "deposit"
+    },
+    {
+      "id": "i0310",
+      "group": "expenses",
+      "title": "Toiletries",
+      "categoryId": "c0007",
+      "placeId": "p0021",
+      "amount": 8571,
+      "date": "2026-09-28",
+      "done": true
+    },
+    {
+      "id": "i0314",
+      "group": "bills",
+      "title": "Rent",
+      "categoryId": "c0011",
+      "placeId": "p0029",
+      "amount": 320000,
+      "date": "2026-10-01",
+      "done": true,
+      "ruleId": "r0036",
+      "note": "Transfer by the 1st, account in the lease"
+    },
+    {
+      "id": "i0335",
+      "group": "expenses",
+      "title": "Fuel",
+      "categoryId": "c0006",
+      "placeId": "p0024",
+      "amount": 8423,
+      "date": "2026-10-01",
+      "done": true
+    },
+    {
+      "id": "i0325",
+      "group": "expenses",
+      "title": "Groceries",
+      "categoryId": "c0003",
+      "placeId": "p0022",
+      "amount": 17793,
+      "date": "2026-10-04",
+      "done": true
+    },
+    {
+      "id": "i0317",
+      "group": "bills",
+      "title": "Gym",
+      "categoryId": "c0014",
+      "placeId": "p0021",
+      "amount": 14000,
+      "date": "2026-10-05",
+      "done": true,
+      "ruleId": "r0039"
+    },
+    {
+      "id": "i0326",
+      "group": "expenses",
+      "title": "Weekly shop",
+      "categoryId": "c0003",
+      "placeId": "p0023",
+      "amount": 12940,
+      "date": "2026-10-06",
+      "done": true
+    },
+    {
+      "id": "i0332",
+      "group": "expenses",
+      "title": "Lunch with Mira",
+      "categoryId": "c0004",
+      "placeId": "p0021",
+      "amount": 1162,
+      "date": "2026-10-07",
+      "done": true
+    },
+    {
+      "id": "i0327",
+      "group": "expenses",
+      "title": "Groceries",
+      "categoryId": "c0003",
+      "placeId": "p0022",
+      "amount": 33969,
+      "date": "2026-10-09",
+      "done": true
+    },
+    {
+      "id": "i0313",
+      "group": "income",
+      "title": "Salary",
+      "categoryId": "c0001",
+      "placeId": "p0028",
+      "amount": 850000,
+      "date": "2026-10-10",
+      "done": true,
+      "ruleId": "r0035"
+    },
+    {
+      "id": "i0338",
+      "group": "expenses",
+      "title": "Pharmacy",
+      "categoryId": "c0007",
+      "placeId": "p0025",
+      "amount": 9755,
+      "date": "2026-10-10",
+      "done": true
+    },
+    {
+      "id": "i0321",
+      "group": "savings",
+      "title": "Emergency fund",
+      "categoryId": "c0018",
+      "placeId": "p0031",
+      "amount": 100000,
+      "date": "2026-10-11",
+      "done": true,
+      "ruleId": "r0044",
+      "direction": "deposit"
+    },
+    {
+      "id": "i0322",
+      "group": "savings",
+      "title": "Holiday savings",
+      "categoryId": "c0019",
+      "placeId": "p0031",
+      "amount": 50000,
+      "date": "2026-10-11",
+      "done": true,
+      "ruleId": "r0045",
+      "direction": "deposit",
+      "goalId": "g0033"
+    },
+    {
+      "id": "i0328",
+      "group": "expenses",
+      "title": "Bread and milk",
+      "categoryId": "c0003",
+      "placeId": "p0021",
+      "amount": 32351,
+      "date": "2026-10-11",
+      "done": true
+    },
+    {
+      "id": "i0318",
+      "group": "bills",
+      "title": "Streaming",
+      "categoryId": "c0014",
+      "placeId": "p0021",
+      "amount": 6000,
+      "date": "2026-10-12",
+      "done": true,
+      "ruleId": "r0040"
+    },
+    {
+      "id": "i0333",
+      "group": "expenses",
+      "title": "Pizza night",
+      "categoryId": "c0004",
+      "placeId": "p0021",
+      "amount": 24796,
+      "date": "2026-10-12",
+      "done": true
+    },
+    {
+      "id": "i0340",
+      "group": "expenses",
+      "title": "Birthday gift",
+      "categoryId": "c0008",
+      "placeId": "p0027",
+      "amount": 10500,
+      "date": "2026-10-14",
+      "done": true
+    },
+    {
+      "id": "i0315",
+      "group": "bills",
+      "title": "Internet",
+      "categoryId": "c0013",
+      "placeId": "p0021",
+      "amount": 8000,
+      "date": "2026-10-15",
+      "done": true,
+      "ruleId": "r0037"
+    },
+    {
+      "id": "i0329",
+      "group": "expenses",
+      "title": "Groceries",
+      "categoryId": "c0003",
+      "placeId": "p0022",
+      "amount": 3235,
+      "date": "2026-10-16",
+      "done": true
+    },
+    {
+      "id": "i0334",
+      "group": "expenses",
+      "title": "Coffee and cake",
+      "categoryId": "c0004",
+      "placeId": "p0021",
+      "amount": 12785,
+      "date": "2026-10-17",
+      "done": true
+    },
+    {
+      "id": "i0336",
+      "group": "expenses",
+      "title": "Fuel",
+      "categoryId": "c0006",
+      "placeId": "p0024",
+      "amount": 31033,
+      "date": "2026-10-18",
+      "done": true
+    },
+    {
+      "id": "i0341",
+      "group": "expenses",
+      "title": "Weekend trip",
+      "categoryId": "c0009",
+      "placeId": "p0021",
+      "amount": 29783,
+      "date": "2026-10-19",
+      "done": true
+    },
+    {
+      "id": "i0316",
+      "group": "bills",
+      "title": "Phone",
+      "categoryId": "c0013",
+      "placeId": "p0021",
+      "amount": 9000,
+      "date": "2026-10-20",
+      "done": true,
+      "ruleId": "r0038"
+    },
+    {
+      "id": "i0339",
+      "group": "expenses",
+      "title": "Toiletries",
+      "categoryId": "c0007",
+      "placeId": "p0021",
+      "amount": 4591,
+      "date": "2026-10-21",
+      "done": true
+    },
+    {
+      "id": "i0319",
+      "group": "bills",
+      "title": "Heating",
+      "categoryId": "c0012",
+      "placeId": "p0021",
+      "amount": 26122,
+      "date": "2026-10-22",
+      "done": true,
+      "ruleId": "r0042"
+    },
+    {
+      "id": "i0330",
+      "group": "expenses",
+      "title": "Weekly shop",
+      "categoryId": "c0003",
+      "placeId": "p0023",
+      "amount": 1617,
+      "date": "2026-10-24",
+      "done": true
+    },
+    {
+      "id": "i0320",
+      "group": "debt",
+      "title": "Car loan installment",
+      "categoryId": "c0016",
+      "placeId": "p0031",
+      "amount": 120000,
+      "date": "2026-10-25",
+      "done": true,
+      "ruleId": "r0043"
+    },
+    {
+      "id": "i0337",
+      "group": "expenses",
+      "title": "Fuel",
+      "categoryId": "c0006",
+      "placeId": "p0024",
+      "amount": 4876,
+      "date": "2026-10-25",
+      "done": true
+    },
+    {
+      "id": "i0324",
+      "group": "income",
+      "title": "Side job: design project",
+      "categoryId": "c0002",
+      "placeId": "p0021",
+      "amount": 115674,
+      "date": "2026-10-27",
+      "done": true
+    },
+    {
+      "id": "i0331",
+      "group": "expenses",
+      "title": "Groceries",
+      "categoryId": "c0003",
+      "placeId": "p0022",
+      "amount": 59850,
+      "date": "2026-10-27",
+      "done": true
+    },
+    {
+      "id": "i0323",
+      "group": "savings",
+      "title": "ETF purchase",
+      "categoryId": "c0020",
+      "placeId": "p0032",
+      "amount": 30000,
+      "date": "2026-10-28",
+      "done": true,
+      "ruleId": "r0046",
+      "direction": "deposit"
+    },
+    {
+      "id": "i0343",
+      "group": "bills",
+      "title": "Rent",
+      "categoryId": "c0011",
+      "placeId": "p0029",
+      "amount": 320000,
+      "date": "2026-11-01",
+      "done": true,
+      "ruleId": "r0036",
+      "note": "Transfer by the 1st, account in the lease"
+    },
+    {
+      "id": "i0346",
+      "group": "bills",
+      "title": "Gym",
+      "categoryId": "c0014",
+      "placeId": "p0021",
+      "amount": 14000,
+      "date": "2026-11-05",
+      "done": true,
+      "ruleId": "r0039"
+    },
+    {
+      "id": "i0368",
+      "group": "expenses",
+      "title": "Pharmacy",
+      "categoryId": "c0007",
+      "placeId": "p0025",
+      "amount": 3600,
+      "date": "2026-11-07",
+      "done": true
+    },
+    {
+      "id": "i0355",
+      "group": "expenses",
+      "title": "Groceries",
+      "categoryId": "c0003",
+      "placeId": "p0022",
+      "amount": 20400,
+      "date": "2026-11-08",
+      "done": true
+    },
+    {
+      "id": "i0390",
+      "group": "expenses",
+      "title": "Blanket for the dining room",
+      "categoryId": "c0005",
+      "placeId": "p0026",
+      "amount": 15999,
+      "date": "2026-11-08",
+      "done": true
+    },
+    {
+      "id": "i0342",
+      "group": "income",
+      "title": "Salary",
+      "categoryId": "c0001",
+      "placeId": "p0028",
+      "amount": 850000,
+      "date": "2026-11-10",
+      "done": true,
+      "ruleId": "r0035"
+    },
+    {
+      "id": "i0351",
+      "group": "savings",
+      "title": "Emergency fund",
+      "categoryId": "c0018",
+      "placeId": "p0031",
+      "amount": 100000,
+      "date": "2026-11-11",
+      "done": true,
+      "ruleId": "r0044",
+      "direction": "deposit"
+    },
+    {
+      "id": "i0352",
+      "group": "savings",
+      "title": "Holiday savings",
+      "categoryId": "c0019",
+      "placeId": "p0031",
+      "amount": 50000,
+      "date": "2026-11-11",
+      "done": true,
+      "ruleId": "r0045",
+      "direction": "deposit",
+      "goalId": "g0033"
+    },
+    {
+      "id": "i0356",
+      "group": "expenses",
+      "title": "Weekly shop",
+      "categoryId": "c0003",
+      "placeId": "p0023",
+      "amount": 17000,
+      "date": "2026-11-11",
+      "done": true
+    },
+    {
+      "id": "i0347",
+      "group": "bills",
+      "title": "Streaming",
+      "categoryId": "c0014",
+      "placeId": "p0021",
+      "amount": 6000,
+      "date": "2026-11-12",
+      "done": true,
+      "ruleId": "r0040"
+    },
+    {
+      "id": "i0357",
+      "group": "expenses",
+      "title": "Groceries",
+      "categoryId": "c0003",
+      "placeId": "p0022",
+      "amount": 20400,
+      "date": "2026-11-12",
+      "done": true
+    },
+    {
+      "id": "i0365",
+      "group": "expenses",
+      "title": "Fuel",
+      "categoryId": "c0006",
+      "placeId": "p0024",
+      "amount": 11250,
+      "date": "2026-11-13",
+      "done": true
+    },
+    {
+      "id": "i0370",
+      "group": "expenses",
+      "title": "Birthday gift",
+      "categoryId": "c0008",
+      "placeId": "p0027",
+      "amount": 20000,
+      "date": "2026-11-14",
+      "done": true
+    },
+    {
+      "id": "i0344",
+      "group": "bills",
+      "title": "Internet",
+      "categoryId": "c0013",
+      "placeId": "p0021",
+      "amount": 8000,
+      "date": "2026-11-15",
+      "done": true,
+      "ruleId": "r0037"
+    },
+    {
+      "id": "i0358",
+      "group": "expenses",
+      "title": "Bread and milk",
+      "categoryId": "c0003",
+      "placeId": "p0021",
+      "amount": 22100,
+      "date": "2026-11-17",
+      "done": true
+    },
+    {
+      "id": "i0369",
+      "group": "expenses",
+      "title": "Toiletries",
+      "categoryId": "c0007",
+      "placeId": "p0021",
+      "amount": 8400,
+      "date": "2026-11-17",
+      "done": true
+    },
+    {
+      "id": "i0388",
+      "group": "expenses",
+      "title": "Hotel deposit",
+      "categoryId": "c0009",
+      "placeId": "p0021",
+      "amount": 120000,
+      "date": "2026-11-17",
+      "done": true,
+      "goalId": "g0033",
+      "note": "Crete, 2nd–9th July"
+    },
+    {
+      "id": "i0348",
+      "group": "bills",
+      "title": "Electricity",
+      "categoryId": "c0012",
+      "placeId": "p0030",
+      "amount": 50000,
+      "date": "2026-11-18",
+      "done": true,
+      "ruleId": "r0041",
+      "note": "Billed every two months"
+    },
+    {
+      "id": "i0359",
+      "group": "expenses",
+      "title": "Groceries",
+      "categoryId": "c0003",
+      "placeId": "p0022",
+      "amount": 34000,
+      "date": "2026-11-18",
+      "done": true
+    },
+    {
+      "id": "i0371",
+      "group": "expenses",
+      "title": "Weekend trip",
+      "categoryId": "c0009",
+      "placeId": "p0021",
+      "amount": 18000,
+      "date": "2026-11-19",
+      "done": true
+    },
+    {
+      "id": "i0345",
+      "group": "bills",
+      "title": "Phone",
+      "categoryId": "c0013",
+      "placeId": "p0021",
+      "amount": 9000,
+      "date": "2026-11-20",
+      "done": true,
+      "ruleId": "r0038"
+    },
+    {
+      "id": "i0362",
+      "group": "expenses",
+      "title": "Lunch with Mira",
+      "categoryId": "c0004",
+      "placeId": "p0021",
+      "amount": 10150,
+      "date": "2026-11-20",
+      "done": true
+    },
+    {
+      "id": "i0349",
+      "group": "bills",
+      "title": "Heating",
+      "categoryId": "c0012",
+      "placeId": "p0021",
+      "amount": 40000,
+      "date": "2026-11-22",
+      "done": true,
+      "ruleId": "r0042"
+    },
+    {
+      "id": "i0366",
+      "group": "expenses",
+      "title": "Fuel",
+      "categoryId": "c0006",
+      "placeId": "p0024",
+      "amount": 2700,
+      "date": "2026-11-24",
+      "done": true
+    },
+    {
+      "id": "i0350",
+      "group": "debt",
+      "title": "Car loan installment",
+      "categoryId": "c0016",
+      "placeId": "p0031",
+      "amount": 120000,
+      "date": "2026-11-25",
+      "done": true,
+      "ruleId": "r0043"
+    },
+    {
+      "id": "i0360",
+      "group": "expenses",
+      "title": "Weekly shop",
+      "categoryId": "c0003",
+      "placeId": "p0023",
+      "amount": 39100,
+      "date": "2026-11-25",
+      "done": true
+    },
+    {
+      "id": "i0363",
+      "group": "expenses",
+      "title": "Pizza night",
+      "categoryId": "c0004",
+      "placeId": "p0021",
+      "amount": 18550,
+      "date": "2026-11-25",
+      "done": true
+    },
+    {
+      "id": "i0364",
+      "group": "expenses",
+      "title": "Coffee and cake",
+      "categoryId": "c0004",
+      "placeId": "p0021",
+      "amount": 6300,
+      "date": "2026-11-26",
+      "done": true
+    },
+    {
+      "id": "i0354",
+      "group": "income",
+      "title": "Side job: design project",
+      "categoryId": "c0002",
+      "placeId": "p0021",
+      "amount": 120000,
+      "date": "2026-11-27",
+      "done": true
+    },
+    {
+      "id": "i0361",
+      "group": "expenses",
+      "title": "Groceries",
+      "categoryId": "c0003",
+      "placeId": "p0022",
+      "amount": 17000,
+      "date": "2026-11-27",
+      "done": true
+    },
+    {
+      "id": "i0367",
+      "group": "expenses",
+      "title": "Fuel",
+      "categoryId": "c0006",
+      "placeId": "p0024",
+      "amount": 31050,
+      "date": "2026-11-27",
+      "done": true
+    },
+    {
+      "id": "i0353",
+      "group": "savings",
+      "title": "ETF purchase",
+      "categoryId": "c0020",
+      "placeId": "p0032",
+      "amount": 30000,
+      "date": "2026-11-28",
+      "done": true,
+      "ruleId": "r0046",
+      "direction": "deposit"
+    },
+    {
+      "id": "i0373",
+      "group": "bills",
+      "title": "Rent",
+      "categoryId": "c0011",
+      "placeId": "p0029",
+      "amount": 320000,
+      "date": "2026-12-01",
+      "done": true,
+      "ruleId": "r0036",
+      "note": "Transfer by the 1st, account in the lease"
+    },
+    {
+      "id": "i0386",
+      "group": "expenses",
+      "title": "Fuel",
+      "categoryId": "c0006",
+      "placeId": "p0024",
+      "amount": 7258,
+      "date": "2026-12-01",
+      "done": true
+    },
+    {
+      "id": "i0387",
+      "group": "expenses",
+      "title": "Pharmacy",
+      "categoryId": "c0007",
+      "placeId": "p0025",
+      "amount": 1935,
+      "date": "2026-12-01",
+      "done": true
+    },
+    {
+      "id": "i0394",
+      "group": "savings",
+      "title": "Sofa savings",
+      "categoryId": "c0018",
+      "placeId": "p0031",
+      "amount": 50000,
+      "date": "2026-12-02",
+      "done": true,
+      "direction": "deposit",
+      "goalId": "g0034"
+    },
+    {
+      "id": "i0384",
+      "group": "expenses",
+      "title": "Groceries",
+      "categoryId": "c0003",
+      "placeId": "p0022",
+      "amount": 17548,
+      "date": "2026-12-03",
+      "done": true
+    },
+    {
+      "id": "i0391",
+      "group": "expenses",
+      "title": "Cleaning supplies",
+      "categoryId": "c0005",
+      "placeId": "p0025",
+      "amount": 5320,
+      "date": "2026-12-03",
+      "done": true,
+      "formula": "2*14,99+23,22"
+    },
+    {
+      "id": "i0396",
+      "group": "expenses",
+      "title": "Car repair",
+      "categoryId": "c0006",
+      "placeId": "p0021",
+      "amount": 150000,
+      "date": "2026-12-03",
+      "done": true,
+      "note": "Brakes and tyres"
+    },
+    {
+      "id": "i0397",
+      "group": "savings",
+      "title": "From emergency fund: car repair",
+      "categoryId": "c0018",
+      "placeId": "p0031",
+      "amount": 150000,
+      "date": "2026-12-03",
+      "done": true,
+      "direction": "withdrawal"
+    },
+    {
+      "id": "i0385",
+      "group": "expenses",
+      "title": "Weekly shop",
+      "categoryId": "c0003",
+      "placeId": "p0023",
+      "amount": 9870,
+      "date": "2026-12-04",
+      "done": true
+    },
+    {
+      "id": "i0376",
+      "group": "bills",
+      "title": "Gym",
+      "categoryId": "c0014",
+      "placeId": "p0021",
+      "amount": 14000,
+      "date": "2026-12-05",
+      "done": true,
+      "ruleId": "r0039"
+    },
+    {
+      "id": "i0395",
+      "group": "debt",
+      "title": "Credit card repayment",
+      "categoryId": "c0017",
+      "placeId": "p0031",
+      "amount": 64000,
+      "date": "2026-12-08",
+      "done": false
+    },
+    {
+      "id": "i0372",
+      "group": "income",
+      "title": "Salary",
+      "categoryId": "c0001",
+      "placeId": "p0028",
+      "amount": 850000,
+      "date": "2026-12-10",
+      "done": false,
+      "ruleId": "r0035"
+    },
+    {
+      "id": "i0380",
+      "group": "savings",
+      "title": "Emergency fund",
+      "categoryId": "c0018",
+      "placeId": "p0031",
+      "amount": 100000,
+      "date": "2026-12-11",
+      "done": false,
+      "ruleId": "r0044",
+      "direction": "deposit"
+    },
+    {
+      "id": "i0381",
+      "group": "savings",
+      "title": "Holiday savings",
+      "categoryId": "c0019",
+      "placeId": "p0031",
+      "amount": 50000,
+      "date": "2026-12-11",
+      "done": false,
+      "ruleId": "r0045",
+      "direction": "deposit",
+      "goalId": "g0033"
+    },
+    {
+      "id": "i0377",
+      "group": "bills",
+      "title": "Streaming",
+      "categoryId": "c0014",
+      "placeId": "p0021",
+      "amount": 6000,
+      "date": "2026-12-12",
+      "done": false,
+      "ruleId": "r0040"
+    },
+    {
+      "id": "i0392",
+      "group": "expenses",
+      "title": "Christmas gifts for parents",
+      "categoryId": "c0010",
+      "placeId": "p0027",
+      "amount": 45000,
+      "date": "2026-12-14",
+      "done": false
+    },
+    {
+      "id": "i0374",
+      "group": "bills",
+      "title": "Internet",
+      "categoryId": "c0013",
+      "placeId": "p0021",
+      "amount": 8000,
+      "date": "2026-12-15",
+      "done": false,
+      "ruleId": "r0037"
+    },
+    {
+      "id": "i0393",
+      "group": "expenses",
+      "title": "Gifts for kids",
+      "categoryId": "c0010",
+      "placeId": "p0026",
+      "amount": 25000,
+      "date": "2026-12-18",
+      "done": false,
+      "note": "Ask Ola about sizes"
+    },
+    {
+      "id": "i0375",
+      "group": "bills",
+      "title": "Phone",
+      "categoryId": "c0013",
+      "placeId": "p0021",
+      "amount": 9000,
+      "date": "2026-12-20",
+      "done": false,
+      "ruleId": "r0038"
+    },
+    {
+      "id": "i0378",
+      "group": "bills",
+      "title": "Heating",
+      "categoryId": "c0012",
+      "placeId": "p0021",
+      "amount": 50000,
+      "date": "2026-12-22",
+      "done": false,
+      "ruleId": "r0042"
+    },
+    {
+      "id": "i0379",
+      "group": "debt",
+      "title": "Car loan installment",
+      "categoryId": "c0016",
+      "placeId": "p0031",
+      "amount": 120000,
+      "date": "2026-12-25",
+      "done": false,
+      "ruleId": "r0043"
+    },
+    {
+      "id": "i0383",
+      "group": "income",
+      "title": "Side job: design project",
+      "categoryId": "c0002",
+      "placeId": "p0021",
+      "amount": 130000,
+      "date": "2026-12-27",
+      "done": false
+    },
+    {
+      "id": "i0382",
+      "group": "savings",
+      "title": "ETF purchase",
+      "categoryId": "c0020",
+      "placeId": "p0032",
+      "amount": 30000,
+      "date": "2026-12-28",
+      "done": false,
+      "ruleId": "r0046",
+      "direction": "deposit"
+    },
+    {
+      "id": "i0389",
+      "group": "expenses",
+      "title": "Final payment for hotel",
+      "categoryId": "c0009",
+      "placeId": "p0021",
+      "amount": 280000,
+      "date": "2027-06-15",
+      "done": false,
+      "goalId": "g0033"
+    }
+  ],
+  "rules": [
+    {
+      "id": "r0035",
+      "start": "2026-01-10",
+      "repeat": {
+        "kind": "monthly",
+        "interval": 1
+      },
+      "done": [
+        "2026-01-10",
+        "2026-02-10",
+        "2026-03-10",
+        "2026-04-10",
+        "2026-05-10",
+        "2026-06-10",
+        "2026-07-10",
+        "2026-08-10",
+        "2026-09-10",
+        "2026-10-10",
+        "2026-11-10",
+        "2026-12-10"
+      ],
+      "template": {
+        "group": "income",
+        "title": "Salary",
+        "categoryId": "c0001",
+        "placeId": "p0028",
+        "amount": 850000
+      }
+    },
+    {
+      "id": "r0036",
+      "start": "2026-01-01",
+      "repeat": {
+        "kind": "monthly",
+        "interval": 1
+      },
+      "done": [
+        "2026-01-01",
+        "2026-02-01",
+        "2026-03-01",
+        "2026-04-01",
+        "2026-05-01",
+        "2026-06-01",
+        "2026-07-01",
+        "2026-08-01",
+        "2026-09-01",
+        "2026-10-01",
+        "2026-11-01",
+        "2026-12-01"
+      ],
+      "template": {
+        "group": "bills",
+        "title": "Rent",
+        "categoryId": "c0011",
+        "placeId": "p0029",
+        "amount": 320000,
+        "note": "Transfer by the 1st, account in the lease"
+      }
+    },
+    {
+      "id": "r0037",
+      "start": "2026-01-15",
+      "repeat": {
+        "kind": "monthly",
+        "interval": 1
+      },
+      "done": [
+        "2026-01-15",
+        "2026-02-15",
+        "2026-03-15",
+        "2026-04-15",
+        "2026-05-15",
+        "2026-06-15",
+        "2026-07-15",
+        "2026-08-15",
+        "2026-09-15",
+        "2026-10-15",
+        "2026-11-15",
+        "2026-12-15"
+      ],
+      "template": {
+        "group": "bills",
+        "title": "Internet",
+        "categoryId": "c0013",
+        "placeId": "p0021",
+        "amount": 8000
+      }
+    },
+    {
+      "id": "r0038",
+      "start": "2026-01-20",
+      "repeat": {
+        "kind": "monthly",
+        "interval": 1
+      },
+      "done": [
+        "2026-01-20",
+        "2026-02-20",
+        "2026-03-20",
+        "2026-04-20",
+        "2026-05-20",
+        "2026-06-20",
+        "2026-07-20",
+        "2026-08-20",
+        "2026-09-20",
+        "2026-10-20",
+        "2026-11-20",
+        "2026-12-20"
+      ],
+      "template": {
+        "group": "bills",
+        "title": "Phone",
+        "categoryId": "c0013",
+        "placeId": "p0021",
+        "amount": 9000
+      }
+    },
+    {
+      "id": "r0039",
+      "start": "2026-01-05",
+      "repeat": {
+        "kind": "monthly",
+        "interval": 1
+      },
+      "done": [
+        "2026-01-05",
+        "2026-02-05",
+        "2026-03-05",
+        "2026-04-05",
+        "2026-05-05",
+        "2026-06-05",
+        "2026-07-05",
+        "2026-08-05",
+        "2026-09-05",
+        "2026-10-05",
+        "2026-11-05",
+        "2026-12-05"
+      ],
+      "template": {
+        "group": "bills",
+        "title": "Gym",
+        "categoryId": "c0014",
+        "placeId": "p0021",
+        "amount": 14000
+      }
+    },
+    {
+      "id": "r0040",
+      "start": "2026-01-12",
+      "repeat": {
+        "kind": "monthly",
+        "interval": 1
+      },
+      "done": [
+        "2026-01-12",
+        "2026-02-12",
+        "2026-03-12",
+        "2026-04-12",
+        "2026-05-12",
+        "2026-06-12",
+        "2026-07-12",
+        "2026-08-12",
+        "2026-09-12",
+        "2026-10-12",
+        "2026-11-12",
+        "2026-12-12"
+      ],
+      "template": {
+        "group": "bills",
+        "title": "Streaming",
+        "categoryId": "c0014",
+        "placeId": "p0021",
+        "amount": 6000
+      }
+    },
+    {
+      "id": "r0041",
+      "start": "2026-01-18",
+      "repeat": {
+        "kind": "monthly",
+        "interval": 2
+      },
+      "done": [
+        "2026-01-18",
+        "2026-03-18",
+        "2026-05-18",
+        "2026-07-18",
+        "2026-09-18",
+        "2026-11-18"
+      ],
+      "template": {
+        "group": "bills",
+        "title": "Electricity",
+        "categoryId": "c0012",
+        "placeId": "p0030",
+        "amount": 52000,
+        "note": "Billed every two months"
+      }
+    },
+    {
+      "id": "r0042",
+      "start": "2026-01-22",
+      "repeat": {
+        "kind": "monthly",
+        "interval": 1
+      },
+      "done": [
+        "2026-01-22",
+        "2026-02-22",
+        "2026-03-22",
+        "2026-04-22",
+        "2026-05-22",
+        "2026-06-22",
+        "2026-07-22",
+        "2026-08-22",
+        "2026-09-22",
+        "2026-10-22",
+        "2026-11-22",
+        "2026-12-22"
+      ],
+      "template": {
+        "group": "bills",
+        "title": "Heating",
+        "categoryId": "c0012",
+        "placeId": "p0021",
+        "amount": 45000
+      }
+    },
+    {
+      "id": "r0043",
+      "start": "2026-01-25",
+      "repeat": {
+        "kind": "monthly",
+        "interval": 1
+      },
+      "done": [
+        "2026-01-25",
+        "2026-02-25",
+        "2026-03-25",
+        "2026-04-25",
+        "2026-05-25",
+        "2026-06-25",
+        "2026-07-25",
+        "2026-08-25",
+        "2026-09-25",
+        "2026-10-25",
+        "2026-11-25",
+        "2026-12-25"
+      ],
+      "template": {
+        "group": "debt",
+        "title": "Car loan installment",
+        "categoryId": "c0016",
+        "placeId": "p0031",
+        "amount": 120000
+      },
+      "until": "2027-12-25"
+    },
+    {
+      "id": "r0044",
+      "start": "2026-01-11",
+      "repeat": {
+        "kind": "monthly",
+        "interval": 1
+      },
+      "done": [
+        "2026-01-11",
+        "2026-02-11",
+        "2026-03-11",
+        "2026-04-11",
+        "2026-05-11",
+        "2026-06-11",
+        "2026-07-11",
+        "2026-08-11",
+        "2026-09-11",
+        "2026-10-11",
+        "2026-11-11",
+        "2026-12-11"
+      ],
+      "template": {
+        "group": "savings",
+        "title": "Emergency fund",
+        "categoryId": "c0018",
+        "placeId": "p0031",
+        "amount": 100000,
+        "direction": "deposit"
+      }
+    },
+    {
+      "id": "r0045",
+      "start": "2026-01-11",
+      "repeat": {
+        "kind": "monthly",
+        "interval": 1
+      },
+      "done": [
+        "2026-01-11",
+        "2026-02-11",
+        "2026-03-11",
+        "2026-04-11",
+        "2026-05-11",
+        "2026-06-11",
+        "2026-07-11",
+        "2026-08-11",
+        "2026-09-11",
+        "2026-10-11",
+        "2026-11-11",
+        "2026-12-11"
+      ],
+      "template": {
+        "group": "savings",
+        "title": "Holiday savings",
+        "categoryId": "c0019",
+        "placeId": "p0031",
+        "amount": 50000,
+        "direction": "deposit",
+        "goalId": "g0033"
+      }
+    },
+    {
+      "id": "r0046",
+      "start": "2026-03-28",
+      "repeat": {
+        "kind": "monthly",
+        "interval": 1
+      },
+      "done": [
+        "2026-03-28",
+        "2026-04-28",
+        "2026-05-28",
+        "2026-06-28",
+        "2026-07-28",
+        "2026-08-28",
+        "2026-09-28",
+        "2026-10-28",
+        "2026-11-28",
+        "2026-12-28"
+      ],
+      "template": {
+        "group": "savings",
+        "title": "ETF purchase",
+        "categoryId": "c0020",
+        "placeId": "p0032",
+        "amount": 30000,
+        "direction": "deposit"
+      }
+    },
+    {
+      "id": "r0047",
+      "start": "2026-12-05",
+      "repeat": {
+        "kind": "weekly",
+        "interval": 1,
+        "weekdays": [
+          6
+        ]
+      },
+      "done": [],
+      "template": {
+        "group": "expenses",
+        "title": "Weekend groceries",
+        "categoryId": "c0003",
+        "placeId": "p0023",
+        "amount": 18000,
+        "note": "Big shop for the week"
+      }
+    }
+  ],
+  "plans": {
+    "groups": {
+      "expenses": 350000,
+      "income": 980000,
+      "savings": 180000
+    }
+  },
+  "monthPlans": {
+    "2026-12": {
+      "categories": {
+        "c0008": 0,
+        "c0003": 190000
+      },
+      "groups": {
+        "expenses": 400000
+      }
+    }
+  },
+  "openings": {
+    "2026-01": 2500000
+  }
+}

@@ -1,0 +1,2218 @@
+{
+  "version": 1,
+  "categories": [
+    {
+      "id": "mw2k7pq1lfc01le",
+      "type": "income",
+      "name": "Salary"
+    },
+    {
+      "id": "mw2k7pq1ga0ecaa",
+      "type": "income",
+      "name": "Other income"
+    },
+    {
+      "id": "mw2k7pq11ym7wi3",
+      "type": "expense",
+      "name": "Home & bills"
+    },
+    {
+      "id": "mw2k7pq1ubbz74n",
+      "type": "expense",
+      "name": "Food"
+    },
+    {
+      "id": "mw2k7pq150l39gp",
+      "type": "expense",
+      "name": "Transport"
+    },
+    {
+      "id": "mw2k7pq1ht082k2",
+      "type": "expense",
+      "name": "Health & personal"
+    },
+    {
+      "id": "mw2k7pq1vnin86y",
+      "type": "expense",
+      "name": "Leisure & gifts"
+    },
+    {
+      "id": "mw2k7pq1wyei0bt",
+      "type": "saving",
+      "name": "Emergency fund"
+    },
+    {
+      "id": "mw2k7pq18smxkvh",
+      "type": "saving",
+      "name": "Holidays"
+    },
+    {
+      "id": "mw2k7pq2dg9p98k",
+      "type": "saving",
+      "name": "Other savings"
+    }
+  ],
+  "lines": [
+    {
+      "id": "mw2k7pq4x4va4ze",
+      "month": "2026-01",
+      "type": "income",
+      "name": "Salary",
+      "categoryId": "mw2k7pq1lfc01le",
+      "planned": 850000,
+      "actual": 850000,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq5hqxbv0k",
+      "month": "2026-01",
+      "type": "income",
+      "name": "Side job",
+      "categoryId": "mw2k7pq1ga0ecaa",
+      "planned": 120000,
+      "actual": 132138,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq54rmd1jo",
+      "month": "2026-01",
+      "type": "expense",
+      "name": "Rent",
+      "categoryId": "mw2k7pq11ym7wi3",
+      "planned": 320000,
+      "actual": 320000,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq59fs9hr1",
+      "month": "2026-01",
+      "type": "expense",
+      "name": "Electricity",
+      "categoryId": "mw2k7pq11ym7wi3",
+      "planned": 26000,
+      "actual": 27683,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq5q9qdubm",
+      "month": "2026-01",
+      "type": "expense",
+      "name": "Heating",
+      "categoryId": "mw2k7pq11ym7wi3",
+      "planned": 52000,
+      "actual": 53607,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq5gejdh77",
+      "month": "2026-01",
+      "type": "expense",
+      "name": "Internet",
+      "categoryId": "mw2k7pq11ym7wi3",
+      "planned": 8000,
+      "actual": 8000,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq5eu5z0oy",
+      "month": "2026-01",
+      "type": "expense",
+      "name": "Phone",
+      "categoryId": "mw2k7pq11ym7wi3",
+      "planned": 9000,
+      "actual": 9000,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq5cfx70gv",
+      "month": "2026-01",
+      "type": "expense",
+      "name": "Groceries",
+      "categoryId": "mw2k7pq1ubbz74n",
+      "planned": 170000,
+      "actual": 168572,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq51vgw6rx",
+      "month": "2026-01",
+      "type": "expense",
+      "name": "Eating out",
+      "categoryId": "mw2k7pq1ubbz74n",
+      "planned": 35000,
+      "actual": 38283,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq5bi1b1fv",
+      "month": "2026-01",
+      "type": "expense",
+      "name": "Fuel",
+      "categoryId": "mw2k7pq150l39gp",
+      "planned": 45000,
+      "actual": 44453,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq5xy4kxwn",
+      "month": "2026-01",
+      "type": "expense",
+      "name": "Car insurance",
+      "categoryId": "mw2k7pq150l39gp",
+      "planned": 15000,
+      "actual": 15000,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq5uc4kr10",
+      "month": "2026-01",
+      "type": "expense",
+      "name": "Pharmacy",
+      "categoryId": "mw2k7pq1ht082k2",
+      "planned": 12000,
+      "actual": 14722,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq57xqhypn",
+      "month": "2026-01",
+      "type": "expense",
+      "name": "Gym",
+      "categoryId": "mw2k7pq1ht082k2",
+      "planned": 14000,
+      "actual": 14000,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq53n5v0yu",
+      "month": "2026-01",
+      "type": "expense",
+      "name": "Streaming",
+      "categoryId": "mw2k7pq1vnin86y",
+      "planned": 6000,
+      "actual": 6000,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq5csn97ng",
+      "month": "2026-01",
+      "type": "expense",
+      "name": "Gifts",
+      "categoryId": "mw2k7pq1vnin86y",
+      "planned": 10000,
+      "actual": 8083,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq5pagc4gi",
+      "month": "2026-01",
+      "type": "expense",
+      "name": "Trips",
+      "categoryId": "mw2k7pq1vnin86y",
+      "planned": 20000,
+      "actual": 22404,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq5g6ix8mw",
+      "month": "2026-01",
+      "type": "saving",
+      "name": "Emergency fund",
+      "categoryId": "mw2k7pq1wyei0bt",
+      "planned": 100000,
+      "actual": 100000,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq5b68uts1",
+      "month": "2026-01",
+      "type": "saving",
+      "name": "Holiday savings",
+      "categoryId": "mw2k7pq18smxkvh",
+      "planned": 50000,
+      "actual": 31015,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq5ia37p3f",
+      "month": "2026-02",
+      "type": "income",
+      "name": "Salary",
+      "categoryId": "mw2k7pq1lfc01le",
+      "planned": 850000,
+      "actual": 850000,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq5xlp6ex7",
+      "month": "2026-02",
+      "type": "income",
+      "name": "Side job",
+      "categoryId": "mw2k7pq1ga0ecaa",
+      "planned": 120000,
+      "actual": 157128,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq5674v7sz",
+      "month": "2026-02",
+      "type": "expense",
+      "name": "Rent",
+      "categoryId": "mw2k7pq11ym7wi3",
+      "planned": 320000,
+      "actual": 320000,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq5jutbdvt",
+      "month": "2026-02",
+      "type": "expense",
+      "name": "Electricity",
+      "categoryId": "mw2k7pq11ym7wi3",
+      "planned": 25000,
+      "actual": 25360,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq54a0n4j5",
+      "month": "2026-02",
+      "type": "expense",
+      "name": "Heating",
+      "categoryId": "mw2k7pq11ym7wi3",
+      "planned": 50000,
+      "actual": 48615,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq56yk3an2",
+      "month": "2026-02",
+      "type": "expense",
+      "name": "Internet",
+      "categoryId": "mw2k7pq11ym7wi3",
+      "planned": 8000,
+      "actual": 8000,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq562uoguw",
+      "month": "2026-02",
+      "type": "expense",
+      "name": "Phone",
+      "categoryId": "mw2k7pq11ym7wi3",
+      "planned": 9000,
+      "actual": 9000,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq5pf3nw0d",
+      "month": "2026-02",
+      "type": "expense",
+      "name": "Groceries",
+      "categoryId": "mw2k7pq1ubbz74n",
+      "planned": 170000,
+      "actual": 172040,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq5v4i5ktb",
+      "month": "2026-02",
+      "type": "expense",
+      "name": "Eating out",
+      "categoryId": "mw2k7pq1ubbz74n",
+      "planned": 35000,
+      "actual": 46046,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq5lagv2xm",
+      "month": "2026-02",
+      "type": "expense",
+      "name": "Fuel",
+      "categoryId": "mw2k7pq150l39gp",
+      "planned": 45000,
+      "actual": 43319,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq592hy096",
+      "month": "2026-02",
+      "type": "expense",
+      "name": "Car insurance",
+      "categoryId": "mw2k7pq150l39gp",
+      "planned": 15000,
+      "actual": 15000,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq53lvwk2q",
+      "month": "2026-02",
+      "type": "expense",
+      "name": "Pharmacy",
+      "categoryId": "mw2k7pq1ht082k2",
+      "planned": 12000,
+      "actual": 11197,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq5mfez8xb",
+      "month": "2026-02",
+      "type": "expense",
+      "name": "Gym",
+      "categoryId": "mw2k7pq1ht082k2",
+      "planned": 14000,
+      "actual": 14000,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq50ordjbe",
+      "month": "2026-02",
+      "type": "expense",
+      "name": "Streaming",
+      "categoryId": "mw2k7pq1vnin86y",
+      "planned": 6000,
+      "actual": 6000,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq59qsm73v",
+      "month": "2026-02",
+      "type": "expense",
+      "name": "Gifts",
+      "categoryId": "mw2k7pq1vnin86y",
+      "planned": 8000,
+      "actual": 8832,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq5yw4hzzo",
+      "month": "2026-02",
+      "type": "expense",
+      "name": "Trips",
+      "categoryId": "mw2k7pq1vnin86y",
+      "planned": 20000,
+      "actual": 20268,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq5h5ga3c4",
+      "month": "2026-02",
+      "type": "saving",
+      "name": "Emergency fund",
+      "categoryId": "mw2k7pq1wyei0bt",
+      "planned": 100000,
+      "actual": 100000,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq527969ix",
+      "month": "2026-02",
+      "type": "saving",
+      "name": "Holiday savings",
+      "categoryId": "mw2k7pq18smxkvh",
+      "planned": 50000,
+      "actual": 58930,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq5qdi3251",
+      "month": "2026-03",
+      "type": "income",
+      "name": "Salary",
+      "categoryId": "mw2k7pq1lfc01le",
+      "planned": 850000,
+      "actual": 850000,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq5mhcovwp",
+      "month": "2026-03",
+      "type": "income",
+      "name": "Side job",
+      "categoryId": "mw2k7pq1ga0ecaa",
+      "planned": 120000,
+      "actual": 81738,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq5o0z2826",
+      "month": "2026-03",
+      "type": "expense",
+      "name": "Rent",
+      "categoryId": "mw2k7pq11ym7wi3",
+      "planned": 320000,
+      "actual": 320000,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq51sz3zqq",
+      "month": "2026-03",
+      "type": "expense",
+      "name": "Electricity",
+      "categoryId": "mw2k7pq11ym7wi3",
+      "planned": 23000,
+      "actual": 22163,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq5plkluah",
+      "month": "2026-03",
+      "type": "expense",
+      "name": "Heating",
+      "categoryId": "mw2k7pq11ym7wi3",
+      "planned": 42000,
+      "actual": 40517,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq5l5qvif3",
+      "month": "2026-03",
+      "type": "expense",
+      "name": "Internet",
+      "categoryId": "mw2k7pq11ym7wi3",
+      "planned": 8000,
+      "actual": 8000,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq53whs6en",
+      "month": "2026-03",
+      "type": "expense",
+      "name": "Phone",
+      "categoryId": "mw2k7pq11ym7wi3",
+      "planned": 9000,
+      "actual": 9000,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq5ahhxu9j",
+      "month": "2026-03",
+      "type": "expense",
+      "name": "Groceries",
+      "categoryId": "mw2k7pq1ubbz74n",
+      "planned": 170000,
+      "actual": 163744,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq5hismtdr",
+      "month": "2026-03",
+      "type": "expense",
+      "name": "Eating out",
+      "categoryId": "mw2k7pq1ubbz74n",
+      "planned": 35000,
+      "actual": 41237,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq5zq6ati9",
+      "month": "2026-03",
+      "type": "expense",
+      "name": "Fuel",
+      "categoryId": "mw2k7pq150l39gp",
+      "planned": 45000,
+      "actual": 48530,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq5o08pdxc",
+      "month": "2026-03",
+      "type": "expense",
+      "name": "Car insurance",
+      "categoryId": "mw2k7pq150l39gp",
+      "planned": 15000,
+      "actual": 15000,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq5n4vic98",
+      "month": "2026-03",
+      "type": "expense",
+      "name": "Pharmacy",
+      "categoryId": "mw2k7pq1ht082k2",
+      "planned": 12000,
+      "actual": 10535,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq5h48w4zk",
+      "month": "2026-03",
+      "type": "expense",
+      "name": "Gym",
+      "categoryId": "mw2k7pq1ht082k2",
+      "planned": 14000,
+      "actual": 14000,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq5bft54sm",
+      "month": "2026-03",
+      "type": "expense",
+      "name": "Streaming",
+      "categoryId": "mw2k7pq1vnin86y",
+      "planned": 6000,
+      "actual": 6000,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq5kylri7n",
+      "month": "2026-03",
+      "type": "expense",
+      "name": "Gifts",
+      "categoryId": "mw2k7pq1vnin86y",
+      "planned": 12000,
+      "actual": 12387,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq5o6tispn",
+      "month": "2026-03",
+      "type": "expense",
+      "name": "Trips",
+      "categoryId": "mw2k7pq1vnin86y",
+      "planned": 30000,
+      "actual": 36581,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6y02im9k",
+      "month": "2026-03",
+      "type": "saving",
+      "name": "Emergency fund",
+      "categoryId": "mw2k7pq1wyei0bt",
+      "planned": 100000,
+      "actual": 100000,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6nlm8iqi",
+      "month": "2026-03",
+      "type": "saving",
+      "name": "Holiday savings",
+      "categoryId": "mw2k7pq18smxkvh",
+      "planned": 50000,
+      "actual": 50155,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq613dj6rk",
+      "month": "2026-04",
+      "type": "income",
+      "name": "Salary",
+      "categoryId": "mw2k7pq1lfc01le",
+      "planned": 850000,
+      "actual": 850000,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6g5vjedr",
+      "month": "2026-04",
+      "type": "income",
+      "name": "Side job",
+      "categoryId": "mw2k7pq1ga0ecaa",
+      "planned": 120000,
+      "actual": 104166,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6i6nkmdt",
+      "month": "2026-04",
+      "type": "expense",
+      "name": "Rent",
+      "categoryId": "mw2k7pq11ym7wi3",
+      "planned": 320000,
+      "actual": 320000,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6sr1hb0i",
+      "month": "2026-04",
+      "type": "expense",
+      "name": "Electricity",
+      "categoryId": "mw2k7pq11ym7wi3",
+      "planned": 20000,
+      "actual": 18402,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6rlvduko",
+      "month": "2026-04",
+      "type": "expense",
+      "name": "Heating",
+      "categoryId": "mw2k7pq11ym7wi3",
+      "planned": 26000,
+      "actual": 28044,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6okj0ej8",
+      "month": "2026-04",
+      "type": "expense",
+      "name": "Internet",
+      "categoryId": "mw2k7pq11ym7wi3",
+      "planned": 8000,
+      "actual": 8000,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq69qmzkgi",
+      "month": "2026-04",
+      "type": "expense",
+      "name": "Phone",
+      "categoryId": "mw2k7pq11ym7wi3",
+      "planned": 9000,
+      "actual": 9000,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6xx7mz3u",
+      "month": "2026-04",
+      "type": "expense",
+      "name": "Groceries",
+      "categoryId": "mw2k7pq1ubbz74n",
+      "planned": 170000,
+      "actual": 174039,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6ramidxh",
+      "month": "2026-04",
+      "type": "expense",
+      "name": "Eating out",
+      "categoryId": "mw2k7pq1ubbz74n",
+      "planned": 35000,
+      "actual": 43596,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6ce29ays",
+      "month": "2026-04",
+      "type": "expense",
+      "name": "Fuel",
+      "categoryId": "mw2k7pq150l39gp",
+      "planned": 45000,
+      "actual": 38081,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6deb1l3k",
+      "month": "2026-04",
+      "type": "expense",
+      "name": "Car insurance",
+      "categoryId": "mw2k7pq150l39gp",
+      "planned": 15000,
+      "actual": 15000,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6dio7ij5",
+      "month": "2026-04",
+      "type": "expense",
+      "name": "Pharmacy",
+      "categoryId": "mw2k7pq1ht082k2",
+      "planned": 12000,
+      "actual": 12299,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6twc8lob",
+      "month": "2026-04",
+      "type": "expense",
+      "name": "Gym",
+      "categoryId": "mw2k7pq1ht082k2",
+      "planned": 14000,
+      "actual": 14000,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6lwmxgyz",
+      "month": "2026-04",
+      "type": "expense",
+      "name": "Streaming",
+      "categoryId": "mw2k7pq1vnin86y",
+      "planned": 6000,
+      "actual": 6000,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6bwy6ef2",
+      "month": "2026-04",
+      "type": "expense",
+      "name": "Gifts",
+      "categoryId": "mw2k7pq1vnin86y",
+      "planned": 15000,
+      "actual": 19174,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq675vrqav",
+      "month": "2026-04",
+      "type": "expense",
+      "name": "Trips",
+      "categoryId": "mw2k7pq1vnin86y",
+      "planned": 40000,
+      "actual": 38898,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6tzltjsk",
+      "month": "2026-04",
+      "type": "saving",
+      "name": "Emergency fund",
+      "categoryId": "mw2k7pq1wyei0bt",
+      "planned": 100000,
+      "actual": 100000,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6qpnpn1c",
+      "month": "2026-04",
+      "type": "saving",
+      "name": "Holiday savings",
+      "categoryId": "mw2k7pq18smxkvh",
+      "planned": 50000,
+      "actual": 40480,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6m4jgzq6",
+      "month": "2026-05",
+      "type": "income",
+      "name": "Salary",
+      "categoryId": "mw2k7pq1lfc01le",
+      "planned": 850000,
+      "actual": 850000,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6u79dvkf",
+      "month": "2026-05",
+      "type": "income",
+      "name": "Side job",
+      "categoryId": "mw2k7pq1ga0ecaa",
+      "planned": 120000,
+      "actual": 136254,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6svzzqno",
+      "month": "2026-05",
+      "type": "expense",
+      "name": "Rent",
+      "categoryId": "mw2k7pq11ym7wi3",
+      "planned": 320000,
+      "actual": 320000,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6y465qbd",
+      "month": "2026-05",
+      "type": "expense",
+      "name": "Electricity",
+      "categoryId": "mw2k7pq11ym7wi3",
+      "planned": 18000,
+      "actual": 16655,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6hihzsh9",
+      "month": "2026-05",
+      "type": "expense",
+      "name": "Heating",
+      "categoryId": "mw2k7pq11ym7wi3",
+      "planned": 9000,
+      "actual": 9670,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq65eyh4ee",
+      "month": "2026-05",
+      "type": "expense",
+      "name": "Internet",
+      "categoryId": "mw2k7pq11ym7wi3",
+      "planned": 8000,
+      "actual": 8000,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6hmh2dk6",
+      "month": "2026-05",
+      "type": "expense",
+      "name": "Phone",
+      "categoryId": "mw2k7pq11ym7wi3",
+      "planned": 9000,
+      "actual": 9000,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6mvr3er0",
+      "month": "2026-05",
+      "type": "expense",
+      "name": "Groceries",
+      "categoryId": "mw2k7pq1ubbz74n",
+      "planned": 170000,
+      "actual": 175046,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6wz4jrnd",
+      "month": "2026-05",
+      "type": "expense",
+      "name": "Eating out",
+      "categoryId": "mw2k7pq1ubbz74n",
+      "planned": 35000,
+      "actual": 36785,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6g4g6tum",
+      "month": "2026-05",
+      "type": "expense",
+      "name": "Fuel",
+      "categoryId": "mw2k7pq150l39gp",
+      "planned": 45000,
+      "actual": 38637,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6ljgctf6",
+      "month": "2026-05",
+      "type": "expense",
+      "name": "Car insurance",
+      "categoryId": "mw2k7pq150l39gp",
+      "planned": 15000,
+      "actual": 15000,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq63zavdpy",
+      "month": "2026-05",
+      "type": "expense",
+      "name": "Pharmacy",
+      "categoryId": "mw2k7pq1ht082k2",
+      "planned": 12000,
+      "actual": 9408,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq684abbeb",
+      "month": "2026-05",
+      "type": "expense",
+      "name": "Gym",
+      "categoryId": "mw2k7pq1ht082k2",
+      "planned": 14000,
+      "actual": 14000,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6ogxikev",
+      "month": "2026-05",
+      "type": "expense",
+      "name": "Streaming",
+      "categoryId": "mw2k7pq1vnin86y",
+      "planned": 6000,
+      "actual": 6000,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6tmtncgt",
+      "month": "2026-05",
+      "type": "expense",
+      "name": "Gifts",
+      "categoryId": "mw2k7pq1vnin86y",
+      "planned": 20000,
+      "actual": 25620,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6lmc79jd",
+      "month": "2026-05",
+      "type": "expense",
+      "name": "Trips",
+      "categoryId": "mw2k7pq1vnin86y",
+      "planned": 50000,
+      "actual": 60833,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6e18w12f",
+      "month": "2026-05",
+      "type": "saving",
+      "name": "Emergency fund",
+      "categoryId": "mw2k7pq1wyei0bt",
+      "planned": 100000,
+      "actual": 100000,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6197i1er",
+      "month": "2026-05",
+      "type": "saving",
+      "name": "Holiday savings",
+      "categoryId": "mw2k7pq18smxkvh",
+      "planned": 50000,
+      "actual": 33790,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq65ohdfgp",
+      "month": "2026-06",
+      "type": "income",
+      "name": "Salary",
+      "categoryId": "mw2k7pq1lfc01le",
+      "planned": 850000,
+      "actual": 850000,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6eddxakr",
+      "month": "2026-06",
+      "type": "income",
+      "name": "Side job",
+      "categoryId": "mw2k7pq1ga0ecaa",
+      "planned": 120000,
+      "actual": 115170,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6waxsqrr",
+      "month": "2026-06",
+      "type": "expense",
+      "name": "Rent",
+      "categoryId": "mw2k7pq11ym7wi3",
+      "planned": 320000,
+      "actual": 320000,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6h0i75y6",
+      "month": "2026-06",
+      "type": "expense",
+      "name": "Electricity",
+      "categoryId": "mw2k7pq11ym7wi3",
+      "planned": 17000,
+      "actual": 16542,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6jfk37m3",
+      "month": "2026-06",
+      "type": "expense",
+      "name": "Heating",
+      "categoryId": "mw2k7pq11ym7wi3",
+      "planned": 6000,
+      "actual": 6315,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6t64rip2",
+      "month": "2026-06",
+      "type": "expense",
+      "name": "Internet",
+      "categoryId": "mw2k7pq11ym7wi3",
+      "planned": 8000,
+      "actual": 8000,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6ibfk4pw",
+      "month": "2026-06",
+      "type": "expense",
+      "name": "Phone",
+      "categoryId": "mw2k7pq11ym7wi3",
+      "planned": 9000,
+      "actual": 9000,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq695qupzo",
+      "month": "2026-06",
+      "type": "expense",
+      "name": "Groceries",
+      "categoryId": "mw2k7pq1ubbz74n",
+      "planned": 170000,
+      "actual": 170517,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6lhzd0rz",
+      "month": "2026-06",
+      "type": "expense",
+      "name": "Eating out",
+      "categoryId": "mw2k7pq1ubbz74n",
+      "planned": 35000,
+      "actual": 40999,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6ylvzs57",
+      "month": "2026-06",
+      "type": "expense",
+      "name": "Fuel",
+      "categoryId": "mw2k7pq150l39gp",
+      "planned": 45000,
+      "actual": 42358,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6xojq8rm",
+      "month": "2026-06",
+      "type": "expense",
+      "name": "Car insurance",
+      "categoryId": "mw2k7pq150l39gp",
+      "planned": 15000,
+      "actual": 15000,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6ovika9t",
+      "month": "2026-06",
+      "type": "expense",
+      "name": "Pharmacy",
+      "categoryId": "mw2k7pq1ht082k2",
+      "planned": 12000,
+      "actual": 11197,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6zofpvdb",
+      "month": "2026-06",
+      "type": "expense",
+      "name": "Gym",
+      "categoryId": "mw2k7pq1ht082k2",
+      "planned": 14000,
+      "actual": 14000,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6qi6wp3l",
+      "month": "2026-06",
+      "type": "expense",
+      "name": "Streaming",
+      "categoryId": "mw2k7pq1vnin86y",
+      "planned": 6000,
+      "actual": 6000,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6vdsnoid",
+      "month": "2026-06",
+      "type": "expense",
+      "name": "Gifts",
+      "categoryId": "mw2k7pq1vnin86y",
+      "planned": 10000,
+      "actual": 12248,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6qtujmny",
+      "month": "2026-06",
+      "type": "expense",
+      "name": "Trips",
+      "categoryId": "mw2k7pq1vnin86y",
+      "planned": 70000,
+      "actual": 84599,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6950yusq",
+      "month": "2026-06",
+      "type": "saving",
+      "name": "Emergency fund",
+      "categoryId": "mw2k7pq1wyei0bt",
+      "planned": 100000,
+      "actual": 100000,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6wq95pc7",
+      "month": "2026-06",
+      "type": "saving",
+      "name": "Holiday savings",
+      "categoryId": "mw2k7pq18smxkvh",
+      "planned": 50000,
+      "actual": 51685,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq66eon1gu",
+      "month": "2026-07",
+      "type": "income",
+      "name": "Salary",
+      "categoryId": "mw2k7pq1lfc01le",
+      "planned": 850000,
+      "actual": 850000,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6bpgfssi",
+      "month": "2026-07",
+      "type": "income",
+      "name": "Side job",
+      "categoryId": "mw2k7pq1ga0ecaa",
+      "planned": 120000,
+      "actual": 80100,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6da2s5yv",
+      "month": "2026-07",
+      "type": "expense",
+      "name": "Rent",
+      "categoryId": "mw2k7pq11ym7wi3",
+      "planned": 320000,
+      "actual": 320000,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq69l1crfe",
+      "month": "2026-07",
+      "type": "expense",
+      "name": "Electricity",
+      "categoryId": "mw2k7pq11ym7wi3",
+      "planned": 17000,
+      "actual": 16888,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq64rttood",
+      "month": "2026-07",
+      "type": "expense",
+      "name": "Heating",
+      "categoryId": "mw2k7pq11ym7wi3",
+      "planned": 6000,
+      "actual": 6189,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6o8k1ufl",
+      "month": "2026-07",
+      "type": "expense",
+      "name": "Internet",
+      "categoryId": "mw2k7pq11ym7wi3",
+      "planned": 8000,
+      "actual": 8000,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6tmrwwkd",
+      "month": "2026-07",
+      "type": "expense",
+      "name": "Phone",
+      "categoryId": "mw2k7pq11ym7wi3",
+      "planned": 9000,
+      "actual": 9000,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq64w5ilz5",
+      "month": "2026-07",
+      "type": "expense",
+      "name": "Groceries",
+      "categoryId": "mw2k7pq1ubbz74n",
+      "planned": 170000,
+      "actual": 180554,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq67wd3fus",
+      "month": "2026-07",
+      "type": "expense",
+      "name": "Eating out",
+      "categoryId": "mw2k7pq1ubbz74n",
+      "planned": 35000,
+      "actual": 40194,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6pz6zxuy",
+      "month": "2026-07",
+      "type": "expense",
+      "name": "Fuel",
+      "categoryId": "mw2k7pq150l39gp",
+      "planned": 45000,
+      "actual": 43502,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6czyhua0",
+      "month": "2026-07",
+      "type": "expense",
+      "name": "Car insurance",
+      "categoryId": "mw2k7pq150l39gp",
+      "planned": 15000,
+      "actual": 15000,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6yv5301e",
+      "month": "2026-07",
+      "type": "expense",
+      "name": "Pharmacy",
+      "categoryId": "mw2k7pq1ht082k2",
+      "planned": 12000,
+      "actual": 14304,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6jh7o31g",
+      "month": "2026-07",
+      "type": "expense",
+      "name": "Gym",
+      "categoryId": "mw2k7pq1ht082k2",
+      "planned": 14000,
+      "actual": 14000,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6y54aedw",
+      "month": "2026-07",
+      "type": "expense",
+      "name": "Streaming",
+      "categoryId": "mw2k7pq1vnin86y",
+      "planned": 6000,
+      "actual": 6000,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6wr10o18",
+      "month": "2026-07",
+      "type": "expense",
+      "name": "Gifts",
+      "categoryId": "mw2k7pq1vnin86y",
+      "planned": 8000,
+      "actual": 7266,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6wmlozcz",
+      "month": "2026-07",
+      "type": "expense",
+      "name": "Trips",
+      "categoryId": "mw2k7pq1vnin86y",
+      "planned": 140000,
+      "actual": 141876,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6r5yk2y2",
+      "month": "2026-07",
+      "type": "saving",
+      "name": "Emergency fund",
+      "categoryId": "mw2k7pq1wyei0bt",
+      "planned": 100000,
+      "actual": 100000,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6p0xt76i",
+      "month": "2026-07",
+      "type": "saving",
+      "name": "Holiday savings",
+      "categoryId": "mw2k7pq18smxkvh",
+      "planned": 50000,
+      "actual": 43135,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6lfmb39x",
+      "month": "2026-08",
+      "type": "income",
+      "name": "Salary",
+      "categoryId": "mw2k7pq1lfc01le",
+      "planned": 850000,
+      "actual": 850000,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq68d3f83s",
+      "month": "2026-08",
+      "type": "income",
+      "name": "Side job",
+      "categoryId": "mw2k7pq1ga0ecaa",
+      "planned": 120000,
+      "actual": 121722,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6ojjrr51",
+      "month": "2026-08",
+      "type": "expense",
+      "name": "Rent",
+      "categoryId": "mw2k7pq11ym7wi3",
+      "planned": 320000,
+      "actual": 320000,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6jln8ggo",
+      "month": "2026-08",
+      "type": "expense",
+      "name": "Electricity",
+      "categoryId": "mw2k7pq11ym7wi3",
+      "planned": 17000,
+      "actual": 16490,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6la1gvvi",
+      "month": "2026-08",
+      "type": "expense",
+      "name": "Heating",
+      "categoryId": "mw2k7pq11ym7wi3",
+      "planned": 6000,
+      "actual": 5534,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq633teci6",
+      "month": "2026-08",
+      "type": "expense",
+      "name": "Internet",
+      "categoryId": "mw2k7pq11ym7wi3",
+      "planned": 8000,
+      "actual": 8000,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq67hz4i7p",
+      "month": "2026-08",
+      "type": "expense",
+      "name": "Phone",
+      "categoryId": "mw2k7pq11ym7wi3",
+      "planned": 9000,
+      "actual": 9000,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6mq1voxo",
+      "month": "2026-08",
+      "type": "expense",
+      "name": "Groceries",
+      "categoryId": "mw2k7pq1ubbz74n",
+      "planned": 170000,
+      "actual": 170966,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6smatvbm",
+      "month": "2026-08",
+      "type": "expense",
+      "name": "Eating out",
+      "categoryId": "mw2k7pq1ubbz74n",
+      "planned": 35000,
+      "actual": 39130,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq61ph036s",
+      "month": "2026-08",
+      "type": "expense",
+      "name": "Fuel",
+      "categoryId": "mw2k7pq150l39gp",
+      "planned": 45000,
+      "actual": 48211,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq603w4cz5",
+      "month": "2026-08",
+      "type": "expense",
+      "name": "Car insurance",
+      "categoryId": "mw2k7pq150l39gp",
+      "planned": 15000,
+      "actual": 15000,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6si7gq5h",
+      "month": "2026-08",
+      "type": "expense",
+      "name": "Pharmacy",
+      "categoryId": "mw2k7pq1ht082k2",
+      "planned": 12000,
+      "actual": 13973,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6ngsie9p",
+      "month": "2026-08",
+      "type": "expense",
+      "name": "Gym",
+      "categoryId": "mw2k7pq1ht082k2",
+      "planned": 14000,
+      "actual": 14000,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6ckq8nii",
+      "month": "2026-08",
+      "type": "expense",
+      "name": "Streaming",
+      "categoryId": "mw2k7pq1vnin86y",
+      "planned": 6000,
+      "actual": 6000,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6fjnclpz",
+      "month": "2026-08",
+      "type": "expense",
+      "name": "Gifts",
+      "categoryId": "mw2k7pq1vnin86y",
+      "planned": 10000,
+      "actual": 10540,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6iwjniiw",
+      "month": "2026-08",
+      "type": "expense",
+      "name": "Trips",
+      "categoryId": "mw2k7pq1vnin86y",
+      "planned": 140000,
+      "actual": 149142,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6chbakkm",
+      "month": "2026-08",
+      "type": "saving",
+      "name": "Emergency fund",
+      "categoryId": "mw2k7pq1wyei0bt",
+      "planned": 100000,
+      "actual": 100000,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq61m1glsp",
+      "month": "2026-08",
+      "type": "saving",
+      "name": "Holiday savings",
+      "categoryId": "mw2k7pq18smxkvh",
+      "planned": 50000,
+      "actual": 59035,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6qtxignv",
+      "month": "2026-09",
+      "type": "income",
+      "name": "Salary",
+      "categoryId": "mw2k7pq1lfc01le",
+      "planned": 850000,
+      "actual": 850000,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6dfzg43w",
+      "month": "2026-09",
+      "type": "income",
+      "name": "Side job",
+      "categoryId": "mw2k7pq1ga0ecaa",
+      "planned": 120000,
+      "actual": 83250,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq67b7ghex",
+      "month": "2026-09",
+      "type": "expense",
+      "name": "Rent",
+      "categoryId": "mw2k7pq11ym7wi3",
+      "planned": 320000,
+      "actual": 320000,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq64fq24j1",
+      "month": "2026-09",
+      "type": "expense",
+      "name": "Electricity",
+      "categoryId": "mw2k7pq11ym7wi3",
+      "planned": 19000,
+      "actual": 17875,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6fv7hh8p",
+      "month": "2026-09",
+      "type": "expense",
+      "name": "Heating",
+      "categoryId": "mw2k7pq11ym7wi3",
+      "planned": 9000,
+      "actual": 8154,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq61lkpsx0",
+      "month": "2026-09",
+      "type": "expense",
+      "name": "Internet",
+      "categoryId": "mw2k7pq11ym7wi3",
+      "planned": 8000,
+      "actual": 8000,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6qrkm5d5",
+      "month": "2026-09",
+      "type": "expense",
+      "name": "Phone",
+      "categoryId": "mw2k7pq11ym7wi3",
+      "planned": 9000,
+      "actual": 9000,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6zbu2k98",
+      "month": "2026-09",
+      "type": "expense",
+      "name": "Groceries",
+      "categoryId": "mw2k7pq1ubbz74n",
+      "planned": 170000,
+      "actual": 180907,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6y2ox6xe",
+      "month": "2026-09",
+      "type": "expense",
+      "name": "Eating out",
+      "categoryId": "mw2k7pq1ubbz74n",
+      "planned": 35000,
+      "actual": 43904,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6kn35rzz",
+      "month": "2026-09",
+      "type": "expense",
+      "name": "Fuel",
+      "categoryId": "mw2k7pq150l39gp",
+      "planned": 45000,
+      "actual": 40365,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq64a6hol6",
+      "month": "2026-09",
+      "type": "expense",
+      "name": "Car insurance",
+      "categoryId": "mw2k7pq150l39gp",
+      "planned": 15000,
+      "actual": 15000,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6d5itgus",
+      "month": "2026-09",
+      "type": "expense",
+      "name": "Pharmacy",
+      "categoryId": "mw2k7pq1ht082k2",
+      "planned": 12000,
+      "actual": 10204,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6oh8ol5p",
+      "month": "2026-09",
+      "type": "expense",
+      "name": "Gym",
+      "categoryId": "mw2k7pq1ht082k2",
+      "planned": 14000,
+      "actual": 14000,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6wmlkkaf",
+      "month": "2026-09",
+      "type": "expense",
+      "name": "Streaming",
+      "categoryId": "mw2k7pq1vnin86y",
+      "planned": 6000,
+      "actual": 6000,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6egkyq31",
+      "month": "2026-09",
+      "type": "expense",
+      "name": "Gifts",
+      "categoryId": "mw2k7pq1vnin86y",
+      "planned": 10000,
+      "actual": 11383,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6nfisxy6",
+      "month": "2026-09",
+      "type": "expense",
+      "name": "Trips",
+      "categoryId": "mw2k7pq1vnin86y",
+      "planned": 40000,
+      "actual": 38976,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6meojiqu",
+      "month": "2026-09",
+      "type": "saving",
+      "name": "Emergency fund",
+      "categoryId": "mw2k7pq1wyei0bt",
+      "planned": 100000,
+      "actual": 100000,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6i6siz6v",
+      "month": "2026-09",
+      "type": "saving",
+      "name": "Holiday savings",
+      "categoryId": "mw2k7pq18smxkvh",
+      "planned": 50000,
+      "actual": 59140,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq68utsvk7",
+      "month": "2026-10",
+      "type": "income",
+      "name": "Salary",
+      "categoryId": "mw2k7pq1lfc01le",
+      "planned": 850000,
+      "actual": 850000,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6zb86y29",
+      "month": "2026-10",
+      "type": "income",
+      "name": "Side job",
+      "categoryId": "mw2k7pq1ga0ecaa",
+      "planned": 120000,
+      "actual": 115674,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6ez6bj9v",
+      "month": "2026-10",
+      "type": "expense",
+      "name": "Rent",
+      "categoryId": "mw2k7pq11ym7wi3",
+      "planned": 320000,
+      "actual": 320000,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6pug7cay",
+      "month": "2026-10",
+      "type": "expense",
+      "name": "Electricity",
+      "categoryId": "mw2k7pq11ym7wi3",
+      "planned": 22000,
+      "actual": 21153,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6bvj0hzo",
+      "month": "2026-10",
+      "type": "expense",
+      "name": "Heating",
+      "categoryId": "mw2k7pq11ym7wi3",
+      "planned": 24000,
+      "actual": 26122,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6z988q8k",
+      "month": "2026-10",
+      "type": "expense",
+      "name": "Internet",
+      "categoryId": "mw2k7pq11ym7wi3",
+      "planned": 8000,
+      "actual": 8000,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6svxdp2v",
+      "month": "2026-10",
+      "type": "expense",
+      "name": "Phone",
+      "categoryId": "mw2k7pq11ym7wi3",
+      "planned": 9000,
+      "actual": 9000,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6dm5zzoh",
+      "month": "2026-10",
+      "type": "expense",
+      "name": "Groceries",
+      "categoryId": "mw2k7pq1ubbz74n",
+      "planned": 170000,
+      "actual": 161758,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6jgism51",
+      "month": "2026-10",
+      "type": "expense",
+      "name": "Eating out",
+      "categoryId": "mw2k7pq1ubbz74n",
+      "planned": 35000,
+      "actual": 38745,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6nvl6mts",
+      "month": "2026-10",
+      "type": "expense",
+      "name": "Fuel",
+      "categoryId": "mw2k7pq150l39gp",
+      "planned": 45000,
+      "actual": 44334,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6coisoog",
+      "month": "2026-10",
+      "type": "expense",
+      "name": "Car insurance",
+      "categoryId": "mw2k7pq150l39gp",
+      "planned": 15000,
+      "actual": 15000,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6yii4kmh",
+      "month": "2026-10",
+      "type": "expense",
+      "name": "Pharmacy",
+      "categoryId": "mw2k7pq1ht082k2",
+      "planned": 12000,
+      "actual": 14347,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6h6ld5jf",
+      "month": "2026-10",
+      "type": "expense",
+      "name": "Gym",
+      "categoryId": "mw2k7pq1ht082k2",
+      "planned": 14000,
+      "actual": 14000,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6ddlb1bk",
+      "month": "2026-10",
+      "type": "expense",
+      "name": "Streaming",
+      "categoryId": "mw2k7pq1vnin86y",
+      "planned": 6000,
+      "actual": 6000,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq67leqgg7",
+      "month": "2026-10",
+      "type": "expense",
+      "name": "Gifts",
+      "categoryId": "mw2k7pq1vnin86y",
+      "planned": 12000,
+      "actual": 13125,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6zglkvsz",
+      "month": "2026-10",
+      "type": "expense",
+      "name": "Trips",
+      "categoryId": "mw2k7pq1vnin86y",
+      "planned": 30000,
+      "actual": 33093,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6que41c4",
+      "month": "2026-10",
+      "type": "saving",
+      "name": "Emergency fund",
+      "categoryId": "mw2k7pq1wyei0bt",
+      "planned": 100000,
+      "actual": 100000,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq61kolxxp",
+      "month": "2026-10",
+      "type": "saving",
+      "name": "Holiday savings",
+      "categoryId": "mw2k7pq18smxkvh",
+      "planned": 50000,
+      "actual": 38815,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6yw98q1q",
+      "month": "2026-11",
+      "type": "income",
+      "name": "Salary",
+      "categoryId": "mw2k7pq1lfc01le",
+      "planned": 850000,
+      "actual": 850000,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6ht0gzlf",
+      "month": "2026-11",
+      "type": "income",
+      "name": "Side job",
+      "categoryId": "mw2k7pq1ga0ecaa",
+      "planned": 120000,
+      "actual": null,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6geiyyo7",
+      "month": "2026-11",
+      "type": "expense",
+      "name": "Rent",
+      "categoryId": "mw2k7pq11ym7wi3",
+      "planned": 320000,
+      "actual": 320000,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6ybnlbaq",
+      "month": "2026-11",
+      "type": "expense",
+      "name": "Electricity",
+      "categoryId": "mw2k7pq11ym7wi3",
+      "planned": 25000,
+      "actual": null,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6ewjstl6",
+      "month": "2026-11",
+      "type": "expense",
+      "name": "Heating",
+      "categoryId": "mw2k7pq11ym7wi3",
+      "planned": 40000,
+      "actual": null,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6klw94j9",
+      "month": "2026-11",
+      "type": "expense",
+      "name": "Internet",
+      "categoryId": "mw2k7pq11ym7wi3",
+      "planned": 8000,
+      "actual": 8000,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6vdxfji3",
+      "month": "2026-11",
+      "type": "expense",
+      "name": "Phone",
+      "categoryId": "mw2k7pq11ym7wi3",
+      "planned": 9000,
+      "actual": null,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6oe3yklk",
+      "month": "2026-11",
+      "type": "expense",
+      "name": "Groceries",
+      "categoryId": "mw2k7pq1ubbz74n",
+      "planned": 170000,
+      "actual": 22007,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq677ackiv",
+      "month": "2026-11",
+      "type": "expense",
+      "name": "Eating out",
+      "categoryId": "mw2k7pq1ubbz74n",
+      "planned": 35000,
+      "actual": 4653,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6hdbccwq",
+      "month": "2026-11",
+      "type": "expense",
+      "name": "Fuel",
+      "categoryId": "mw2k7pq150l39gp",
+      "planned": 45000,
+      "actual": 5634,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6gtjo7yn",
+      "month": "2026-11",
+      "type": "expense",
+      "name": "Car insurance",
+      "categoryId": "mw2k7pq150l39gp",
+      "planned": 15000,
+      "actual": null,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6im7dhdz",
+      "month": "2026-11",
+      "type": "expense",
+      "name": "Pharmacy",
+      "categoryId": "mw2k7pq1ht082k2",
+      "planned": 12000,
+      "actual": 1138,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6ol1vjhy",
+      "month": "2026-11",
+      "type": "expense",
+      "name": "Gym",
+      "categoryId": "mw2k7pq1ht082k2",
+      "planned": 14000,
+      "actual": 14000,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq61f1b5ta",
+      "month": "2026-11",
+      "type": "expense",
+      "name": "Streaming",
+      "categoryId": "mw2k7pq1vnin86y",
+      "planned": 6000,
+      "actual": null,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6ho3bl1q",
+      "month": "2026-11",
+      "type": "expense",
+      "name": "Gifts",
+      "categoryId": "mw2k7pq1vnin86y",
+      "planned": 25000,
+      "actual": null,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6ojp9mj2",
+      "month": "2026-11",
+      "type": "expense",
+      "name": "Trips",
+      "categoryId": "mw2k7pq1vnin86y",
+      "planned": 20000,
+      "actual": null,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq642zyg6f",
+      "month": "2026-11",
+      "type": "saving",
+      "name": "Emergency fund",
+      "categoryId": "mw2k7pq1wyei0bt",
+      "planned": 100000,
+      "actual": null,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6yo3ulw0",
+      "month": "2026-11",
+      "type": "saving",
+      "name": "Holiday savings",
+      "categoryId": "mw2k7pq18smxkvh",
+      "planned": 50000,
+      "actual": null,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq609oy8in",
+      "month": "2026-12",
+      "type": "income",
+      "name": "Salary",
+      "categoryId": "mw2k7pq1lfc01le",
+      "planned": 850000,
+      "actual": null,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6xa34p8w",
+      "month": "2026-12",
+      "type": "income",
+      "name": "Side job",
+      "categoryId": "mw2k7pq1ga0ecaa",
+      "planned": 130000,
+      "actual": null,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6bhtwb2l",
+      "month": "2026-12",
+      "type": "expense",
+      "name": "Rent",
+      "categoryId": "mw2k7pq11ym7wi3",
+      "planned": 320000,
+      "actual": null,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6reszux1",
+      "month": "2026-12",
+      "type": "expense",
+      "name": "Electricity",
+      "categoryId": "mw2k7pq11ym7wi3",
+      "planned": 27000,
+      "actual": null,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6fy4z66r",
+      "month": "2026-12",
+      "type": "expense",
+      "name": "Heating",
+      "categoryId": "mw2k7pq11ym7wi3",
+      "planned": 50000,
+      "actual": null,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6pxan3l3",
+      "month": "2026-12",
+      "type": "expense",
+      "name": "Internet",
+      "categoryId": "mw2k7pq11ym7wi3",
+      "planned": 8000,
+      "actual": null,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq639gq246",
+      "month": "2026-12",
+      "type": "expense",
+      "name": "Phone",
+      "categoryId": "mw2k7pq11ym7wi3",
+      "planned": 9000,
+      "actual": null,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6qtnva6t",
+      "month": "2026-12",
+      "type": "expense",
+      "name": "Groceries",
+      "categoryId": "mw2k7pq1ubbz74n",
+      "planned": 170000,
+      "actual": null,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6d4yd4dm",
+      "month": "2026-12",
+      "type": "expense",
+      "name": "Eating out",
+      "categoryId": "mw2k7pq1ubbz74n",
+      "planned": 35000,
+      "actual": null,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq65lemi62",
+      "month": "2026-12",
+      "type": "expense",
+      "name": "Fuel",
+      "categoryId": "mw2k7pq150l39gp",
+      "planned": 45000,
+      "actual": null,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6gmcbgwt",
+      "month": "2026-12",
+      "type": "expense",
+      "name": "Car insurance",
+      "categoryId": "mw2k7pq150l39gp",
+      "planned": 15000,
+      "actual": null,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6pg0eqou",
+      "month": "2026-12",
+      "type": "expense",
+      "name": "Pharmacy",
+      "categoryId": "mw2k7pq1ht082k2",
+      "planned": 12000,
+      "actual": null,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6ehq1tqc",
+      "month": "2026-12",
+      "type": "expense",
+      "name": "Gym",
+      "categoryId": "mw2k7pq1ht082k2",
+      "planned": 14000,
+      "actual": null,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6uuy31by",
+      "month": "2026-12",
+      "type": "expense",
+      "name": "Streaming",
+      "categoryId": "mw2k7pq1vnin86y",
+      "planned": 6000,
+      "actual": null,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6dawzp6x",
+      "month": "2026-12",
+      "type": "expense",
+      "name": "Gifts",
+      "categoryId": "mw2k7pq1vnin86y",
+      "planned": 80000,
+      "actual": null,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6l9q7nxl",
+      "month": "2026-12",
+      "type": "expense",
+      "name": "Trips",
+      "categoryId": "mw2k7pq1vnin86y",
+      "planned": 30000,
+      "actual": null,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq6irpgk3c",
+      "month": "2026-12",
+      "type": "saving",
+      "name": "Emergency fund",
+      "categoryId": "mw2k7pq1wyei0bt",
+      "planned": 100000,
+      "actual": null,
+      "example": true
+    },
+    {
+      "id": "mw2k7pq60aqzv73",
+      "month": "2026-12",
+      "type": "saving",
+      "name": "Holiday savings",
+      "categoryId": "mw2k7pq18smxkvh",
+      "planned": 50000,
+      "actual": null,
+      "example": true
+    }
+  ],
+  "exampleSeen": true
+}

@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+.vercel/
+.DS_Store
+*.xlsx
+*.log
+
+# screenshots left by browser checks (keep them out of the repo)
+app/*.png
