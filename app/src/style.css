@@ -281,6 +281,15 @@
   body {
     @apply bg-background text-foreground;
   }
+  /* Browser autofill (saved email or password) paints its own light-blue fill; keep the field's own colors.
+     The long transition keeps the browser's fill from ever showing; box-shadow stays free for the focus ring. */
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus {
+    -webkit-text-fill-color: var(--foreground);
+    caret-color: var(--foreground);
+    transition: background-color 600000s 0s, color 600000s 0s;
+  }
   /* native controls (the date input's calendar icon, select lists) follow the app's theme, not the system's */
   :root {
     color-scheme: light;
