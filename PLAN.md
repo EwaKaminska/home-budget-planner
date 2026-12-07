@@ -13,7 +13,7 @@ This file holds the current state and the decisions in force. Superseded decisio
 | 6a | New budget model: clickable prototype of Month, Year, Settings and demo in the Vue app (data in the browser, no login), in three parts (1 Month; 2 Settings; 3 Year and demo); owner clicks through each part; approve | Done, approved (7 Dec 2026), tag `step-6a-approved` |
 | 6b | Move login, registration and onboarding onto components; new tour; approve | Done, approved (7 Dec 2026), tag `step-6b-approved` |
 | 7 | GitHub repository (done early, owner 7 Dec 2026) | Done: https://github.com/EwaKaminska/home-budget-planner (private), branch `main` |
-| 8 | Supabase database with row level security | |
+| 8 | Supabase database with row level security | Planned (7 Dec 2026), in progress |
 | 9 | Email login: register, confirm, log in, reset password | |
 | 10 | Google login | |
 | 11 | User data, settings and backup import | |
@@ -22,8 +22,21 @@ This file holds the current state and the decisions in force. Superseded decisio
 
 ## Where we are (7 December 2026)
 - Step 6b done and approved by the owner (7 Dec 2026): login screens, 12-step tour, start window, amount fields that group thousands while typing; tag `step-6b-approved`, pushed.
-- Next: step 8, Supabase database with row level security (see "Notes for later steps" › Step 8). First tag `before-supabase` on the current commit and push it. Then plan the step with the owner, one question at a time; she is a designer: guide any Supabase setup click by click, never ask for passwords or keys in the chat; keys go to `app/.env` (ignored by git).
+- Now: step 8, planned and approved (see "Step 8 decisions"); next the owner creates the Supabase project, guided; she is a designer: guide any Supabase setup click by click, never ask for passwords or keys in the chat; keys go to `app/.env` (ignored by git).
 - Brand colors: keep the current ones (owner, 6 Dec 2026); she may change them later, not a priority now.
+
+## Step 8 decisions (planning, 7 Dec 2026)
+- Tag `before-supabase` made and pushed (7 Dec 2026).
+- Scope (owner): the database only: a Supabase project, tables, row level security ("each person sees only their own"), checked with 2 test accounts. The app keeps its data in the browser; it is connected in step 11 (login in step 9).
+- Project (owner): a new Supabase project, free plan, region Frankfurt (eu-central-1). The owner creates it herself, guided click by click; she keeps the database password in her own password manager, never in the chat.
+- Tables and rules (owner): Claude writes the SQL, saved in the repo (`app/supabase/migrations/`); the owner pastes it into the dashboard's SQL Editor and clicks Run. Claude may only read through the Supabase connector (list tables, advisors) to check the result.
+- Approved by the owner (7 Dec 2026):
+  - Tables (one per thing, every row has `user_id`, default the logged-in person): `profiles` (name, email, currency, language, theme default, tour seen, start done), `categories` (group, name, built-in "Other", one-month: its month, default plan), `places` (name, groups it's used in, "Other"), `goals` (name, target, deadline), `plans` (one-month plan for a group or a category), `openings` (corrected start of a month), `recurrence_rules`, `items` (one table for all five groups, incl. `purpose`, optional `account`, link to its rule). Built-in "Other" can't be deleted.
+  - No duplicates from two devices: an item made by a rule is unique per rule and date (the database refuses a second one).
+  - Row level security on every table: a person can read, add, change and delete only their own rows.
+  - Delete account = 30-day trash (owner, 7 Dec 2026; replaces "removes the account and its data" from step 6b, which stays only in the browser prototype). `profiles.deleted_at` is set; while it is set the person's rows are hidden from everyone, the person too (row level security), and the email can't register again. Restore: (a) the person logs in within 30 days and sees "Your account is deleted. Restore it?" (one click; the screen comes in step 9/11); (b) backup way: if they write to the owner, she clears `deleted_at` in the dashboard (Table Editor › profiles); a click-by-click guide in `app/supabase/RESTORE.md`. After 30 days a daily database job removes the account and all its rows for good (cascade). The 30 days go into the privacy policy (step 13, GDPR).
+  - Check: a second SQL script for the SQL Editor plays two made-up people inside a test that is undone at the end (nothing stays): each sees only their own rows, can't add or change rows of the other, someone not logged in sees nothing. Every line should say PASS. Plus Supabase's own Security Advisor: no warnings.
+  - Not in this step: demo data stays in the app (never in the database); the profile photo (storage) and the keys in `app/.env` come with steps 9 and 11.
 
 ## Step 6b decisions (approved, 7 Dec 2026)
 - Login screens layout (owner): two columns as in `html-prototype/`: left a brand side, right the form; the light/dark button top right. Phones: the form only, app name on top.
