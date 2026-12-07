@@ -1,10 +1,10 @@
 <script setup lang="ts">
 // The app frame: header (home, Month · Year, light/dark, account menu), the demo bar, the page, and messages.
-// Prototype 6a: no login; pages switch by the address (/, /year, /settings).
+// Pages switch by the address (/, /year, /settings). Login is simulated until step 9 (budget/account.ts).
 import { computed, ref } from 'vue'
 import { Button } from '@/components/ui/button'
 import {
-  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
+  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { EyeIcon, HouseIcon, LogOutIcon, MoonIcon, SettingsIcon, SunIcon, UserIcon } from '@/components/icons'
@@ -13,6 +13,8 @@ import { t } from '@/i18n'
 import { closeDemo, demoMode, isDark, openDemo, toggleTheme } from '@/budget/store'
 import { thisMonth } from '@/budget/dates'
 import { profile } from '@/budget/profile'
+import { logOut } from '@/budget/account'
+import { auth } from '@/auth/authState'
 import MonthView from '@/month/MonthView.vue'
 import SettingsView from '@/settings/SettingsView.vue'
 import YearView from '@/year/YearView.vue'
@@ -39,6 +41,10 @@ function openMonth(m: string) {
 function viewDemo() {
   openDemo()
   home()
+}
+function leave() {
+  auth.notice = t('auth.loggedOut')
+  logOut()
 }
 function leaveDemo() {
   closeDemo()
@@ -85,12 +91,17 @@ const nav = computed(() => [
                   <span class="sr-only">{{ t('header.account') }}</span>
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" class="w-52">
+              <DropdownMenuContent align="end" class="w-56">
+                <DropdownMenuLabel class="grid font-normal">
+                  <span class="truncate text-sm font-medium">{{ profile.name }}</span>
+                  <span class="text-muted-foreground truncate text-xs">{{ profile.email }}</span>
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator />
                 <DropdownMenuItem @select="go('settings')"><SettingsIcon />{{ t('header.settings') }}</DropdownMenuItem>
                 <DropdownMenuItem v-if="!demoMode" @select="viewDemo"><EyeIcon />{{ t('header.viewDemo') }}</DropdownMenuItem>
                 <DropdownMenuItem v-else @select="leaveDemo"><EyeIcon />{{ t('header.backToMine') }}</DropdownMenuItem>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem disabled><LogOutIcon />{{ t('header.logOut') }}</DropdownMenuItem>
+                <DropdownMenuItem @select="leave"><LogOutIcon />{{ t('header.logOut') }}</DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
           </div>

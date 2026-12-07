@@ -1,4 +1,5 @@
 // Clicks through Settings and checks the results in the data and on the Month page.
+// Logs in a test account through the browser storage (login screens: tests/auth.cjs); its keys end with ':t'.
 const puppeteer = require('puppeteer-core');
 const fs = require('fs');
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
@@ -10,7 +11,7 @@ const W = +(process.argv[2] || 1440);
   p.on('pageerror', e => errors.push('PAGEERROR ' + e.message));
   p.on('console', m => (m.type() === 'error' || m.type() === 'warning') && errors.push('CONSOLE ' + m.text()));
   const fails = []; const ok = (cond, what) => { if (!cond) fails.push(what); else console.log('ok  ', what); };
-  await p.goto('http://localhost:5173/'); await p.evaluate(() => localStorage.clear()); await p.reload(); await p.waitForSelector('button');
+  await p.goto('http://localhost:5173/'); await p.evaluate(() => { localStorage.clear(); localStorage.setItem('hbp-v2-accounts', JSON.stringify({ t: { id: 't', email: 'test@example.com', name: 'Test', tourSeen: true, startDone: true } })); localStorage.setItem('hbp-v2-session', 't'); }); await p.reload(); await p.waitForSelector('button');
   await p.evaluate(`window.__mod = (n) => { const e = performance.getEntriesByType('resource').filter(r => r.name.includes('/src/' + n + '.ts')).sort((a,b)=>a.startTime-b.startTime)[0]; return import(e ? e.name : '/src/' + n + '.ts'); };`);
   const S = (fn, arg) => p.evaluate(async (fn, arg) => { const s = await window.__mod('budget/store'); return new Function('s', 'arg', 'return (' + fn + ')(s, arg)')(s, arg); }, fn.toString(), arg);
   const clickText = (sel, text) => p.evaluate((sel, text) => { const el = [...document.querySelectorAll(sel)].find(e => e.innerText.trim() === text || e.getAttribute('aria-label') === text); if (!el) throw new Error('not found: ' + text); el.click(); }, sel, text);
@@ -144,16 +145,18 @@ const W = +(process.argv[2] || 1440);
   await clickText('[role=alertdialog] button', 'Restore'); await sleep(300);
   ok(await S(s => !s.demoMode.value && s.budget.value.items.length > 100 && s.budget.value.categories.some(c => c.name === 'Restaurants')), 'backup restored into own data');
   await sleep(300); console.log('LS keys', await p.evaluate(() => Object.keys(localStorage).join(',')), await S(s => s.budget.value.items.length + ' demo:' + s.demoMode.value));
-  ok(await p.evaluate(() => (JSON.parse(localStorage.getItem('hbp-v2-budget')) || {items: []}).items.length > 100), 'restored data saved in the browser');
+  ok(await p.evaluate(() => (JSON.parse(localStorage.getItem('hbp-v2-budget:t')) || {items: []}).items.length > 100), 'restored data saved in the browser');
 
   // ---- Profile
   await go('/settings/profile');
+  ok(await p.$eval('#profile-name', e => e.value) === 'Test' && await p.$eval('#profile-email', e => e.value) === 'test@example.com', 'profile starts with the login name and email');
+  for (const id of ['#profile-name', '#profile-email']) await p.$eval(id, e => { e.value = ''; e.dispatchEvent(new Event('input')); });
   await p.type('#profile-name', 'Test Person'); await p.type('#profile-email', 'bad-email');
   await clickText('button', 'Save changes'); await sleep(150);
   ok((await p.evaluate(() => document.body.innerText)).includes('Check the email address.'), 'bad email refused');
   await p.$eval('#profile-email', e => { e.value = ''; e.dispatchEvent(new Event('input')); }); await p.type('#profile-email', 'test@example.com');
   await clickText('button', 'Save changes'); await sleep(150);
-  ok(await p.evaluate(() => JSON.parse(localStorage.getItem('hbp-v2-profile')).name === 'Test Person'), 'profile saved');
+  ok(await p.evaluate(() => JSON.parse(localStorage.getItem('hbp-v2-profile:t')).name === 'Test Person'), 'profile saved');
   await p.type('#pw-current', 'x'); await p.type('#pw-new', 'short'); await p.type('#pw-repeat', 'short');
   await clickText('button', 'Change password'); await sleep(100);
   ok((await p.evaluate(() => document.body.innerText)).includes('doesn’t meet the rules'), 'weak password refused');
@@ -163,8 +166,8 @@ const W = +(process.argv[2] || 1440);
   ok((await toast()).includes('Password changed'), 'password changed');
   await clickText('button', 'Delete account'); await sleep(250);
   await clickText('[role=alertdialog] button', 'Delete account'); await sleep(300);
-  ok(await S(s => s.budget.value.items.length === 0) && (await p.evaluate(() => location.pathname)) === '/', 'delete account clears data and goes to Month');
-  ok(await p.evaluate(() => JSON.parse(localStorage.getItem('hbp-v2-profile')).name === ''), 'profile cleared');
+  ok((await p.evaluate(() => location.pathname)) === '/login' && (await p.evaluate(() => document.body.innerText)).includes('Your account is deleted.'), 'delete account logs out with a notice');
+  ok(await p.evaluate(() => !Object.keys(localStorage).some(k => k.endsWith(':t')) && !JSON.parse(localStorage.getItem('hbp-v2-accounts')).t && !localStorage.getItem('hbp-v2-session')), 'the account and its data are removed');
 
   console.log(errors.length ? 'ERRORS:\n' + errors.join('\n') : 'no console errors');
   console.log(fails.length ? 'FAILED:\n' + fails.join('\n') : 'ALL PASSED');

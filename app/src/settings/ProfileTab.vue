@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // Settings › Profile: photo, name, email ("Save changes"), password ("Change password"), Delete account at the bottom
-// (asks in a window). Prototype: kept in this browser; nothing is sent; real login comes in step 9.
+// (asks in a window). Prototype: kept in this browser per account; nothing is sent; real login comes in step 9.
 import { reactive, ref } from 'vue'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -13,8 +13,9 @@ import {
 import { ImageIcon, Trash2Icon, UserIcon } from '@/components/icons'
 import { showToast } from '@/components/toast'
 import { t } from '@/i18n'
-import { deleteEverything } from '@/budget/store'
-import { clearProfile, emailOk, passwordOk, profile, saveProfile, smallPhoto } from '@/budget/profile'
+import { deleteAccount } from '@/budget/account'
+import { auth } from '@/auth/authState'
+import { emailOk, passwordOk, profile, saveProfile, smallPhoto } from '@/budget/profile'
 
 const draft = reactive({ name: profile.name, email: profile.email, photo: profile.photo })
 const tried = ref(false)
@@ -53,13 +54,10 @@ function changePassword() {
 }
 
 const asking = ref(false)
-function deleteAccount() {
-  deleteEverything()
-  clearProfile()
-  Object.assign(draft, { name: '', email: '', photo: undefined })
-  showToast(t('settings.profile.deleted'), undefined, 5000)
-  history.pushState(null, '', '/')
-  dispatchEvent(new PopStateEvent('popstate'))
+// Prototype: removes this account's data from this browser and opens Log in with a notice.
+function removeAccount() {
+  auth.notice = t('auth.deleted')
+  deleteAccount()
 }
 const card = 'bg-card text-card-foreground rounded-lg border p-4'
 const field = 'grid gap-1.5'
@@ -143,7 +141,7 @@ const field = 'grid gap-1.5'
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>{{ t('settings.cancel') }}</AlertDialogCancel>
-          <AlertDialogAction variant="destructive" @click="deleteAccount">{{ t('settings.profile.deleteConfirm') }}</AlertDialogAction>
+          <AlertDialogAction variant="destructive" @click="removeAccount">{{ t('settings.profile.deleteConfirm') }}</AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

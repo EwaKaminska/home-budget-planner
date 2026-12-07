@@ -1,5 +1,6 @@
-// The budget in the browser (prototype 6a: no login, no database).
-// Your own budget is saved in localStorage; the demo lives only in memory and resets on reload.
+// The budget in the browser (prototype until step 9: login is simulated, no database).
+// Each account's budget and preferences are saved in localStorage under its own keys ("hbp-v2-budget:<account>");
+// the demo lives only in memory and resets on reload. Logged out, the preferences key without an account keeps the theme.
 import { computed, reactive, ref, watch } from 'vue'
 import demoJson from './demo-budget.json'
 import type { Budget, Category, Goal, Group, Item, ItemFields, Place, Rule } from './types'
@@ -10,6 +11,9 @@ import { occurrences } from './recurrence'
 
 const BUDGET_KEY = 'hbp-v2-budget'
 const PREFS_KEY = 'hbp-v2-prefs'
+/** The account whose data is open ('' = logged out). Set by switchStoreAccount (budget/account.ts). */
+let account = ''
+const keyOf = (base: string) => (account ? `${base}:${account}` : base)
 
 // Copies plain data; structuredClone can't copy Vue's reactive objects.
 const clone = <T>(x: T): T => JSON.parse(JSON.stringify(x))
@@ -74,7 +78,7 @@ function demoBudget(): Budget {
 
 function load(): Budget {
   try {
-    const raw = localStorage.getItem(BUDGET_KEY)
+    const raw = localStorage.getItem(keyOf(BUDGET_KEY))
     if (raw) {
       const b = JSON.parse(raw) as Budget
       if (b.version === 2) return withOthers(b)
@@ -102,11 +106,15 @@ interface Prefs {
   structureScope?: StructureScope // Structure chart: Paid only or Total (paid + to pay); default Total
 }
 const prefsDefault: Prefs = { theme: 'system', currency: 'PLN', sectionView: {} }
-export const prefs = reactive<Prefs>({ ...prefsDefault, ...JSON.parse(localStorage.getItem(PREFS_KEY) || '{}') })
-// settings that no longer exist
-for (const k of ['chartDefault', 'planFolded']) delete (prefs as unknown as Record<string, unknown>)[k]
-if (prefs.chartNow !== 'balance') prefs.chartNow = 'structure'
-watch(prefs, () => localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)), { deep: true })
+const readPrefs = (): Prefs => {
+  const p = { ...prefsDefault, sectionView: {}, ...JSON.parse(localStorage.getItem(keyOf(PREFS_KEY)) || '{}') }
+  // settings that no longer exist
+  for (const k of ['chartDefault', 'planFolded']) delete (p as unknown as Record<string, unknown>)[k]
+  if (p.chartNow !== 'balance') p.chartNow = 'structure'
+  return p
+}
+export const prefs = reactive<Prefs>(readPrefs())
+watch(prefs, () => localStorage.setItem(keyOf(PREFS_KEY), JSON.stringify(prefs)), { deep: true })
 
 const systemDark = window.matchMedia('(prefers-color-scheme: dark)')
 const systemIsDark = ref(systemDark.matches)
@@ -126,7 +134,25 @@ const mine = ref<Budget>(load())
 const demo = ref<Budget | null>(null)
 export const demoMode = computed(() => demo.value !== null)
 export const budget = computed<Budget>(() => demo.value ?? mine.value)
-watch(mine, (b) => localStorage.setItem(BUDGET_KEY, JSON.stringify(b)), { deep: true })
+// logged out nothing is saved, so the old (step 6a) budget is never overwritten before an account claims it
+watch(mine, (b) => account && localStorage.setItem(keyOf(BUDGET_KEY), JSON.stringify(b)), { deep: true })
+
+/** Opens another account's data (or the logged-out state with ''). The theme chosen on the login screens
+ * carries over when the account hasn't chosen one. Writes happen through the watchers, under the new keys. */
+export function switchStoreAccount(id: string) {
+  const themeNow = prefs.themeNow
+  account = id
+  demo.value = null
+  undoCopy = null
+  mine.value = load()
+  const next = readPrefs()
+  for (const k of Object.keys(prefs)) delete (prefs as unknown as Record<string, unknown>)[k]
+  Object.assign(prefs, next)
+  if (!prefs.themeNow && themeNow && !localStorage.getItem(keyOf(PREFS_KEY))) prefs.themeNow = themeNow
+}
+/** Storage keys of one account, for moving the step 6a data and for deleting an account. */
+export const storeKeys = (id: string) => [`${BUDGET_KEY}:${id}`, `${PREFS_KEY}:${id}`]
+export const LEGACY_BUDGET_KEY = BUDGET_KEY
 
 export function openDemo() {
   demo.value = demoBudget()
@@ -604,14 +630,4 @@ export function restoreBackup(backup: Backup) {
   mine.value = withOthers(clone(backup.budget))
   demo.value = null
   undoCopy = null
-}
-/** Prototype only: "Delete account" clears this browser's budget, preferences and profile. */
-export function deleteEverything() {
-  mine.value = emptyBudget()
-  demo.value = null
-  undoCopy = null
-  Object.assign(prefs, prefsDefault, { sectionView: {} })
-  delete prefs.themeNow
-  delete prefs.chartNow
-  delete prefs.structureScope
 }

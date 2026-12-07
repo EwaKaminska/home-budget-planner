@@ -3,6 +3,8 @@ const puppeteer = require('puppeteer-core'); const sleep = (ms) => new Promise(r
   const b = await puppeteer.launch({ executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: 'new' });
   const p = await b.newPage(); await p.setViewport({ width: 390, height: 800, deviceScaleFactor: 2 });
   const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => m.type() === 'error' && errs.push(m.text()));
+  // log in a test account through the browser storage (login screens: tests/auth.cjs)
+  await p.goto('http://localhost:5173/login'); await p.evaluate(() => { localStorage.setItem('hbp-v2-accounts', JSON.stringify({ t: { id: 't', email: 'test@example.com', name: 'Test', tourSeen: true, startDone: true } })); localStorage.setItem('hbp-v2-session', 't'); });
   for (const tab of ['profile', 'data']) {
     await p.goto('http://localhost:5173/settings/' + tab); await sleep(700);
     const r = await p.evaluate(() => { const l = document.querySelector('[role=tablist]'); const s = l.parentElement; const a = l.querySelector('[data-state=active]').getBoundingClientRect(); return { rows: new Set([...l.children].map(c => Math.round(c.getBoundingClientRect().top))).size, scroll: s.scrollLeft, max: s.scrollWidth - s.clientWidth, activeVisible: a.left >= 0 && a.right <= innerWidth, pageX: document.documentElement.scrollWidth <= innerWidth, mask: s.style.maskImage }; });

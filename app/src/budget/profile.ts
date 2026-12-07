@@ -1,4 +1,4 @@
-// The person's profile (prototype 6a: kept in this browser; from step 9 it comes from the account).
+// The person's profile (prototype until step 9: kept in this browser per account; from step 9 it comes from the account).
 import { reactive, watch } from 'vue'
 
 export interface Profile {
@@ -7,17 +7,26 @@ export interface Profile {
   photo?: string // a small JPEG as a data URL
 }
 const KEY = 'hbp-v2-profile'
-export const profile = reactive<Profile>({ name: '', email: '', ...JSON.parse(localStorage.getItem(KEY) || '{}') })
-watch(profile, () => localStorage.setItem(KEY, JSON.stringify(profile)), { deep: true })
+let account = ''
+const keyOf = () => (account ? `${KEY}:${account}` : KEY)
+export const profile = reactive<Profile>({ name: '', email: '' })
+watch(profile, () => account && localStorage.setItem(keyOf(), JSON.stringify(profile)), { deep: true })
+
+/** Opens another account's profile ('' = logged out: empty, never saved). */
+export function switchProfileAccount(id: string) {
+  account = id
+  const saved = (id && JSON.parse(localStorage.getItem(keyOf()) || '{}')) || {}
+  delete profile.photo
+  Object.assign(profile, { name: '', email: '' }, saved)
+}
+export const profileKey = (id: string) => `${KEY}:${id}`
+export const LEGACY_PROFILE_KEY = KEY
 
 export function saveProfile(p: Profile) {
   profile.name = p.name.trim()
   profile.email = p.email.trim()
   if (p.photo) profile.photo = p.photo
   else delete profile.photo
-}
-export function clearProfile() {
-  saveProfile({ name: '', email: '' })
 }
 
 /** Password rules (decided in step 2): at least 8 characters, a letter, a number and a special character. */

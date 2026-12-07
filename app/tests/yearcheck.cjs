@@ -1,4 +1,5 @@
 // Year numbers check (step 6a part 3). Dev server running, demo data. Run from a temporary folder with puppeteer-core:
+// Logs in a test account through the browser storage (login screens: tests/auth.cjs); its keys end with ':t'.
 // node yearcheck.cjs   → prints {"problems":[]...} when all is fine. Checks: (1) each Year row = Month totals for two years;
 // (2) opening future months turns the forecast into items, no number changes; (3) after the current month a planned group
 // = max(plan, items), the current month = Month's forecast; (4) end of year = start + in − out. Also takes 2 screenshots.
@@ -12,7 +13,7 @@ const clickText = (p, sel, text) => p.evaluate((sel, text) => [...document.query
   p.on('console', m => (m.type() === 'error' || m.type() === 'warning') && console.log('CONSOLE', m.text()));
   p.on('pageerror', e => console.log('PAGEERROR', e.message));
   await p.goto('http://localhost:5173/');
-  await p.evaluate(() => { localStorage.clear(); localStorage.setItem('hbp-v2-prefs', JSON.stringify({ theme: 'light', currency: 'PLN', sectionView: {} })) });
+  await p.evaluate(() => { localStorage.clear(); localStorage.setItem('hbp-v2-prefs:t', JSON.stringify({ theme: 'light', currency: 'PLN', sectionView: {} })); localStorage.setItem('hbp-v2-accounts', JSON.stringify({ t: { id: 't', email: 'test@example.com', name: 'Test', tourSeen: true, startDone: true } })); localStorage.setItem('hbp-v2-session', 't'); });
   await p.reload(); await p.waitForSelector('button'); await p.evaluate(MOD);
   await clickText(p, 'button', 'See an example'); await sleep(300);
   const res = await p.evaluate(async () => {
