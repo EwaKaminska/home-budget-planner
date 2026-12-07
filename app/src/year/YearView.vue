@@ -221,7 +221,8 @@ const popClass = 'w-64 gap-1.5 p-3'
                 >
                   <span class="flex items-center gap-1.5 sm:w-full">
                     <component :is="icon[tile.group]" class="text-quiet-icon size-4 shrink-0" aria-hidden="true" />
-                    <span :class="label">{{ t(`groups.${tile.group}`) }}</span>
+                    <!-- "· year": these are totals for the whole year, not a month (owner, 7 Dec 2026) -->
+                    <span :class="label">{{ t(`groups.${tile.group}`) }}<span class="font-normal"> · {{ t('year.inYear') }}</span></span>
                     <span v-if="tile.group === 'savings' && stats.everyday" class="text-warning flex" :title="t('year.details.everyday')">
                       <TriangleAlertIcon class="size-3.5" aria-hidden="true" />
                       <span class="sr-only">{{ t('year.details.everyday') }}</span>
