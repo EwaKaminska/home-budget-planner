@@ -138,6 +138,7 @@ export const en = {
   start: {
     title: 'Let’s start your budget',
     currency: 'Currency',
+    currencies: { PLN: 'PLN (zł)', EUR: 'EUR (€)', USD: 'USD ($)' },
     money: 'How much money do you have today?',
     hint: '{month} starts with this. You can change it later.',
     skip: 'Skip',
