@@ -7,10 +7,11 @@ with a forecast. Every person sees only their own budget.
 Stack: Vue 3 + Vite + TypeScript, Tailwind CSS v4 + shadcn-vue (reka-ui, Lucide icons),
 Supabase (Postgres with row level security, login).
 
-> **Status (7 December 2026):** work in progress. The app runs fully in the browser
-> (data in localStorage, simulated login). The Supabase database is built and checked
-> (step 8). Real email login is being connected now (step 9). See [Roadmap](#roadmap)
-> and `PLAN.md` for details.
+> **Status (11 December 2026):** work in progress. Email login runs on Supabase (step 9):
+> register, confirm, log in, reset password, and in Settings › Profile name, email,
+> password and delete account (30 days in the trash). The budget itself is still kept in
+> this browser, per account, until step 11. Next: Google login (step 10).
+> See [Roadmap](#roadmap) and `PLAN.md` for details.
 
 ## Start here
 
@@ -25,31 +26,28 @@ You need [Node.js](https://nodejs.org) 20 or newer and git.
    ```bash
    npm install
    ```
-3. **Start the app.**
+3. **Add the keys.** Copy `app/.env.example` to `app/.env` and fill in the two values
+   from the Supabase dashboard (Project Settings):
+   ```
+   VITE_SUPABASE_URL=https://....supabase.co
+   VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
+   ```
+   Git ignores `.env` and `.env.*`, so keys never go to GitHub. Keep it that way.
+4. **Start the app.**
    ```bash
    npm run dev
    ```
-   Open <http://localhost:5173> and create an account.
+   Open <http://localhost:5173> and create an account (a confirmation email comes first).
 
-That is all for now. The app needs no keys yet: until step 9 is finished, login is
-simulated and everything is saved only in this browser.
+### How the login works
 
-### How the login works now (prototype)
-
-- Any email works. Nothing is sent and passwords are never saved.
-- Each email is its own account with its own budget, preferences and profile.
-- Test emails show the error screens: `wrong@example.com`, `unconfirmed@example.com`,
-  `offline@example.com`.
-- The session is remembered in this browser. **Log out** returns to Log in.
-
-From step 9 the app logs in through Supabase. Then you need two keys in `app/.env`:
-
-```
-VITE_SUPABASE_URL=https://....supabase.co
-VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
-```
-
-Git ignores `.env` and `.env.*`, so keys never go to GitHub. Keep it that way.
+- Login, sign-up, confirmation and password reset run on Supabase Auth.
+- Until step 12 the emails come from Supabase's built-in sender: it sends only to the
+  project team's addresses, about 2 an hour.
+- The tour and start-window answers and the name are saved in `profiles`; the budget,
+  preferences and the profile photo stay in this browser per account (until step 11).
+- **Log out** logs out this device only. A deleted account can be restored by logging in
+  within 30 days.
 
 ### No data yet? Open the demo
 
@@ -97,7 +95,8 @@ standing rules for the agent (it loads by itself in Claude Code).
 
 **Settings** (under the avatar)
 
-- **Profile**: photo, name, email, password, delete account.
+- **Profile**: photo (in this browser until step 11), name, email change (confirmed from both
+  addresses), password change, delete account (30 days in the trash).
 - **Preferences**: currency (PLN / EUR / USD), theme (Light / Dark / Same as my device).
 - **Categories**, **Places**, **Goals**: rename in place, plans per month, delete and
   move items to another category / place / goal.
@@ -105,7 +104,7 @@ standing rules for the agent (it loads by itself in Claude Code).
 
 **Getting started**
 
-- Login screens: log in, create account, check your email, reset password.
+- Login screens: log in, create account, check your email, reset password, restore a deleted account.
 - A 12-step tour on demo data after the first login; **Take the tour again** in the account menu.
 - A start window: currency and "How much money do you have today?".
 - Light and dark mode everywhere, the button is always visible.
@@ -129,7 +128,7 @@ Full rules: `PLAN.md`, section "Budget model (v2)".
 
 ## Database (Supabase)
 
-The database is ready (step 8). The app connects to it in steps 9 (login) and 11 (data).
+The database is ready (step 8). Login and the profile use it since step 9; the budget data move there in step 11.
 
 - Project `Home-budget-planner`, free plan, region West EU (Ireland).
 - **Row level security on every table**: a person can read, add, change and delete
@@ -183,6 +182,7 @@ v2-full-app/                 the git repository
       tour/                  the tour and the start window
       components/            own components (Picker, AmountInput, RepeatEditor, InfoTip, toasts, icons) and shadcn ui/
       design-system/         the /design-system page and the contrast checks
+      lib/supabase.ts        the Supabase client (login)
       i18n/en.ts             all UI text (no text inside components)
       style.css              colors: primitives, roles, Tailwind classes
       AppShell.vue           header, menu, demo bar, page switch
@@ -221,13 +221,16 @@ Run them inside `app/`.
 ### Browser checks
 
 The scripts in `app/tests/` drive the app in Chrome (puppeteer-core) and compare the screen
-with numbers computed from the raw data. Run them from a temporary folder with the dev server on:
+with numbers computed from the raw data. They log in two test accounts (A and B, made in the
+Supabase dashboard); their emails and passwords are in `app/.env.test` (ignored by git, typed
+by the owner), which every script gets as its first argument. Run them from a temporary folder
+with the dev server on:
 
 ```bash
 mkdir -p /tmp/hbp-checks && cp app/tests/*.cjs /tmp/hbp-checks && cd /tmp/hbp-checks
 npm i puppeteer-core
-node audit.cjs 1440        # numbers audit (SCENARIO=unpaid for unpaid items)
-node tour.cjs 390 844      # the tour on a phone (width and height as two words)
+node audit.cjs <path to app/.env.test> 1440       # numbers audit (SCENARIO=unpaid for unpaid items)
+node tour.cjs <path to app/.env.test> 390 844     # the tour on a phone (width and height as two words)
 ```
 
 | Script | Checks |
@@ -236,9 +239,14 @@ node tour.cjs 390 844      # the tour on a phone (width and height as two words)
 | `yearcheck.cjs` | Year numbers (rows = Month, forecast, plans, end of year) |
 | `flow.cjs` | Settings click-through |
 | `plan.cjs` | plans moved when a category is deleted |
-| `auth.cjs` | login screens and accounts |
-| `tour.cjs`, `start.cjs` | the tour and the start window |
+| `auth.cjs` | login screens on the server (sends no email), two accounts in one browser |
+| `login.cjs`, `restore.cjs`, `twotabs.cjs` | log in / out and links, restoring a deleted account, two tabs of one account |
+| `profile.cjs` | Settings › Profile on the server (name, email, password, delete) |
+| `tour.cjs`, `start.cjs`, `startwin.cjs` | the tour and the start window |
 | `cvd.cjs`, `tabs.cjs` | color blindness, phone tabs |
+| `shots.cjs` | screenshots of the main pages, five widths, light and dark |
+
+`_login.cjs` is the shared login the scripts use; copy it with them.
 
 ## Roadmap
 
@@ -250,7 +258,7 @@ node tour.cjs 390 844      # the tour on a phone (width and height as two words)
 | 6b | Login screens, tour, start window on components | Done |
 | 7 | GitHub repository | Done |
 | 8 | Supabase database with row level security | Done |
-| 9 | Email login: register, confirm, log in, reset password, account | In progress |
+| 9 | Email login: register, confirm, log in, reset password, account | Done |
 | 10 | Google login | |
 | 11 | Budget data, settings and backup in the database; Polish language | |
 | 12 | Own email domain and a Vercel test version | |
@@ -262,4 +270,4 @@ Later ideas: exchange rates (NBP), goals over the year, plan vs actual map, Asse
 
 - Never commit keys or passwords: `app/.env` and `app/.env.test` stay on your computer.
 - Never commit the Excel template (copyrighted) or real budget data.
-- Milestones have git tags (`step-8-approved`, `before-login`, …): a safe way back.
+- Milestones have git tags (`step-9-approved`, `before-login`, …): a safe way back.
