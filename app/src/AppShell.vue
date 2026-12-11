@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // The app frame: header (home, Month · Year, light/dark, account menu), the demo bar, the page, and messages.
-// Pages switch by the address (/, /year, /settings). Login is simulated until step 9 (budget/account.ts).
+// Pages switch by the address (/, /year, /settings). Login: Supabase Auth (budget/account.ts).
 import { computed, nextTick, onMounted, ref } from 'vue'
 import { Button } from '@/components/ui/button'
 import {
@@ -55,7 +55,7 @@ onMounted(async () => {
 })
 function leave() {
   auth.notice = t('auth.loggedOut')
-  logOut()
+  void logOut()
 }
 function leaveDemo() {
   closeDemo()

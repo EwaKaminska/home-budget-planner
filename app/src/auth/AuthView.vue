@@ -2,19 +2,22 @@
 // The login screens (step 6b; layout as html-prototype/, owner 7 Dec 2026): two columns from 1024 px, the brand side on the
 // left (app name, line, a sample Balance tile from the new model), the form on the right; phones: the form only with the
 // app name on top. Light/dark button top right. Screens: Log in, Create account, Check your email, Reset your password,
-// Check your email (reset), Set a new password. All simulated until step 9 (budget/account.ts).
+// Check your email (reset), Set a new password; and the restore screen of an account in the trash. Connected to Supabase in
+// step 9 (budget/account.ts). The Google button and its "or" line are hidden until step 10 (owner, 7 Dec 2026).
 import { computed, nextTick, ref, watch } from 'vue'
 import { Button } from '@/components/ui/button'
-import { ArrowRightToLineIcon, CircleCheckIcon, MoonIcon, SunIcon, WalletIcon } from '@/components/icons'
+import { ArrowRightToLineIcon, CircleCheckIcon, MoonIcon, SunIcon, TriangleAlertIcon, WalletIcon } from '@/components/icons'
 import { t } from '@/i18n'
 import { isDark, toggleTheme } from '@/budget/store'
 import { formatMoney } from '@/budget/money'
-import { knownName, logIn } from '@/budget/account'
+import { dateLong } from '@/budget/dates'
+import {
+  deletedAt, linkExpired, logIn, logOut, phase, register, resendConfirmation, restoreAccount, sendReset, sessionEmail, setNewPassword,
+} from '@/budget/account'
 import AuthField from './AuthField.vue'
-import AuthForm, { type Problem } from './AuthForm.vue'
-import GoogleButton from './GoogleButton.vue'
+import AuthForm from './AuthForm.vue'
 import ResendButton from './ResendButton.vue'
-import { auth, authView, goAuth, isTest, setTitle } from './authState'
+import { auth, authView, goAuth, setTitle } from './authState'
 import { emailProblem, nameProblem, newPasswordProblem, passwordProblem } from './checks'
 
 type Field = InstanceType<typeof AuthField>
@@ -25,17 +28,19 @@ const password = ref('')
 
 const notice = ref('')
 const heading = ref<HTMLElement>()
+const restoring = computed(() => phase.value === 'deleted')
 const title = computed(() => {
+  if (restoring.value) return t('auth.restore.title')
   const v = authView.value
   return t(`auth.${v === 'check-email' ? 'checkEmail' : v === 'forgot-sent' ? 'forgotSent' : v}.title`)
 })
 // Every screen change: title in the tab, the notice (shown once), focus on the heading for screen readers.
 watch(
-  authView,
+  [authView, restoring],
   async (v) => {
     setTitle(title.value)
     password.value = ''
-    notice.value = v === 'login' ? auth.notice : ''
+    notice.value = v[0] === 'login' ? auth.notice : ''
     auth.notice = ''
     await nextTick()
     heading.value?.focus({ preventScroll: true })
@@ -43,27 +48,23 @@ watch(
   { immediate: true },
 )
 
-const offline = (): Problem => ({ message: t('auth.offline') })
-
-function submitLogin(): Problem | void {
-  if (isTest(auth.email, 'wrong')) return { message: t('auth.wrong') }
-  if (isTest(auth.email, 'unconfirmed'))
-    return { message: t('auth.unconfirmed'), action: { label: t('auth.sendLinkAgain'), run: () => goAuth('check-email') } }
-  if (isTest(auth.email, 'offline')) return offline()
-  logIn(auth.email, knownName(auth.email) || auth.name)
-}
-function submitRegister(): Problem | void {
-  if (isTest(auth.email, 'offline')) return offline()
+const submitLogin = () => logIn(auth.email, password.value, () => goAuth('check-email'))
+async function submitRegister() {
+  const problem = await register(auth.name, auth.email, password.value)
+  if (problem) return problem
   goAuth('check-email')
 }
-function submitForgot(): Problem | void {
-  if (isTest(auth.email, 'offline')) return offline()
+async function submitForgot() {
+  const problem = await sendReset(auth.email)
+  if (problem) return problem
   goAuth('forgot-sent')
 }
-function submitReset(): Problem | void {
-  auth.notice = t('auth.reset.done')
-  goAuth('login')
-}
+const submitReset = () => setNewPassword(password.value)
+const deleteDate = computed(() => {
+  if (!deletedAt.value) return ''
+  const d = new Date(new Date(deletedAt.value).getTime() + 30 * 86400000)
+  return dateLong(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`)
+})
 function toForgot() {
   goAuth('forgot')
 }
@@ -141,15 +142,26 @@ const link = 'text-primary font-medium underline underline-offset-4 hover:decora
         <p class="mb-8 font-semibold lg:hidden">{{ t('app.name') }}</p>
         <h1 ref="heading" tabindex="-1" class="text-[32px] leading-tight font-semibold tracking-tight outline-none">{{ title }}</h1>
 
+        <!-- Your account is deleted (logged in to an account in the 30-day trash): restore or log out; the app stays closed -->
+        <template v-if="restoring">
+          <p class="text-muted-foreground mt-1">{{ t('auth.restore.sub', { date: deleteDate }) }}</p>
+          <p v-if="sessionEmail" class="mt-1 text-sm font-medium">{{ sessionEmail }}</p>
+          <div class="mt-6 grid gap-3">
+            <AuthForm :fields="[]" :button="t('auth.restore.button')" :busy-label="t('auth.restore.busy')" :submit="restoreAccount" />
+            <Button type="button" variant="ghost" size="lg" class="h-11 w-full" @click="logOut">{{ t('auth.restore.logOut') }}</Button>
+          </div>
+        </template>
+
         <!-- Log in -->
-        <template v-if="authView === 'login'">
+        <template v-else-if="authView === 'login'">
           <p class="text-muted-foreground mt-1">{{ t('auth.login.sub') }}</p>
           <p v-if="notice" role="status" class="bg-card mt-4 flex items-center gap-2 rounded-md border px-3 py-2.5 text-sm">
             <CircleCheckIcon class="text-done size-4 shrink-0" aria-hidden="true" />{{ notice }}
           </p>
+          <p v-if="linkExpired" role="status" class="bg-card mt-4 flex gap-2 rounded-md border px-3 py-2.5 text-sm">
+            <TriangleAlertIcon class="text-warning mt-0.5 size-4 shrink-0" aria-hidden="true" />{{ t('auth.linkExpired') }}
+          </p>
           <div class="mt-6 grid gap-4">
-            <GoogleButton />
-            <p class="text-muted-foreground flex items-center gap-3 text-xs before:h-px before:flex-1 before:bg-border after:h-px after:flex-1 after:bg-border">{{ t('auth.or') }}</p>
             <AuthForm :fields="[emailField, passwordField]" :button="t('auth.login.button')" :busy-label="t('auth.login.busy')" :submit="submitLogin">
               <AuthField id="email" ref="emailField" v-model="auth.email" :label="t('auth.email')" type="email" autocomplete="email" :check="emailProblem" />
               <AuthField id="password" ref="passwordField" v-model="password" :label="t('auth.password')" type="password" autocomplete="current-password" :check="passwordProblem">
@@ -168,8 +180,6 @@ const link = 'text-primary font-medium underline underline-offset-4 hover:decora
         <template v-else-if="authView === 'register'">
           <p class="text-muted-foreground mt-1">{{ t('auth.register.sub') }}</p>
           <div class="mt-6 grid gap-4">
-            <GoogleButton />
-            <p class="text-muted-foreground flex items-center gap-3 text-xs before:h-px before:flex-1 before:bg-border after:h-px after:flex-1 after:bg-border">{{ t('auth.or') }}</p>
             <AuthForm :fields="[nameField, emailField, passwordField]" :button="t('auth.register.button')" :busy-label="t('auth.register.busy')" :submit="submitRegister">
               <AuthField id="name" ref="nameField" v-model="auth.name" :label="t('auth.name')" autocomplete="name" :check="nameProblem" />
               <AuthField id="email" ref="emailField" v-model="auth.email" :label="t('auth.email')" type="email" autocomplete="email" :check="emailProblem" />
@@ -185,7 +195,7 @@ const link = 'text-primary font-medium underline underline-offset-4 hover:decora
         <template v-else-if="authView === 'check-email'">
           <p class="text-muted-foreground mt-1">{{ t('auth.checkEmail.sub', { email: auth.email }) }}</p>
           <div class="mt-6 grid gap-3">
-            <ResendButton />
+            <ResendButton :send="() => resendConfirmation(auth.email)" />
             <p class="text-muted-foreground text-sm">
               {{ t('auth.checkEmail.wrong') }} <button type="button" :class="link" @click="goAuth('register')">{{ t('auth.checkEmail.change') }}</button>
             </p>
@@ -208,14 +218,14 @@ const link = 'text-primary font-medium underline underline-offset-4 hover:decora
         <template v-else-if="authView === 'forgot-sent'">
           <p class="text-muted-foreground mt-1">{{ t('auth.forgotSent.sub', { email: auth.email }) }}</p>
           <div class="mt-6 grid gap-3">
-            <ResendButton />
+            <ResendButton :send="() => sendReset(auth.email)" />
             <p class="text-sm"><button type="button" :class="link" @click="goAuth('login')">{{ t('auth.backToLogin') }}</button></p>
           </div>
         </template>
 
         <!-- Set a new password -->
         <template v-else>
-          <p class="text-muted-foreground mt-1">{{ auth.email ? t('auth.reset.subFor', { email: auth.email }) : t('auth.reset.sub') }}</p>
+          <p class="text-muted-foreground mt-1">{{ sessionEmail ? t('auth.reset.subFor', { email: sessionEmail }) : t('auth.reset.sub') }}</p>
           <div class="mt-6 grid gap-4">
             <AuthForm :fields="[passwordField]" :button="t('auth.reset.button')" :busy-label="t('auth.reset.busy')" :submit="submitReset">
               <AuthField id="password" ref="passwordField" v-model="password" :label="t('auth.newPassword')" type="password" autocomplete="new-password" :check="newPasswordProblem" rules />
@@ -223,30 +233,6 @@ const link = 'text-primary font-medium underline underline-offset-4 hover:decora
           </div>
         </template>
 
-        <!-- Prototype note: what is simulated, the link from the email, the test addresses -->
-        <aside :aria-label="t('auth.proto.label')" class="bg-muted/60 text-muted-foreground mt-10 grid gap-2 rounded-md border border-dashed p-3 text-xs">
-          <p><b class="text-foreground font-semibold">{{ t('auth.proto.title') }}</b> {{ t('auth.proto.text') }}</p>
-          <div v-if="authView === 'check-email' || authView === 'forgot-sent'">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              @click="authView === 'check-email' ? logIn(auth.email, auth.name) : goAuth('reset')"
-            >
-              {{ t('auth.proto.openLink') }}
-            </Button>
-          </div>
-          <details v-if="authView === 'login'">
-            <summary class="text-foreground cursor-pointer font-medium">{{ t('auth.proto.errors') }}</summary>
-            <p class="mt-1.5">{{ t('auth.proto.errorsIntro') }}</p>
-            <ul class="mt-1 list-disc pl-4">
-              <li>{{ t('auth.proto.wrong') }}</li>
-              <li>{{ t('auth.proto.unconfirmed') }}</li>
-              <li>{{ t('auth.proto.offline') }}</li>
-            </ul>
-            <p class="mt-1">{{ t('auth.proto.other') }}</p>
-          </details>
-        </aside>
       </div>
     </main>
   </div>

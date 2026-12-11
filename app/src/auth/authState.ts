@@ -21,9 +21,5 @@ window.addEventListener('popstate', () => {
   if (v) authView.value = v
 })
 
-// Test addresses that show the error messages (listed in the prototype note on Log in).
-export const TEST = { wrong: 'wrong@example.com', unconfirmed: 'unconfirmed@example.com', offline: 'offline@example.com' }
-export const isTest = (email: string, which: keyof typeof TEST) => email.trim().toLowerCase() === TEST[which]
-
 /** The page title follows the screen, as in the prototype. */
 export const setTitle = (title: string) => (document.title = `${title} | ${t('app.name')}`)

@@ -30,7 +30,9 @@ export function saveProfile(p: Profile) {
 }
 
 /** Password rules (decided in step 2): at least 8 characters, a letter, a number and a special character. */
-export const passwordOk = (p: string) => p.length >= 8 && /\p{L}/u.test(p) && /\d/.test(p) && /[^\p{L}\d]/u.test(p)
+/** The symbols Supabase counts for its password rule "lowercase, uppercase letters, digits and symbols". */
+export const SYMBOL = /[!@#$%^&*()_+\-=[\]{};':"|<>?,./`~\\]/
+export const passwordOk = (p: string) => p.length >= 8 && /[a-z]/.test(p) && /[A-Z]/.test(p) && /\d/.test(p) && SYMBOL.test(p)
 export const emailOk = (e: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e.trim())
 
 /** Makes a picture small (a square, cut from the middle) so it fits in the browser's storage. */

@@ -1,41 +1,41 @@
 <script setup lang="ts">
-// A login screen form: checks its fields, then "sends" (a short wait with a busy label, nothing is sent until step 9).
+// A login screen form: checks its fields, then sends (busy label while the server answers).
 // A server-side problem (wrong password, no connection…) shows in a red box on top of the form.
-import { nextTick, onBeforeUnmount, ref } from 'vue'
+import { nextTick, ref } from 'vue'
 import { Button } from '@/components/ui/button'
 import { TriangleAlertIcon } from '@/components/icons'
 
 interface FieldRef { validate: () => boolean; focus: () => void }
-export interface Problem { message: string; action?: { label: string; run: () => void } }
+export type { Problem } from '@/budget/account'
+import type { Problem } from '@/budget/account'
 
 const props = defineProps<{
   fields: Array<FieldRef | undefined>
   button: string
   busyLabel: string
   /** Called when every field is fine; return a problem to show it. */
-  submit: () => Problem | void
+  submit: () => Promise<Problem | void> | Problem | void
 }>()
 const busy = ref(false)
 const problem = ref<Problem | null>(null)
 const box = ref<HTMLElement>()
-let timer: ReturnType<typeof setTimeout> | undefined
-onBeforeUnmount(() => clearTimeout(timer))
 
-function send() {
+async function send() {
   if (busy.value) return
   problem.value = null
   const fields = props.fields.filter((f): f is FieldRef => !!f)
   const bad = fields.filter((f) => !f.validate())
   if (bad.length) return bad[0]!.focus()
   busy.value = true
-  timer = setTimeout(async () => {
+  try {
+    problem.value = (await props.submit()) ?? null
+  } finally {
     busy.value = false
-    problem.value = props.submit() ?? null
-    if (problem.value) {
-      await nextTick()
-      box.value?.focus()
-    }
-  }, 600)
+  }
+  if (problem.value) {
+    await nextTick()
+    box.value?.focus()
+  }
 }
 </script>
 

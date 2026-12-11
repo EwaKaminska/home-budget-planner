@@ -57,7 +57,7 @@ const asking = ref(false)
 // Prototype: removes this account's data from this browser and opens Log in with a notice.
 function removeAccount() {
   auth.notice = t('auth.deleted')
-  deleteAccount()
+  void deleteAccount()
 }
 const card = 'bg-card text-card-foreground rounded-lg border p-4'
 const field = 'grid gap-1.5'

@@ -1,12 +1,15 @@
-// Field checks of the login screens (the password rules are the same as passwordOk in budget/profile.ts). They return the message to show, or '' when the value is fine.
+// Field checks of the login screens. They return the message to show, or '' when the value is fine.
+// The password rules match Supabase's (owner, 7 Dec 2026): at least 8 characters, a lowercase and an uppercase letter
+// (a-z, A-Z), a digit and a symbol from Supabase's list (SYMBOL); budget/profile.ts passwordOk follows them.
 import { t } from '@/i18n'
-import { emailOk } from '@/budget/profile'
+import { emailOk, SYMBOL } from '@/budget/profile'
 
 export const PASSWORD_RULES = [
   { key: 'length', test: (v: string) => v.length >= 8 },
-  { key: 'letter', test: (v: string) => /\p{L}/u.test(v) },
+  { key: 'lower', test: (v: string) => /[a-z]/.test(v) },
+  { key: 'upper', test: (v: string) => /[A-Z]/.test(v) },
   { key: 'number', test: (v: string) => /\d/.test(v) },
-  { key: 'special', test: (v: string) => /[^\p{L}\d]/u.test(v) },
+  { key: 'symbol', test: (v: string) => SYMBOL.test(v) },
 ] as const
 
 export const emailProblem = (v: string) => (!v.trim() ? t('auth.needEmail') : emailOk(v) ? '' : t('auth.badEmail'))

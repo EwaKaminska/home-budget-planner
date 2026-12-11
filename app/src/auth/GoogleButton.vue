@@ -1,20 +1,14 @@
 <script setup lang="ts">
-// "Continue with Google": in the prototype a window explains what happens, then logs in a made-up account.
+// "Continue with Google": hidden on the login screens until step 10 (owner, 7 Dec 2026), when it is wired to Supabase.
 // The Google logo is the one allowed exception to Lucide icons (design system).
-import { ref } from 'vue'
 import { Button } from '@/components/ui/button'
-import {
-  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter,
-  AlertDialogHeader, AlertDialogTitle,
-} from '@/components/ui/alert-dialog'
 import { t } from '@/i18n'
-import { logIn } from '@/budget/account'
 
-const asking = ref(false)
+defineEmits<{ click: [] }>()
 </script>
 
 <template>
-  <Button type="button" variant="outline" size="lg" class="h-11 w-full" @click="asking = true">
+  <Button type="button" variant="outline" size="lg" class="h-11 w-full" @click="$emit('click')">
     <svg viewBox="0 0 48 48" class="size-4" aria-hidden="true">
       <path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z" />
       <path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z" />
@@ -23,16 +17,4 @@ const asking = ref(false)
     </svg>
     {{ t('auth.google') }}
   </Button>
-  <AlertDialog v-model:open="asking">
-    <AlertDialogContent>
-      <AlertDialogHeader>
-        <AlertDialogTitle>{{ t('auth.googleTitle') }}</AlertDialogTitle>
-        <AlertDialogDescription>{{ t('auth.googleText') }}</AlertDialogDescription>
-      </AlertDialogHeader>
-      <AlertDialogFooter>
-        <AlertDialogCancel>{{ t('auth.cancel') }}</AlertDialogCancel>
-        <AlertDialogAction @click="logIn('anna@example.com', 'Anna Example', true)">{{ t('auth.googleOk') }}</AlertDialogAction>
-      </AlertDialogFooter>
-    </AlertDialogContent>
-  </AlertDialog>
 </template>
