@@ -12,7 +12,7 @@ import ToastHost from '@/components/ToastHost.vue'
 import { t } from '@/i18n'
 import { closeDemo, demoMode, isDark, openDemo, toggleTheme } from '@/budget/store'
 import { thisMonth } from '@/budget/dates'
-import { profile } from '@/budget/profile'
+import { profile, shownPhoto } from '@/budget/profile'
 import { clearTourPending, logOut, tourPending } from '@/budget/account'
 import TourLayer from '@/tour/TourLayer.vue'
 import StartWindow from '@/tour/StartWindow.vue'
@@ -98,7 +98,7 @@ const nav = computed(() => [
             <DropdownMenu>
               <DropdownMenuTrigger as-child>
                 <Button variant="outline" size="icon" class="overflow-hidden rounded-full" data-tour="avatar">
-                  <img v-if="profile.photo" :src="profile.photo" alt="" class="size-full object-cover" />
+                  <img v-if="shownPhoto()" :src="shownPhoto()" alt="" referrerpolicy="no-referrer" class="size-full object-cover" />
                   <UserIcon v-else />
                   <span class="sr-only">{{ t('header.account') }}</span>
                 </Button>

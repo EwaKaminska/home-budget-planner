@@ -6,6 +6,8 @@ export interface Profile {
   name: string
   email: string
   photo?: string // a small JPEG as a data URL
+  googlePhoto?: string // the Google account's photo (from the login, step 10)
+  noGooglePhoto?: boolean // "Remove photo" was used: show the initials, not the Google photo (owner, 11 Dec 2026)
 }
 const KEY = 'hbp-v2-profile'
 let account = ''
@@ -18,15 +20,27 @@ export function switchProfileAccount(id: string) {
   account = id
   const saved = (id && JSON.parse(localStorage.getItem(keyOf()) || '{}')) || {}
   delete profile.photo
+  delete profile.googlePhoto
+  delete profile.noGooglePhoto
   Object.assign(profile, { name: '', email: '' }, saved)
 }
 export const profileKey = (id: string) => `${KEY}:${id}`
 export const LEGACY_PROFILE_KEY = KEY
 
 /** The photo stays in this browser until step 11 (storage); name and email come from the account (server). */
+/** The photo shown (header, Settings): the own one, else the Google one, unless it was removed (owner, 11 Dec 2026). */
+export const shownPhoto = (): string | undefined => profile.photo ?? (profile.noGooglePhoto ? undefined : profile.googlePhoto)
+
+/** Saves the photo shown in Settings: an own one, the Google one (nothing to save), or none (back to the initials). */
 export function savePhoto(photo: string | undefined) {
-  if (photo) profile.photo = photo
-  else delete profile.photo
+  if (photo === shownPhoto()) return
+  if (photo && photo !== profile.googlePhoto) {
+    profile.photo = photo
+    return
+  }
+  delete profile.photo
+  if (photo) delete profile.noGooglePhoto
+  else profile.noGooglePhoto = true
 }
 
 /** The symbols Supabase counts for its password rule "lowercase, uppercase letters, digits and symbols". */

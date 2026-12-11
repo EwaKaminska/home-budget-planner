@@ -3,7 +3,8 @@
 // left (app name, line, a sample Balance tile from the new model), the form on the right; phones: the form only with the
 // app name on top. Light/dark button top right. Screens: Log in, Create account, Check your email, Reset your password,
 // Check your email (reset), Set a new password; and the restore screen of an account in the trash. Connected to Supabase in
-// step 9 (budget/account.ts). The Google button and its "or" line are hidden until step 10 (owner, 7 Dec 2026).
+// step 9 (budget/account.ts). Step 10: "Continue with Google" and the line "or use your email" on top of Log in and Create
+// account, as in the prototype; when the way back from Google brought no login, Log in says so.
 import { computed, nextTick, ref, watch } from 'vue'
 import { Button } from '@/components/ui/button'
 import { ArrowRightToLineIcon, CircleCheckIcon, MoonIcon, SunIcon, TriangleAlertIcon, WalletIcon } from '@/components/icons'
@@ -12,11 +13,12 @@ import { isDark, toggleTheme } from '@/budget/store'
 import { formatMoney } from '@/budget/money'
 import { dateLong } from '@/budget/dates'
 import {
-  deletedAt, linkExpired, logIn, logOut, phase, register, resendConfirmation, restoreAccount, sendReset, sessionEmail, setNewPassword,
+  deletedAt, googleFailed, linkExpired, logIn, logOut, phase, register, resendConfirmation, restoreAccount, sendReset, sessionEmail, setNewPassword,
 } from '@/budget/account'
 import AuthField from './AuthField.vue'
 import AuthForm from './AuthForm.vue'
 import ResendButton from './ResendButton.vue'
+import GoogleButton from './GoogleButton.vue'
 import { auth, authView, goAuth, setTitle } from './authState'
 import { emailProblem, nameProblem, newPasswordProblem, passwordProblem } from './checks'
 
@@ -65,6 +67,9 @@ const deleteDate = computed(() => {
   const d = new Date(new Date(deletedAt.value).getTime() + 30 * 86400000)
   return dateLong(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`)
 })
+/** The line "or use your email" between the Google button and the form (prototype: a rule on both sides). */
+const orLine =
+  "text-muted-foreground my-5 flex items-center gap-3 text-sm before:flex-1 before:border-t before:content-[''] after:flex-1 after:border-t after:content-['']"
 function toForgot() {
   goAuth('forgot')
 }
@@ -161,7 +166,14 @@ const link = 'text-primary font-medium underline underline-offset-4 hover:decora
           <p v-if="linkExpired" role="status" class="bg-card mt-4 flex gap-2 rounded-md border px-3 py-2.5 text-sm">
             <TriangleAlertIcon class="text-warning mt-0.5 size-4 shrink-0" aria-hidden="true" />{{ t('auth.linkExpired') }}
           </p>
-          <div class="mt-6 grid gap-4">
+          <p v-if="googleFailed" role="status" class="bg-card mt-4 flex gap-2 rounded-md border px-3 py-2.5 text-sm">
+            <TriangleAlertIcon class="text-warning mt-0.5 size-4 shrink-0" aria-hidden="true" />{{ t('auth.googleFailed') }}
+          </p>
+          <div class="mt-6">
+            <GoogleButton />
+            <p :class="orLine">{{ t('auth.or') }}</p>
+          </div>
+          <div class="grid gap-4">
             <AuthForm :fields="[emailField, passwordField]" :button="t('auth.login.button')" :busy-label="t('auth.login.busy')" :submit="submitLogin">
               <AuthField id="email" ref="emailField" v-model="auth.email" :label="t('auth.email')" type="email" autocomplete="email" :check="emailProblem" />
               <AuthField id="password" ref="passwordField" v-model="password" :label="t('auth.password')" type="password" autocomplete="current-password" :check="passwordProblem">
@@ -179,7 +191,11 @@ const link = 'text-primary font-medium underline underline-offset-4 hover:decora
         <!-- Create account -->
         <template v-else-if="authView === 'register'">
           <p class="text-muted-foreground mt-1">{{ t('auth.register.sub') }}</p>
-          <div class="mt-6 grid gap-4">
+          <div class="mt-6">
+            <GoogleButton />
+            <p :class="orLine">{{ t('auth.or') }}</p>
+          </div>
+          <div class="grid gap-4">
             <AuthForm :fields="[nameField, emailField, passwordField]" :button="t('auth.register.button')" :busy-label="t('auth.register.busy')" :submit="submitRegister">
               <AuthField id="name" ref="nameField" v-model="auth.name" :label="t('auth.name')" autocomplete="name" :check="nameProblem" />
               <AuthField id="email" ref="emailField" v-model="auth.email" :label="t('auth.email')" type="email" autocomplete="email" :check="emailProblem" />

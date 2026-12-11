@@ -1,11 +1,12 @@
 // Accounts on Supabase Auth (step 9 part B): register, confirm by email, log in, forgot / reset password, log out,
-// and the restore screen for an account in the 30-day trash. The session is kept by Supabase in this browser.
+// and the restore screen for an account in the 30-day trash. Step 10: "Continue with Google" (Supabase links it to an
+// account with the same email); an account made by Google can set a password in Settings › Profile (owner, 11 Dec 2026). The session is kept by Supabase in this browser.
 // Part C: name, email and the flags tourSeen / startDone live in `profiles` on the server; Settings › Profile changes
 // the name, the email (confirmed by links to both addresses), the password, and deletes the account (30-day trash).
 // Until step 11 the budget, preferences and the profile photo stay in this browser per account (keys end with ":<user id>").
 import { computed, ref, watch } from 'vue'
 import type { AuthError, Session } from '@supabase/supabase-js'
-import { emailLink, supabase } from '@/lib/supabase'
+import { emailLink, GOOGLE_KEY, googleReturn, supabase } from '@/lib/supabase'
 import { t } from '@/i18n'
 import { showToast } from '@/components/toast'
 import { auth } from '@/auth/authState'
@@ -18,6 +19,9 @@ export interface Account {
   name: string
   tourSeen?: boolean // the tour ran once for this account
   startDone?: boolean // the start window (currency, money today) was saved or skipped
+  google: boolean // can log in with Google
+  password: boolean // has a password (can log in with the email too)
+  googlePhoto?: string // the photo of the Google account (shown when there is no own photo)
 }
 /** A problem to show on a login screen, with an optional way out (e.g. "Send the link again"). */
 export interface Problem { message: string; action?: { label: string; run: () => void } }
@@ -34,6 +38,8 @@ export const sessionEmail = ref('')
 export const deletedAt = ref('')
 /** Set when an email link was expired or already used: Log in shows a message. */
 export const linkExpired = ref(!!emailLink.error)
+/** Set when the way back from Google brought no login (closed, refused): Log in shows a message. */
+export const googleFailed = ref(googleReturn.failed)
 /** A new login email waiting for its links to be opened (Settings › Profile shows a note). */
 export const pendingEmail = ref('')
 
@@ -82,9 +88,11 @@ function open(a: Account | null) {
 function showAccount(a: Account) {
   profile.name = a.name
   profile.email = a.email
+  if (a.googlePhoto) profile.googlePhoto = a.googlePhoto
+  else delete profile.googlePhoto
 }
-/** Set by a login in this tab (form or email link); read once when the account opens. */
-let freshLogin = !!emailLink.type
+/** Set by a login in this tab (form, email link or Google); read once when the account opens. */
+let freshLogin = !!emailLink.type || googleReturn.ok
 
 // Another tab changed the flags (tour seen, start window answered): take them, so its window closes here too.
 window.addEventListener('storage', (e) => {
@@ -148,12 +156,18 @@ async function apply(session: Session | null) {
   const name = data?.name || (user.user_metadata?.name as string | undefined) || (user.email ?? '').split('@')[0]!
   // A flag is on when the server or this browser has it on (a flag saved offline, or by the app before part C).
   const here = readFlags(user.id)
+  const providers = (user.identities ?? []).map((i) => i.provider)
+  const meta = user.user_metadata ?? {}
   const a: Account = {
     id: user.id,
     email: user.email ?? '',
     name,
     tourSeen: !!(data?.tour_seen || here.tourSeen || current.value?.tourSeen),
     startDone: !!(data?.start_done || here.startDone || current.value?.startDone),
+    google: providers.includes('google'),
+    // an email identity has a password; an account made by Google gets the mark when it sets one (setPassword, reset)
+    password: providers.includes('email') || !!meta.has_password,
+    googlePhoto: providers.includes('google') ? ((meta.avatar_url || meta.picture) as string | undefined) : undefined,
   }
   writeFlags(a)
   if (data && (a.tourSeen !== data.tour_seen || a.startDone !== data.start_done)) void sendFlags(a)
@@ -218,6 +232,19 @@ async function call<T extends { error: AuthError | null }>(run: () => Promise<T>
 }
 const isProblem = (x: unknown): x is Problem => !!x && typeof x === 'object' && 'message' in x && !('error' in x)
 
+/** "Continue with Google": opens Google's window in this tab; Supabase brings the person back to the app logged in. */
+export async function logInWithGoogle(): Promise<Problem | void> {
+  if (!navigator.onLine) return offline()
+  sessionStorage.setItem(GOOGLE_KEY, '1')
+  const r = await call(() =>
+    supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: home(), queryParams: { prompt: 'select_account' } } }),
+  )
+  const problem = isProblem(r) ? r : r.error ? problemOf(r.error) : undefined
+  if (problem) sessionStorage.removeItem(GOOGLE_KEY)
+  else googleFailed.value = false
+  return problem
+}
+
 export async function logIn(email: string, password: string, onUnconfirmed: () => void): Promise<Problem | void> {
   freshLogin = true
   const r = await call(() => supabase.auth.signInWithPassword({ email: email.trim(), password }))
@@ -237,6 +264,7 @@ export async function logIn(email: string, password: string, onUnconfirmed: () =
     }
   if (r.error) return problemOf(r.error)
   linkExpired.value = false
+  googleFailed.value = false
 }
 
 /** Creates the account; Supabase sends the confirmation email. An email that already has an account gets the same answer (privacy). */
@@ -263,7 +291,7 @@ export async function sendReset(email: string): Promise<Problem | void> {
 
 /** "Set a new password" (opened by the reset link, which already logged the person in): saves it, logs out other devices, opens the app. */
 export async function setNewPassword(password: string): Promise<Problem | void> {
-  const r = await call(() => supabase.auth.updateUser({ password }))
+  const r = await call(() => supabase.auth.updateUser({ password, data: { has_password: true } }))
   if (isProblem(r)) return r
   if (r.error) return problemOf(r.error)
   await supabase.auth.signOut({ scope: 'others' }).catch(() => undefined) // owner, 11 Dec 2026
@@ -331,13 +359,29 @@ export async function changePassword(currentPassword: string, next: string): Pro
   if (isProblem(check)) return check
   if (check.error?.code === 'invalid_credentials') return { message: t('settings.profile.wrongCurrent'), field: 'current' }
   if (check.error) return problemOf(check.error)
-  const r = await call(() => supabase.auth.updateUser({ password: next }))
+  const r = await call(() => supabase.auth.updateUser({ password: next, data: { has_password: true } }))
   if (isProblem(r)) return r
   if (r.error) {
     const p = problemOf(r.error)
     return r.error.code === 'weak_password' || r.error.code === 'same_password' ? { ...p, field: 'next' } : p
   }
   await supabase.auth.signOut({ scope: 'others' }).catch(() => undefined)
+}
+
+/**
+ * "Set a password" for an account made by Google (owner, 11 Dec 2026): no current password to check; afterwards the
+ * person can log in with the email too. Other devices stay logged in (nothing was changed, a way was added).
+ */
+export async function setPassword(next: string): Promise<(Problem & { field?: 'next' }) | void> {
+  const a = current.value
+  if (!a) return
+  const r = await call(() => supabase.auth.updateUser({ password: next, data: { has_password: true } }))
+  if (isProblem(r)) return r
+  if (r.error) {
+    const p = problemOf(r.error)
+    return r.error.code === 'weak_password' ? { ...p, field: 'next' } : p
+  }
+  current.value = { ...a, password: true }
 }
 
 /**

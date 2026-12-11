@@ -5,6 +5,8 @@
 // card Login = email and password shown as text, each with "Change…" that opens its form in place (owner, 11 Dec 2026):
 // email (confirmed by links to the current and the new address; a note shows the waiting address), password (the current
 // one is checked; other devices are logged out). Esc or Cancel closes a form. Delete account at the bottom (30-day trash).
+// Step 10 (owner, 11 Dec 2026): an account made by Google shows "You log in with Google" under the email (no Change email)
+// and "No password yet" with "Set a password" (new password only); once set, the card works as for an email account.
 import { computed, nextTick, reactive, ref } from 'vue'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -18,13 +20,13 @@ import { Trash2Icon, UserIcon } from '@/components/icons'
 import PasswordRules from '@/components/PasswordRules.vue'
 import { showToast } from '@/components/toast'
 import { t } from '@/i18n'
-import { changeEmail, changePassword, deleteAccount, pendingEmail, saveName } from '@/budget/account'
+import { account, changeEmail, changePassword, deleteAccount, pendingEmail, saveName, setPassword } from '@/budget/account'
 import { auth } from '@/auth/authState'
 import { nameProblem, newPasswordProblem } from '@/auth/checks'
-import { emailOk, profile, savePhoto, smallPhoto } from '@/budget/profile'
+import { emailOk, profile, savePhoto, shownPhoto, smallPhoto } from '@/budget/profile'
 
 // ---- photo, name ----
-const draft = reactive({ name: profile.name, photo: profile.photo })
+const draft = reactive({ name: profile.name, photo: shownPhoto() })
 const err = reactive({ name: '', form: '' })
 const saving = ref(false)
 const photoError = ref('')
@@ -38,12 +40,12 @@ async function onPhoto(e: Event) {
   photoError.value = small ? '' : t('settings.profile.photoBad')
   if (small) draft.photo = small
 }
-const dirty = computed(() => draft.name !== profile.name || draft.photo !== profile.photo)
+const dirty = computed(() => draft.name !== profile.name || draft.photo !== shownPhoto())
 /** The cursor went into Name: Save and Cancel show (and stay until one of them is used). */
 const editing = ref(false)
 function undo() {
   editing.value = false
-  Object.assign(draft, { name: profile.name, photo: profile.photo })
+  Object.assign(draft, { name: profile.name, photo: shownPhoto() })
   Object.assign(err, { name: '', form: '' })
   photoError.value = ''
 }
@@ -70,7 +72,7 @@ async function openChange(which: 'email' | 'password') {
   closeChange(false)
   openForm.value = which
   await nextTick()
-  document.getElementById(which === 'email' ? 'new-email' : 'pw-current')?.focus()
+  document.getElementById(which === 'email' ? 'new-email' : noPassword.value ? 'pw-new' : 'pw-current')?.focus()
 }
 function closeChange(focusBack = true) {
   const was = openForm.value
@@ -105,24 +107,27 @@ async function onChangeEmail() {
 }
 
 // ---- password ----
+/** An account made by Google with no password yet: "Set a password" asks only for the new one. */
+const noPassword = computed(() => !!account.value && !account.value.password)
 const pw = reactive({ current: '', next: '', repeat: '', show: false })
 const pwErr = reactive({ current: '', next: '', repeat: '', form: '' })
 const changing = ref(false)
 async function onChangePassword() {
-  pwErr.current = pw.current ? '' : t('settings.profile.needCurrent')
+  pwErr.current = noPassword.value || pw.current ? '' : t('settings.profile.needCurrent')
   pwErr.next = newPasswordProblem(pw.next)
   pwErr.repeat = !pwErr.next && pw.next !== pw.repeat ? t('settings.profile.noMatch') : ''
   pwErr.form = ''
   if (pwErr.current || pwErr.next || pwErr.repeat || changing.value) return
   changing.value = true
-  const p = await changePassword(pw.current, pw.next)
+  const first = noPassword.value
+  const p = first ? await setPassword(pw.next) : await changePassword(pw.current, pw.next)
   changing.value = false
   if (p) {
     pwErr[p.field ?? 'form'] = p.message
     return
   }
   closeChange()
-  showToast(t('settings.profile.passwordChanged'), undefined, 4000)
+  showToast(t(first ? 'settings.profile.passwordSet' : 'settings.profile.passwordChanged'), undefined, 4000)
 }
 
 // ---- delete account ----
@@ -153,7 +158,7 @@ const actions = 'flex flex-wrap justify-end gap-2'
           :title="t('settings.profile.photoChange')"
           @click="file?.click()"
         >
-          <img v-if="draft.photo" :src="draft.photo" alt="" class="size-full object-cover" />
+          <img v-if="draft.photo" :src="draft.photo" alt="" referrerpolicy="no-referrer" class="size-full object-cover" />
           <UserIcon v-else class="size-7" aria-hidden="true" />
           <span class="sr-only">{{ t('settings.profile.photoChange') }}</span>
         </button>
@@ -200,8 +205,11 @@ const actions = 'flex flex-wrap justify-end gap-2'
         <div class="min-w-0">
           <p class="text-muted-foreground text-xs">{{ t('settings.profile.email') }}</p>
           <p class="text-sm break-all">{{ profile.email }}</p>
+          <p v-if="account?.google" class="text-muted-foreground text-xs">
+            {{ noPassword ? t('settings.profile.viaGoogle') : t('settings.profile.alsoGoogle') }}
+          </p>
         </div>
-        <Button v-if="openForm !== 'email'" ref="emailButton" variant="outline" size="sm" class="ml-auto" @click="openChange('email')">
+        <Button v-if="openForm !== 'email' && !noPassword" ref="emailButton" variant="outline" size="sm" class="ml-auto" @click="openChange('email')">
           {{ t('settings.profile.changeEmail') }}
         </Button>
       </div>
@@ -236,16 +244,18 @@ const actions = 'flex flex-wrap justify-end gap-2'
       <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <div>
           <p class="text-muted-foreground text-xs">{{ t('settings.profile.password') }}</p>
-          <p class="text-sm" aria-hidden="true">••••••••</p>
+          <p v-if="noPassword" class="text-muted-foreground text-sm">{{ t('settings.profile.noPassword') }}</p>
+          <p v-else class="text-sm" aria-hidden="true">••••••••</p>
         </div>
         <Button v-if="openForm !== 'password'" ref="passwordButton" variant="outline" size="sm" class="ml-auto" @click="openChange('password')">
-          {{ t('settings.profile.changePassword') }}
+          {{ noPassword ? t('settings.profile.setPassword') : t('settings.profile.changePassword') }}
         </Button>
       </div>
       <form v-if="openForm === 'password'" class="mt-3 grid gap-4" novalidate @submit.prevent="onChangePassword" @keydown.esc.prevent="closeChange()">
         <!-- for password managers: the account this password belongs to -->
         <input type="email" :value="profile.email" autocomplete="username" class="sr-only" tabindex="-1" aria-hidden="true" readonly />
-        <div :class="field">
+        <p v-if="noPassword" id="pw-set-hint" class="text-muted-foreground text-xs">{{ t('settings.profile.setPasswordHint') }}</p>
+        <div v-else :class="field">
           <Label for="pw-current">{{ t('settings.profile.current') }}</Label>
           <Input
             id="pw-current"
@@ -290,7 +300,7 @@ const actions = 'flex flex-wrap justify-end gap-2'
         <div :class="actions">
           <Button type="button" variant="ghost" @click="closeChange()">{{ t('settings.cancel') }}</Button>
           <Button type="submit" :disabled="changing">
-            {{ changing ? t('settings.profile.changing') : t('settings.profile.changePassword') }}
+            {{ changing ? t('settings.profile.changing') : noPassword ? t('settings.profile.setPassword') : t('settings.profile.changePassword') }}
           </Button>
         </div>
       </form>

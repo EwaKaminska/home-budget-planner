@@ -14,7 +14,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   await p.goto('http://localhost:5173/year'); await wait(1500);
   ok(p.url().endsWith('/login'), 'logged out: app address opens /login');
   let t = await text();
-  ok(!t.includes('Google') && !t.includes('Prototype'), 'no Google button, no prototype note');
+  ok(t.includes('Continue with Google') && t.includes('or use your email') && !t.includes('Prototype'), 'Google button and its "or" line (step 10), no prototype note');
   ok(await p.evaluate(() => !localStorage.getItem('hbp-v2-accounts') && !localStorage.getItem('hbp-v2-budget:old1')), 'old local accounts dropped');
   await p.type('#email', env.TEST_A_EMAIL); await p.type('#password', 'Wrong-pass1!');
   await p.click('form button[type=submit]'); await p.waitForSelector('[role=alert]', { timeout: 10000 });
