@@ -247,6 +247,7 @@ Owner: an overview of the year first (option 1); then her picks (7 Dec 2026): 1 
 - Step 13: a privacy policy.
 - After the Supabase setup (owner, 7 Dec 2026; after step 12, when SMTP and Vercel are done too): turn the setup into a personal skill for her next projects: steps in order, current dashboard names and click paths, who does what, pitfalls. Collected so far: Data API is under Project Settings › Integrations and shows "API URL" with `/rest/v1/` at the end (remove it: the app needs only `https://<ref>.supabase.co`); "Confirm email" is on Sign In / Providers, section User Signups, not in the Email panel; email texts are locked until custom SMTP is set; TextEdit / pasting can add a space after `=` in `.env` (check the file); new projects don't grant tables to `authenticated` (grants migration); SQL Editor asks "Run without RLS" for the check script.
 - After launch (requested): NBP exchange rates; keep the original amount and currency.
+- After launch (owner, 11 Dec 2026): an Assets module: retirement savings, investments and similar. It builds on the hidden `account` field of Savings items (an account belongs to a place, e.g. XTB › IKE; see "Budget model"). Scope to be agreed when its turn comes.
 - Later (owner): the whole design system in Figma.
 
 ## Rules, folders and checks
