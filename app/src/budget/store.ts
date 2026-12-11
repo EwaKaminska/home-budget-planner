@@ -146,6 +146,19 @@ export const budget = computed<Budget>(() => demo.value ?? mine.value)
 // logged out nothing is saved, so the old (step 6a) budget is never overwritten before an account claims it
 watch(mine, (b) => account && localStorage.setItem(keyOf(BUDGET_KEY), JSON.stringify(b)), { deep: true })
 
+// Another tab of the same account saved its budget or preferences: take that version, so the tabs never overwrite
+// each other (owner's bug, 11 Dec 2026: the email link opens a new tab while the old one stays open).
+// Writing the same text back doesn't fire the event again, so this can't loop.
+window.addEventListener('storage', (e) => {
+  if (!account || !e.key) return
+  if (e.key === keyOf(BUDGET_KEY)) mine.value = load()
+  if (e.key === keyOf(PREFS_KEY)) {
+    const next = readPrefs()
+    for (const k of Object.keys(prefs)) delete (prefs as unknown as Record<string, unknown>)[k]
+    Object.assign(prefs, next)
+  }
+})
+
 /** Opens another account's data (or the logged-out state with ''). Writes happen through the watchers, under the new
  * keys. Logging out keeps the account's default theme on the login screens, so the look doesn't jump. */
 export function switchStoreAccount(id: string) {

@@ -60,8 +60,18 @@ function open(a: Account | null) {
   // the profile shows the login email and name until the person changes them in Settings (part C: from the server)
   if (!profile.email) profile.email = a.email
   if (!profile.name) profile.name = a.name
-  if (!a.tourSeen) sessionStorage.setItem(TOUR_KEY, a.id)
+  // the tour starts only in the tab where the person just logged in or opened the email link, not in other open tabs
+  if (freshLogin && !a.tourSeen) sessionStorage.setItem(TOUR_KEY, a.id)
+  freshLogin = false
 }
+/** Set by a login in this tab (form or email link); read once when the account opens. */
+let freshLogin = !!emailLink.type
+
+// Another tab changed the flags (tour seen, start window answered): take them, so its window closes here too.
+window.addEventListener('storage', (e) => {
+  const a = current.value
+  if (a && e.key === `${FLAGS_KEY}:${a.id}`) current.value = { ...a, ...readFlags(a.id) }
+})
 
 // The prototype's local accounts (step 6b) are dropped (owner, 7 Dec 2026: no real data in them).
 {
@@ -157,7 +167,9 @@ async function call<T extends { error: AuthError | null }>(run: () => Promise<T>
 const isProblem = (x: unknown): x is Problem => !!x && typeof x === 'object' && 'message' in x && !('error' in x)
 
 export async function logIn(email: string, password: string, onUnconfirmed: () => void): Promise<Problem | void> {
+  freshLogin = true
   const r = await call(() => supabase.auth.signInWithPassword({ email: email.trim(), password }))
+  if (isProblem(r) || r.error) freshLogin = false
   if (isProblem(r)) return r
   if (r.error?.code === 'email_not_confirmed')
     return {
