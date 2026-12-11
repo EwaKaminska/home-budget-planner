@@ -1,12 +1,14 @@
 // Accounts on Supabase Auth (step 9 part B): register, confirm by email, log in, forgot / reset password, log out,
 // and the restore screen for an account in the 30-day trash. The session is kept by Supabase in this browser.
-// Until step 11 the budget, preferences and profile stay in this browser per account (keys end with ":<user id>");
-// until part C the flags tourSeen / startDone stay here too (then they move to `profiles`).
-import { computed, ref } from 'vue'
+// Part C: name, email and the flags tourSeen / startDone live in `profiles` on the server; Settings › Profile changes
+// the name, the email (confirmed by links to both addresses), the password, and deletes the account (30-day trash).
+// Until step 11 the budget, preferences and the profile photo stay in this browser per account (keys end with ":<user id>").
+import { computed, ref, watch } from 'vue'
 import type { AuthError, Session } from '@supabase/supabase-js'
 import { emailLink, supabase } from '@/lib/supabase'
 import { t } from '@/i18n'
 import { showToast } from '@/components/toast'
+import { auth } from '@/auth/authState'
 import { storeKeys, switchStoreAccount } from './store'
 import { profile, profileKey, switchProfileAccount } from './profile'
 
@@ -32,7 +34,10 @@ export const sessionEmail = ref('')
 export const deletedAt = ref('')
 /** Set when an email link was expired or already used: Log in shows a message. */
 export const linkExpired = ref(!!emailLink.error)
+/** A new login email waiting for its links to be opened (Settings › Profile shows a note). */
+export const pendingEmail = ref('')
 
+// The flags are kept in `profiles`; this browser keeps a copy (offline, and so other tabs of the account follow at once).
 const FLAGS_KEY = 'hbp-v2-flags'
 // The tour starts only in the tab where the person logged in (decision of step 4).
 const TOUR_KEY = 'hbp-v2-tour-pending'
@@ -44,12 +49,23 @@ const readFlags = (id: string): Pick<Account, 'tourSeen' | 'startDone'> => {
   }
 }
 
-/** Saves a change to the open account (tourSeen, startDone). */
+const writeFlags = (a: Account) =>
+  localStorage.setItem(`${FLAGS_KEY}:${a.id}`, JSON.stringify({ tourSeen: !!a.tourSeen, startDone: !!a.startDone }))
+/** Sends the flags to the server (only ever switched on). Offline: the browser's copy sends them at the next start. */
+async function sendFlags(a: Account) {
+  try {
+    await supabase.from('profiles').update({ tour_seen: !!a.tourSeen, start_done: !!a.startDone }).eq('id', a.id)
+  } catch {
+    /* offline: sent next time */
+  }
+}
+
+/** Saves a change to the open account (tourSeen, startDone): in this browser at once, then on the server. */
 export function updateAccount(change: Partial<Pick<Account, 'tourSeen' | 'startDone'>>) {
   if (!current.value) return
   current.value = { ...current.value, ...change }
-  const { tourSeen, startDone } = current.value
-  localStorage.setItem(`${FLAGS_KEY}:${current.value.id}`, JSON.stringify({ tourSeen, startDone }))
+  writeFlags(current.value)
+  void sendFlags(current.value)
 }
 
 function open(a: Account | null) {
@@ -57,12 +73,15 @@ function open(a: Account | null) {
   switchStoreAccount(a?.id ?? '')
   switchProfileAccount(a?.id ?? '')
   if (!a) return
-  // the profile shows the login email and name until the person changes them in Settings (part C: from the server)
-  if (!profile.email) profile.email = a.email
-  if (!profile.name) profile.name = a.name
+  showAccount(a)
   // the tour starts only in the tab where the person just logged in or opened the email link, not in other open tabs
   if (freshLogin && !a.tourSeen) sessionStorage.setItem(TOUR_KEY, a.id)
   freshLogin = false
+}
+/** The header and Settings show the account's name and login email (from the server). */
+function showAccount(a: Account) {
+  profile.name = a.name
+  profile.email = a.email
 }
 /** Set by a login in this tab (form or email link); read once when the account opens. */
 let freshLogin = !!emailLink.type
@@ -108,7 +127,15 @@ async function apply(session: Session | null) {
     return
   }
   // An account in the trash: its own profile is still readable (row level security), its data are not.
-  const { data, error } = await supabase.from('profiles').select('name, deleted_at').eq('id', user.id).maybeSingle()
+  const { data, error } = await supabase
+    .from('profiles')
+    .select('name, deleted_at, tour_seen, start_done')
+    .eq('id', user.id)
+    .maybeSingle()
+    .then(
+      (r) => r,
+      () => ({ data: null, error: true }),
+    )
   if (run !== applying) return // a newer change came meanwhile
   if (!error && data?.deleted_at) {
     deletedAt.value = data.deleted_at
@@ -117,8 +144,24 @@ async function apply(session: Session | null) {
     return
   }
   // No server answer (offline): open the app anyway, the budget is in this browser until step 11.
+  pendingEmail.value = user.new_email ?? ''
   const name = data?.name || (user.user_metadata?.name as string | undefined) || (user.email ?? '').split('@')[0]!
-  if (current.value?.id !== user.id) open({ id: user.id, email: user.email ?? '', name, ...readFlags(user.id) })
+  // A flag is on when the server or this browser has it on (a flag saved offline, or by the app before part C).
+  const here = readFlags(user.id)
+  const a: Account = {
+    id: user.id,
+    email: user.email ?? '',
+    name,
+    tourSeen: !!(data?.tour_seen || here.tourSeen || current.value?.tourSeen),
+    startDone: !!(data?.start_done || here.startDone || current.value?.startDone),
+  }
+  writeFlags(a)
+  if (data && (a.tourSeen !== data.tour_seen || a.startDone !== data.start_done)) void sendFlags(a)
+  if (current.value?.id !== user.id) open(a)
+  else {
+    current.value = a // e.g. the email changed, or the flags came from another device
+    showAccount(a)
+  }
   phase.value = 'in'
 }
 
@@ -132,7 +175,16 @@ supabase.auth.onAuthStateChange((event, session) => {
 // Start: read the remembered session (and the email link, if the page was opened from one).
 void supabase.auth.getSession().then(async ({ data }) => {
   await apply(data.session)
-  if (phase.value === 'in' && emailLink.type === 'signup') showToast(t('auth.confirmed'), undefined, 5000)
+  // a newer session change may still be on its way (then this apply stopped early): wait until something is shown
+  if (phase.value === 'loading') await new Promise<void>((done) => { const stop = watch(phase, () => { stop(); done() }) })
+  const inApp = phase.value === 'in'
+  if (inApp && emailLink.type === 'signup') showToast(t('auth.confirmed'), undefined, 5000)
+  if (inApp && emailLink.type === 'email_change') showToast(t('settings.profile.emailChanged'), undefined, 5000)
+  // the first of the two email-change links: Supabase confirms it and sends no session
+  if (emailLink.halfConfirmed) {
+    if (inApp) showToast(t('settings.profile.emailHalf'), undefined, 8000)
+    else auth.notice = t('settings.profile.emailHalf')
+  }
 })
 
 // ---- actions of the login screens ----
@@ -243,12 +295,68 @@ export async function logOut() {
   await apply(null)
 }
 
-/** Delete account (Settings › Profile). Part C moves it to the server (30-day trash); for now it clears this browser's data. */
-export async function deleteAccount() {
+// ---- Settings › Profile ----
+
+/** Saves the name (shown in the header). */
+export async function saveName(name: string): Promise<Problem | void> {
   const a = current.value
   if (!a) return
-  for (const k of [...storeKeys(a.id), profileKey(a.id), `${FLAGS_KEY}:${a.id}`]) localStorage.removeItem(k)
-  await logOut()
+  try {
+    const { error } = await supabase.from('profiles').update({ name: name.trim() }).eq('id', a.id)
+    if (error) return { message: t('auth.serverProblem') }
+  } catch {
+    return offline()
+  }
+  current.value = { ...a, name: name.trim() }
+  showAccount(current.value)
+}
+
+/** Asks to change the login email: Supabase sends a link to the current and the new address; it changes after both. */
+export async function changeEmail(email: string): Promise<Problem | void> {
+  const r = await call(() => supabase.auth.updateUser({ email: email.trim() }, { emailRedirectTo: home() }))
+  if (isProblem(r)) return r
+  if (r.error?.code === 'email_exists') return { message: t('settings.profile.emailTaken') }
+  if (r.error) return problemOf(r.error)
+  pendingEmail.value = r.data.user?.new_email ?? email.trim()
+}
+
+/**
+ * Changes the password: the current one is checked by logging in with it (step 9 decision), then the new one is saved
+ * and the account's other devices are logged out (owner, 11 Dec 2026, as after a reset). `field` says where the problem goes.
+ */
+export async function changePassword(currentPassword: string, next: string): Promise<(Problem & { field?: 'current' | 'next' }) | void> {
+  const a = current.value
+  if (!a) return
+  const check = await call(() => supabase.auth.signInWithPassword({ email: a.email, password: currentPassword }))
+  if (isProblem(check)) return check
+  if (check.error?.code === 'invalid_credentials') return { message: t('settings.profile.wrongCurrent'), field: 'current' }
+  if (check.error) return problemOf(check.error)
+  const r = await call(() => supabase.auth.updateUser({ password: next }))
+  if (isProblem(r)) return r
+  if (r.error) {
+    const p = problemOf(r.error)
+    return r.error.code === 'weak_password' || r.error.code === 'same_password' ? { ...p, field: 'next' } : p
+  }
+  await supabase.auth.signOut({ scope: 'others' }).catch(() => undefined)
+}
+
+/**
+ * Delete account: the profile goes to the 30-day trash on the server (its data are hidden until restored or removed),
+ * then the account is logged out on every device. The budget stays in this browser until step 11, so a restore brings it back.
+ */
+export async function deleteAccount(): Promise<Problem | void> {
+  const a = current.value
+  if (!a) return
+  try {
+    const { error } = await supabase.from('profiles').update({ deleted_at: new Date().toISOString() }).eq('id', a.id)
+    if (error) return { message: t('auth.serverProblem') }
+  } catch {
+    return offline()
+  }
+  sessionStorage.removeItem(TOUR_KEY)
+  recovering = false
+  await supabase.auth.signOut({ scope: 'global' }).catch(() => supabase.auth.signOut({ scope: 'local' }).catch(() => undefined))
+  await apply(null)
 }
 
 /** True once after login in this tab when the account hasn't seen the tour (read by the tour). */

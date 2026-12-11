@@ -1,6 +1,6 @@
 // Field checks of the login screens. They return the message to show, or '' when the value is fine.
 // The password rules match Supabase's (owner, 7 Dec 2026): at least 8 characters, a lowercase and an uppercase letter
-// (a-z, A-Z), a digit and a symbol from Supabase's list (SYMBOL); budget/profile.ts passwordOk follows them.
+// (a-z, A-Z), a digit and a symbol from Supabase's list (SYMBOL). Used by the login screens and Settings › Profile.
 import { t } from '@/i18n'
 import { emailOk, SYMBOL } from '@/budget/profile'
 

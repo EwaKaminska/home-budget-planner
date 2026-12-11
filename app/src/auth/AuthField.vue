@@ -5,9 +5,9 @@
 import { computed, ref } from 'vue'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { CheckIcon, CircleIcon, EyeIcon, EyeOffIcon } from '@/components/icons'
+import { EyeIcon, EyeOffIcon } from '@/components/icons'
+import PasswordRules from '@/components/PasswordRules.vue'
 import { t } from '@/i18n'
-import { PASSWORD_RULES } from './checks'
 
 const props = defineProps<{
   id: string
@@ -67,14 +67,7 @@ defineExpose({ validate, focus })
         <span class="sr-only">{{ shown ? t('auth.hidePassword') : t('auth.showPassword') }}</span>
       </button>
     </div>
-    <ul v-if="rules" :id="`${id}-rules`" :aria-label="t('auth.rulesLabel')" class="text-muted-foreground grid grid-cols-2 gap-x-3 gap-y-0.5 text-xs">
-      <li v-for="r in PASSWORD_RULES" :key="r.key" class="flex items-center gap-1.5" :class="r.test(value) && 'text-foreground'">
-        <CheckIcon v-if="r.test(value)" class="text-done size-3.5 shrink-0" aria-hidden="true" />
-        <CircleIcon v-else class="size-3.5 shrink-0" aria-hidden="true" />
-        {{ t(`auth.rules.${r.key}`) }}
-        <span class="sr-only">({{ r.test(value) ? t('auth.ruleMet') : t('auth.ruleMissing') }})</span>
-      </li>
-    </ul>
+    <PasswordRules v-if="rules" :id="`${id}-rules`" :value="value" />
     <p v-if="error" :id="`${id}-error`" class="text-destructive text-xs">{{ error }}</p>
   </div>
 </template>

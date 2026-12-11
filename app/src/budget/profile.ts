@@ -1,4 +1,5 @@
-// The person's profile (prototype until step 9: kept in this browser per account; from step 9 it comes from the account).
+// The person's profile as shown (header, Settings): name and login email come from the account on the server
+// (budget/account.ts); the photo is kept in this browser per account until step 11.
 import { reactive, watch } from 'vue'
 
 export interface Profile {
@@ -22,17 +23,14 @@ export function switchProfileAccount(id: string) {
 export const profileKey = (id: string) => `${KEY}:${id}`
 export const LEGACY_PROFILE_KEY = KEY
 
-export function saveProfile(p: Profile) {
-  profile.name = p.name.trim()
-  profile.email = p.email.trim()
-  if (p.photo) profile.photo = p.photo
+/** The photo stays in this browser until step 11 (storage); name and email come from the account (server). */
+export function savePhoto(photo: string | undefined) {
+  if (photo) profile.photo = photo
   else delete profile.photo
 }
 
-/** Password rules (decided in step 2): at least 8 characters, a letter, a number and a special character. */
 /** The symbols Supabase counts for its password rule "lowercase, uppercase letters, digits and symbols". */
 export const SYMBOL = /[!@#$%^&*()_+\-=[\]{};':"|<>?,./`~\\]/
-export const passwordOk = (p: string) => p.length >= 8 && /[a-z]/.test(p) && /[A-Z]/.test(p) && /\d/.test(p) && SYMBOL.test(p)
 export const emailOk = (e: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e.trim())
 
 /** Makes a picture small (a square, cut from the middle) so it fits in the browser's storage. */
