@@ -1,0 +1,14 @@
+<!-- Sent by our own function (step 12) right after a person deletes their account. Filled in: {{name}}, {{date}} (removal day), {{loginUrl}}. -->
+<div style="background:#faf5f7;padding:32px 16px;font-family:Inter,Arial,Helvetica,sans-serif;color:#2a2526;">
+  <div style="max-width:480px;margin:0 auto;background:#ffffff;border:1px solid #ddd7d9;border-radius:8px;padding:32px;">
+    <p style="margin:0 0 24px;font-size:14px;font-weight:600;color:#9a4f74;">Budget planner</p>
+    <h1 style="margin:0 0 16px;font-size:22px;line-height:1.3;font-weight:600;">Your account is deleted</h1>
+    <p style="margin:0 0 20px;font-size:15px;line-height:1.5;">Hi {{name}}, you deleted your Budget planner account. Your data are hidden now and will be removed for good on <strong>{{date}}</strong>.</p>
+    <div style="margin:0 0 24px;background:#fef3f8;border-left:4px solid #9a4f74;border-radius:4px;padding:16px;">
+      <p style="margin:0 0 8px;font-size:15px;line-height:1.4;font-weight:600;">Changed your mind?</p>
+      <p style="margin:0;font-size:14px;line-height:1.5;">Log in before {{date}} and click <strong>Restore my account</strong>. Everything comes back as it was.</p>
+    </div>
+    <p style="margin:0 0 24px;"><a href="{{loginUrl}}" style="display:inline-block;background:#9a4f74;color:#ffffff;text-decoration:none;font-size:15px;font-weight:600;padding:12px 20px;border-radius:6px;">Log in to restore</a></p>
+    <p style="margin:0;font-size:13px;line-height:1.5;color:#72696c;">If you didn't delete your account, log in now, restore it and change your password in Settings › Profile.</p>
+  </div>
+</div>

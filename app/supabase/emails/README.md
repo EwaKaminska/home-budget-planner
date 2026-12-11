@@ -9,3 +9,12 @@ Pasted by the owner into the Supabase dashboard (step 9, part A3). The files her
 | Change email address | Confirm your new email for Budget planner | `change-email.html` |
 
 With "Secure email change" on, Supabase sends the change email to both the old and the new address, so its text fits both.
+
+## Our own emails (step 12: sent by our function through the email service, not by Supabase Auth)
+
+| When | Subject | Body |
+|---|---|---|
+| Right after Delete account | Your Budget planner account is deleted | `account-deleted.html` |
+| 1 day before the account is removed for good (daily job) | Your Budget planner account will be removed tomorrow | `account-removed-tomorrow.html` |
+
+Filled in by the function: `{{name}}`, `{{date}}` (the day it is removed for good), `{{loginUrl}}`.
