@@ -1,7 +1,8 @@
 // Two tabs of one account (the email link opens a new tab, the old one stays open): tour only in the login tab,
 // start window saved in one tab closes in the other, the start balance stays and shows in both.
-const fs = require('fs'); const puppeteer = require('puppeteer-core');
-const env = Object.fromEntries(fs.readFileSync(process.argv[2], 'utf8').split('\n').filter((l) => l.includes('=')).map((l) => [l.slice(0, l.indexOf('=')).trim(), l.slice(l.indexOf('=') + 1).trim()]));
+// node twotabs.cjs <path to app/.env.test> [width]   (test account A, made new again first)
+const puppeteer = require('puppeteer-core'); const { readEnv, logIn } = require('./_login.cjs');
+const env = readEnv(process.argv[2]);
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++; };
 const has5000 = (p) => p.waitForFunction(() => /Balance now:\s*5.000/.test(document.body.innerText), { timeout: 6000 }).then(() => true, async () => { console.log('SEEN:', JSON.stringify((await p.evaluate(() => document.body.innerText)).match(/Balance now:[^\n]*\n[^\n]*/)?.[0])); return false; });
@@ -11,6 +12,12 @@ const has5000 = (p) => p.waitForFunction(() => /Balance now:\s*5.000/.test(docum
   let n = 0; const page = async () => { const p = await b.newPage(); const name = ['OLD', 'LINK'][n++];
     await p.evaluateOnNewDocument(() => { const set = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (String(k).startsWith('hbp-v2-budget:')) console.log('WRITE budget openings=' + JSON.stringify(JSON.parse(v).openings) + ' ' + (new Error().stack.split('\n').slice(2, 5).map((x) => x.trim().replace(/http:\/\/localhost:5173/g, '')).join(' < '))); return set.call(this, k, v); }; window.addEventListener('storage', (e) => e.key && e.key.startsWith('hbp-v2-budget:') && console.log('EVENT budget')); });
     p.on('console', (m) => m.text().startsWith('WRITE') || m.text().startsWith('EVENT') ? console.log(name, m.text().slice(0, 300)) : 0); await p.setViewport({ width: 1440, height: 900 }); p.on('pageerror', (e) => errors.push(String(e))); return p; };
+  // make A a new account again (tour and start window not answered), then start from an empty browser
+  { const p0 = await b.newPage(); await logIn(p0, env);
+    const r = await p0.evaluate(async () => { const { supabase } = await window.__mod('lib/supabase'); const { data } = await supabase.auth.getSession();
+      const x = await supabase.from('profiles').update({ tour_seen: false, start_done: false }).eq('id', data.session.user.id);
+      const a = await window.__mod('budget/account'); await a.logOut(); return x.error?.message || 'ok'; });
+    if (r !== 'ok') throw new Error('could not reset the flags'); await p0.close(); }
   const old = await page();
   await old.goto('http://localhost:5173/login'); await old.evaluate(() => { localStorage.clear(); sessionStorage.clear(); }); await old.goto('http://localhost:5173/check-email'); await wait(1000);
   const tab = await page();
@@ -21,7 +28,7 @@ const has5000 = (p) => p.waitForFunction(() => /Balance now:\s*5.000/.test(docum
   ok(!(await old.evaluate(() => document.body.innerText.includes('Skip tour'))), 'no tour in the other tab');
   await tab.bringToFront(); await tab.keyboard.press('Escape'); await wait(1000);
   ok(!!(await tab.$('[data-start-window]')), 'start window in the login tab');
-  const inp = await tab.$('[data-start-window] input:not([type=radio])'); await inp.click(); await inp.type('5000');
+  const inp = await tab.$('[data-start-window] input:not([type=radio])'); await inp.click({ clickCount: 3 }); await tab.keyboard.press('Backspace'); await inp.type('5000');
   await tab.evaluate(() => [...document.querySelectorAll('[data-start-window] button')].find((x) => x.innerText.trim() === 'Save').click()); await wait(1500);
   ok(await has5000(tab), 'login tab: Balance 5 000');
   await old.bringToFront(); await wait(1000);

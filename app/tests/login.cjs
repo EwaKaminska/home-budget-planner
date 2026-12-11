@@ -7,7 +7,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
 (async () => {
   const b = await puppeteer.launch({ executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: 'new' });
   const p = await b.newPage(); await p.setViewport({ width: W, height: 900 });
-  const errors = []; p.on('console', (m) => m.type() === 'error' && errors.push(m.text())); p.on('pageerror', (e) => errors.push(String(e))); p.on('response', (r) => r.status() >= 400 && console.log('HTTP', r.status(), r.url().replace(/\?.*/, '') + (r.url().includes('grant_type=password') ? ' (password login)' : '')));
+  const errors = []; p.on('console', (m) => m.type() === 'error' && !/status of 400/.test(m.text()) && errors.push(m.text())); // 400: the deliberate wrong password p.on('pageerror', (e) => errors.push(String(e))); p.on('response', (r) => r.status() >= 400 && console.log('HTTP', r.status(), r.url().replace(/\?.*/, '') + (r.url().includes('grant_type=password') ? ' (password login)' : '')));
   const text = () => p.evaluate(() => document.body.innerText);
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   await p.goto('http://localhost:5173/'); await p.evaluate(() => { localStorage.clear(); sessionStorage.clear(); localStorage.setItem('hbp-v2-accounts', JSON.stringify({ old1: {} })); localStorage.setItem('hbp-v2-budget:old1', '{}'); });

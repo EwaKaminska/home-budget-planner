@@ -1,9 +1,12 @@
 // Clicks through Settings and checks the results in the data and on the Month page.
-// Logs in a test account through the browser storage (login screens: tests/auth.cjs); its keys end with ':t'.
+// Logs in test account A (tests/_login.cjs): node plan.cjs <path to app/.env.test> [width]; its keys end with ':' + its id.
 const puppeteer = require('puppeteer-core');
+const { readEnv, logIn } = require('./_login.cjs');
+const env = readEnv(process.argv[2]);
+
 const fs = require('fs');
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
-const W = +(process.argv[2] || 1440);
+const W = +(process.argv[3] || 1440);
 (async () => {
   const b = await puppeteer.launch({ executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: 'new' });
   const p = await b.newPage(); await p.setViewport({ width: W, height: 900 });
@@ -11,7 +14,7 @@ const W = +(process.argv[2] || 1440);
   p.on('pageerror', e => errors.push('PAGEERROR ' + e.message));
   p.on('console', m => (m.type() === 'error' || m.type() === 'warning') && errors.push('CONSOLE ' + m.text()));
   const fails = []; const ok = (cond, what) => { if (!cond) fails.push(what); else console.log('ok  ', what); };
-  await p.goto('http://localhost:5173/'); await p.evaluate(() => { localStorage.clear(); localStorage.setItem('hbp-v2-accounts', JSON.stringify({ t: { id: 't', email: 'test@example.com', name: 'Test', tourSeen: true, startDone: true } })); localStorage.setItem('hbp-v2-session', 't'); }); await p.reload(); await p.waitForSelector('button');
+  const uid = await logIn(p, env); await p.waitForSelector('button');
   await p.evaluate(`window.__mod = (n) => { const e = performance.getEntriesByType('resource').filter(r => r.name.includes('/src/' + n + '.ts')).sort((a,b)=>a.startTime-b.startTime)[0]; return import(e ? e.name : '/src/' + n + '.ts'); };`);
   const S = (fn, arg) => p.evaluate(async (fn, arg) => { const s = await window.__mod('budget/store'); return new Function('s', 'arg', 'return (' + fn + ')(s, arg)')(s, arg); }, fn.toString(), arg);
   const clickText = (sel, text) => p.evaluate((sel, text) => { const el = [...document.querySelectorAll(sel)].find(e => e.innerText.trim() === text || e.getAttribute('aria-label') === text); if (!el) throw new Error('not found: ' + text); el.click(); }, sel, text);

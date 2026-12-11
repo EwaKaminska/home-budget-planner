@@ -1,7 +1,10 @@
 // Numbers audit: compares what the screen shows with sums computed here, straight from the raw items.
-// Logs in a test account through the browser storage (login screens: tests/auth.cjs); its keys end with ':t'.
+// Logs in test account A (tests/_login.cjs): node audit.cjs <path to app/.env.test> [width]; its keys end with ':' + its id.
 const puppeteer = require('puppeteer-core');
-const W = +(process.argv[2] || 1440);
+const { readEnv, logIn } = require('./_login.cjs');
+const env = readEnv(process.argv[2]);
+
+const W = +(process.argv[3] || 1440);
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 const num = (s) => { // "1 234,56" / "−12" -> cents
   if (s == null) return null;
@@ -15,8 +18,7 @@ const MOD = `window.__mod = (n) => { const e = performance.getEntriesByType('res
   const p = await b.newPage(); await p.setViewport({ width: W, height: 900 });
   p.on('console', m => m.type() === 'error' || m.type() === 'warning' ? console.log('CONSOLE', m.type(), m.text()) : 0);
   p.on('pageerror', e => console.log('PAGEERROR', e.message));
-  await p.goto('http://localhost:5173/'); await p.evaluate(() => { localStorage.clear(); localStorage.setItem('hbp-v2-accounts', JSON.stringify({ t: { id: 't', email: 'test@example.com', name: 'Test', tourSeen: true, startDone: true } })); localStorage.setItem('hbp-v2-session', 't'); }); await p.reload();
-  await p.waitForSelector('button');
+  const uid = await logIn(p, env); await p.waitForSelector('button');
   await p.evaluate(MOD);
   await p.evaluate(() => [...document.querySelectorAll('button')].find(b => b.innerText.includes('See an example')).click());
   await sleep(400);

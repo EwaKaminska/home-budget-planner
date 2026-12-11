@@ -1,6 +1,6 @@
-// Start window (owner, 11 Dec 2026): amount field with 0 filled in + currency list; Save stores the amount in the chosen currency.
-const fs = require('fs'); const puppeteer = require('puppeteer-core');
-const env = Object.fromEntries(fs.readFileSync(process.argv[2], 'utf8').split('\n').filter((l) => l.includes('=')).map((l) => [l.slice(0, l.indexOf('=')).trim(), l.slice(l.indexOf('=') + 1).trim()]));
+// node startwin.cjs <path to app/.env.test> [width]. Start window (owner, 11 Dec 2026): amount field with 0 filled in + currency list; Save stores the amount in the chosen currency.
+const puppeteer = require('puppeteer-core'); const { readEnv, logIn } = require('./_login.cjs');
+const env = readEnv(process.argv[2]);
 const W = +(process.argv[3] || 1440), H = W < 640 ? 740 : 900;
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++; };
@@ -9,9 +9,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   const p = await b.newPage(); await p.setViewport({ width: W, height: H });
   const errors = []; p.on('pageerror', (e) => errors.push(String(e)));
   const fresh = async (theme) => {
-    await p.goto('http://localhost:5173/login'); await p.evaluate((th) => { localStorage.clear(); sessionStorage.clear(); localStorage.setItem('hbp-v2-theme-now', th); }, theme); await p.reload(); await wait(1000);
-    await p.type('#email', env.TEST_A_EMAIL); await p.type('#password', env.TEST_A_PASSWORD); await p.click('form button[type=submit]');
-    await p.waitForFunction(() => location.pathname === '/', { timeout: 10000 }); await wait(1500);
+    await logIn(p, env, { first: true, storage: { 'hbp-v2-theme-now': theme } });
     await p.keyboard.press('Escape'); await p.waitForSelector('[data-start-window]', { timeout: 5000 }); await wait(500);
   };
   const save = () => p.evaluate(() => [...document.querySelectorAll('[data-start-window] button')].find((x) => x.innerText.trim() === 'Save').click());

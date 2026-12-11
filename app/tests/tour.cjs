@@ -1,10 +1,12 @@
 // Tour check (step 6b part 2). Dev server running. Run from a temporary folder with puppeteer-core:
-//   node tour.cjs [width] [height]   (default 1440 900; also 1024 768, 768 1024, 390 844 for phones with gestures)
+//   node tour.cjs <path to app/.env.test> [width] [height]   (default 1440 900; also 1024 768, 768 1024, 390 844 for phones with gestures)
 // Every step: the card is fully inside the window, the part it talks about is found and inside the spotlight,
 // the page under it doesn't scroll by wheel. End: Skip puts back own data; "Explore demo" stays in the demo;
 // the tour starts by itself only once per account; the start window (part 3) waits for own data and comes once. 12 cards (Year and avatar steps dropped, owner 7 Dec 2026). Screenshots tour-<step>-<width>.png in this folder.
 const puppeteer = require('puppeteer-core');
-const W = +(process.argv[2] || 1440), H = +(process.argv[3] || 900);
+const { readEnv, logIn } = require('./_login.cjs');
+const env = readEnv(process.argv[2]);
+const W = +(process.argv[3] || 1440), H = +(process.argv[4] || 900);
 const PHONE = W < 640;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let fails = 0;
@@ -51,15 +53,13 @@ const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) fails++
     return { l: r.left, t: r.top, r: r.right, b: r.bottom };
   }, sel);
 
-  // a new account logs in through the form: the tour starts by itself
-  await p.goto('http://localhost:5173/login');
-  await p.evaluate(() => { localStorage.clear(); sessionStorage.clear(); localStorage.setItem('hbp-v2-prefs', JSON.stringify({ theme: 'light', currency: 'PLN', sectionView: {} })); });
-  await p.reload(); await sleep(300);
-  await p.type('#email', 'tour@example.com'); await p.type('#password', 'x');
-  await p.click('form button[type=submit]'); await sleep(1500);
+  // test account A as a new account (flags off on the server) logs in through the form: the tour starts by itself
+  const uid = await logIn(p, env, { first: true, storage: { 'hbp-v2-theme-now': 'light' } });
+  await sleep(500);
   let s = await state();
   ok(s && s.title === 'Welcome to Budget planner', 'tour starts by itself after the first login');
-  ok(await p.evaluate(() => JSON.parse(localStorage.getItem('hbp-v2-accounts'))[localStorage.getItem('hbp-v2-session')].tourSeen === true), 'account marked tourSeen');
+  const flags = () => p.evaluate(async () => { const { supabase } = await window.__mod('lib/supabase'); return (await supabase.from('profiles').select('tour_seen').maybeSingle()).data; });
+  ok((await flags())?.tour_seen === true, 'tour_seen saved in profiles');
 
   const inWindow = (c, s) => c.l >= 15.5 - (PHONE ? 16 : 0) && c.t >= (PHONE ? 0 : 15.5) && c.r <= s.vw - (PHONE ? 0 : 15.5) + 0.5 && c.b <= s.vh + 0.5;
   let n = 0;
@@ -103,7 +103,7 @@ const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) fails++
   await p.evaluate(() => [...document.querySelectorAll('dialog[open] button')].find((b) => b.textContent.trim() === 'Explore demo').click());
   await sleep(500);
   ok(!(await state()) && (await p.evaluate(() => document.body.innerText)).includes('You’re viewing demo data'), 'Explore demo: tour closed, demo stays');
-  ok(await p.evaluate(() => !JSON.parse(localStorage.getItem('hbp-v2-prefs:' + localStorage.getItem('hbp-v2-session')) || '{}').sectionView?.expenses), 'section view put back');
+  ok(await p.evaluate((uid) => !JSON.parse(localStorage.getItem('hbp-v2-prefs:' + uid) || '{}').sectionView?.expenses, uid), 'section view put back');
 
   // reload: no tour again (once per account)
   await p.reload(); await sleep(800);

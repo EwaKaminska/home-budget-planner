@@ -1,9 +1,12 @@
 // Clicks through Settings and checks the results in the data and on the Month page.
-// Logs in a test account through the browser storage (login screens: tests/auth.cjs); its keys end with ':t'.
+// Logs in test account A (tests/_login.cjs): node flow.cjs <path to app/.env.test> [width]; its keys end with ':' + its id.
 const puppeteer = require('puppeteer-core');
+const { readEnv, logIn } = require('./_login.cjs');
+const env = readEnv(process.argv[2]);
+
 const fs = require('fs');
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
-const W = +(process.argv[2] || 1440);
+const W = +(process.argv[3] || 1440);
 (async () => {
   const b = await puppeteer.launch({ executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: 'new' });
   const p = await b.newPage(); await p.setViewport({ width: W, height: 900 });
@@ -11,7 +14,7 @@ const W = +(process.argv[2] || 1440);
   p.on('pageerror', e => errors.push('PAGEERROR ' + e.message));
   p.on('console', m => (m.type() === 'error' || m.type() === 'warning') && errors.push('CONSOLE ' + m.text()));
   const fails = []; const ok = (cond, what) => { if (!cond) fails.push(what); else console.log('ok  ', what); };
-  await p.goto('http://localhost:5173/'); await p.evaluate(() => { localStorage.clear(); localStorage.setItem('hbp-v2-accounts', JSON.stringify({ t: { id: 't', email: 'test@example.com', name: 'Test', tourSeen: true, startDone: true } })); localStorage.setItem('hbp-v2-session', 't'); }); await p.reload(); await p.waitForSelector('button');
+  const uid = await logIn(p, env); await p.waitForSelector('button');
   await p.evaluate(`window.__mod = (n) => { const e = performance.getEntriesByType('resource').filter(r => r.name.includes('/src/' + n + '.ts')).sort((a,b)=>a.startTime-b.startTime)[0]; return import(e ? e.name : '/src/' + n + '.ts'); };`);
   const S = (fn, arg) => p.evaluate(async (fn, arg) => { const s = await window.__mod('budget/store'); return new Function('s', 'arg', 'return (' + fn + ')(s, arg)')(s, arg); }, fn.toString(), arg);
   const clickText = (sel, text) => p.evaluate((sel, text) => { const el = [...document.querySelectorAll(sel)].find(e => e.innerText.trim() === text || e.getAttribute('aria-label') === text); if (!el) throw new Error('not found: ' + text); el.click(); }, sel, text);
@@ -111,8 +114,10 @@ const W = +(process.argv[2] || 1440);
   await p.keyboard.type('New laptop'); await p.keyboard.press('Enter'); await sleep(150); await p.keyboard.press('Escape');
   await clickText('button', 'Target for New laptop'); await sleep(150); await p.keyboard.type('5000'); await p.keyboard.press('Enter'); await sleep(150);
   ok(await S(s => s.budget.value.goals.find(g => g.name === 'New laptop')?.target === 500000), 'goal target saved');
+  // the demo's dates move with today, so the saved amount is read from the data (whole złoty in the demo goals)
+  const zl = (g) => String(Math.round(g / 100)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' zł';
   const hol = await S(s => { const g = s.budget.value.goals.find(g => g.name === 'Holidays 2027'); return { id: g.id, ...s.goalProgress(g.id), n: s.usage('goalId', g.id).items }; });
-  ok((await p.evaluate(() => document.body.innerText.replace(/[\u00a0\u202f]/g, ' '))).includes('Saved 5 500 zł of 12 000 zł'), 'goal progress text shown');
+  ok((await p.evaluate(() => document.body.innerText.replace(/[\u00a0\u202f]/g, ' '))).includes(`Saved ${zl(hol.saved)} of 12 000 zł`), 'goal progress text shown');
   await clickText('button', 'Delete Holidays 2027'); await sleep(250);
   ok(await p.evaluate(() => { const s = document.querySelector('[role=alertdialog] select'); return s.options[s.selectedIndex].text === 'No goal'; }), '"No goal" preselected');
   const t2 = await totalsNow();
@@ -144,30 +149,10 @@ const W = +(process.argv[2] || 1440);
   ok((await p.evaluate(() => document.querySelector('[role=alertdialog]')?.innerText || '')).includes('It replaces all your current data (0 items)'), 'restore asks in a window');
   await clickText('[role=alertdialog] button', 'Restore'); await sleep(300);
   ok(await S(s => !s.demoMode.value && s.budget.value.items.length > 100 && s.budget.value.categories.some(c => c.name === 'Restaurants')), 'backup restored into own data');
-  await sleep(300); console.log('LS keys', await p.evaluate(() => Object.keys(localStorage).join(',')), await S(s => s.budget.value.items.length + ' demo:' + s.demoMode.value));
-  ok(await p.evaluate(() => (JSON.parse(localStorage.getItem('hbp-v2-budget:t')) || {items: []}).items.length > 100), 'restored data saved in the browser');
+  await sleep(300);
+  ok(await p.evaluate((uid) => (JSON.parse(localStorage.getItem('hbp-v2-budget:' + uid)) || {items: []}).items.length > 100, uid), 'restored data saved in the browser');
 
-  // ---- Profile
-  await go('/settings/profile');
-  ok(await p.$eval('#profile-name', e => e.value) === 'Test' && await p.$eval('#profile-email', e => e.value) === 'test@example.com', 'profile starts with the login name and email');
-  for (const id of ['#profile-name', '#profile-email']) await p.$eval(id, e => { e.value = ''; e.dispatchEvent(new Event('input')); });
-  await p.type('#profile-name', 'Test Person'); await p.type('#profile-email', 'bad-email');
-  await clickText('button', 'Save changes'); await sleep(150);
-  ok((await p.evaluate(() => document.body.innerText)).includes('Check the email address.'), 'bad email refused');
-  await p.$eval('#profile-email', e => { e.value = ''; e.dispatchEvent(new Event('input')); }); await p.type('#profile-email', 'test@example.com');
-  await clickText('button', 'Save changes'); await sleep(150);
-  ok(await p.evaluate(() => JSON.parse(localStorage.getItem('hbp-v2-profile:t')).name === 'Test Person'), 'profile saved');
-  await p.type('#pw-current', 'x'); await p.type('#pw-new', 'short'); await p.type('#pw-repeat', 'short');
-  await clickText('button', 'Change password'); await sleep(100);
-  ok((await p.evaluate(() => document.body.innerText)).includes('doesn’t meet the rules'), 'weak password refused');
-  await p.$eval('#pw-new', e => { e.value = ''; e.dispatchEvent(new Event('input')); }); await p.type('#pw-new', 'Better1!pass');
-  await p.$eval('#pw-repeat', e => { e.value = ''; e.dispatchEvent(new Event('input')); }); await p.type('#pw-repeat', 'Better1!pass');
-  await clickText('button', 'Change password'); await sleep(150);
-  ok((await toast()).includes('Password changed'), 'password changed');
-  await clickText('button', 'Delete account'); await sleep(250);
-  await clickText('[role=alertdialog] button', 'Delete account'); await sleep(300);
-  ok((await p.evaluate(() => location.pathname)) === '/login' && (await p.evaluate(() => document.body.innerText)).includes('Your account is deleted.'), 'delete account logs out with a notice');
-  ok(await p.evaluate(() => !Object.keys(localStorage).some(k => k.endsWith(':t')) && !JSON.parse(localStorage.getItem('hbp-v2-accounts')).t && !localStorage.getItem('hbp-v2-session')), 'the account and its data are removed');
+  // Profile (name, email, password, delete account) is on the server since step 9: checked by tests/profile.cjs.
 
   console.log(errors.length ? 'ERRORS:\n' + errors.join('\n') : 'no console errors');
   console.log(fails.length ? 'FAILED:\n' + fails.join('\n') : 'ALL PASSED');

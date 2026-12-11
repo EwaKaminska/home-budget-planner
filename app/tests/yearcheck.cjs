@@ -1,9 +1,12 @@
 // Year numbers check (step 6a part 3). Dev server running, demo data. Run from a temporary folder with puppeteer-core:
-// Logs in a test account through the browser storage (login screens: tests/auth.cjs); its keys end with ':t'.
+// Logs in test account A (tests/_login.cjs): node yearcheck.cjs <path to app/.env.test>; its keys end with ':' + its id.
 // node yearcheck.cjs   → prints {"problems":[]...} when all is fine. Checks: (1) each Year row = Month totals for two years;
 // (2) opening future months turns the forecast into items, no number changes; (3) after the current month a planned group
 // = max(plan, items), the current month = Month's forecast; (4) end of year = start + in − out. Also takes 2 screenshots.
 const puppeteer = require('puppeteer-core');
+const { readEnv, logIn } = require('./_login.cjs');
+const env = readEnv(process.argv[2]);
+
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 const MOD = `window.__mod = (n) => { const e = performance.getEntriesByType('resource').filter(r => r.name.includes('/src/' + n + '.ts')).sort((a,b)=>a.startTime-b.startTime)[0]; return import(e ? e.name : '/src/' + n + '.ts'); };`;
 const clickText = (p, sel, text) => p.evaluate((sel, text) => [...document.querySelectorAll(sel)].find(b => b.innerText.trim().includes(text)).click(), sel, text);
@@ -12,9 +15,7 @@ const clickText = (p, sel, text) => p.evaluate((sel, text) => [...document.query
   const p = await b.newPage(); await p.setViewport({ width: 390, height: 900 });
   p.on('console', m => (m.type() === 'error' || m.type() === 'warning') && console.log('CONSOLE', m.text()));
   p.on('pageerror', e => console.log('PAGEERROR', e.message));
-  await p.goto('http://localhost:5173/');
-  await p.evaluate(() => { localStorage.clear(); localStorage.setItem('hbp-v2-prefs:t', JSON.stringify({ theme: 'light', currency: 'PLN', sectionView: {} })); localStorage.setItem('hbp-v2-accounts', JSON.stringify({ t: { id: 't', email: 'test@example.com', name: 'Test', tourSeen: true, startDone: true } })); localStorage.setItem('hbp-v2-session', 't'); });
-  await p.reload(); await p.waitForSelector('button'); await p.evaluate(MOD);
+  const uid = await logIn(p, env); await p.waitForSelector('button'); await p.evaluate(MOD);
   await clickText(p, 'button', 'See an example'); await sleep(300);
   const res = await p.evaluate(async () => {
     const s = await window.__mod('budget/store'); const y = await window.__mod('budget/year'); const d = await window.__mod('budget/dates');
