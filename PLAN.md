@@ -16,7 +16,7 @@ This file holds the current state and the decisions in force. Superseded decisio
 | 8 | Supabase database with row level security | Done, approved (7 Dec 2026), tag `step-8-approved` |
 | 9 | Email login: register, confirm, log in, reset password | Done, approved (11 Dec 2026), tag `step-9-approved` |
 | 10 | Google login | Done, approved (12 Dec 2026), tag `step-10-approved` |
-| 11 | Vercel test version (own step, owner 13 Dec 2026; see "Step 11 outline") | |
+| 11 | Vercel test version (own step, owner 12 Dec 2026; see "Step 11 outline") | |
 | 12 | User data, settings and backup import; Polish language | |
 | 13 | Own email domain (SMTP) with our email texts, the two account-deletion emails | |
 | 14 | Final checks and launch | |
@@ -28,8 +28,8 @@ This file holds the current state and the decisions in force. Superseded decisio
 - Emails: Supabase's built-in sender until step 13 (only to the project team's addresses, about 2 an hour). A hand test of an email change needs both addresses to be team members (or waits for step 13).
 - Brand colors: keep the current ones (owner, 6 Dec 2026); she may change them later, not a priority now.
 
-## Step 11 outline (Vercel test version; owner 13 Dec 2026)
-- Why its own step, before the budget moves to the database (owner's choice, 13 Dec 2026): Vercel was in the plan only as a line ("Vercel test version"), later added on to the email-domain step without asking the owner; now a full step. Before the data step so server problems show apart from the data change, the data step can be checked on a real address from the phone and the laptop, and the email-domain step gets the app's address for its links.
+## Step 11 outline (Vercel test version; owner 12 Dec 2026)
+- Why its own step, before the budget moves to the database (owner's choice, 12 Dec 2026): Vercel was in the plan only as a line ("Vercel test version"), later added on to the email-domain step without asking the owner; now a full step. Before the data step so server problems show apart from the data change, the data step can be checked on a real address from the phone and the laptop, and the email-domain step gets the app's address for its links.
 - To do (details agreed at the start of the step, one question at a time):
   1. Vercel account (the owner, click by click) and the project linked to the GitHub repository (`app/` as the root folder; Vite build `npm run build`, output `dist`).
   2. Keys: `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` in Vercel › Environment Variables (typed by the owner, never in the chat).
