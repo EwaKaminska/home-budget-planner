@@ -7,10 +7,10 @@ with a forecast. Every person sees only their own budget.
 Stack: Vue 3 + Vite + TypeScript, Tailwind CSS v4 + shadcn-vue (reka-ui, Lucide icons),
 Supabase (Postgres with row level security, login).
 
-> **Status (11 December 2026):** work in progress. Email login runs on Supabase (step 9):
-> register, confirm, log in, reset password, and in Settings › Profile name, email,
-> password and delete account (30 days in the trash). The budget itself is still kept in
-> this browser, per account, until step 11. Next: Google login (step 10).
+> **Status (11 December 2026):** work in progress. Login runs on Supabase: email (step 9:
+> register, confirm, log in, reset password; in Settings › Profile name, email, password and
+> delete account with 30 days in the trash) and Google (step 10). The budget itself is still
+> kept in this browser, per account, until step 11. Next: budget data in the database (step 11).
 > See [Roadmap](#roadmap) and `PLAN.md` for details.
 
 ## Start here
@@ -37,11 +37,17 @@ You need [Node.js](https://nodejs.org) 20 or newer and git.
    ```bash
    npm run dev
    ```
-   Open <http://localhost:5173> and create an account (a confirmation email comes first).
+   Open <http://localhost:5173> and create an account (a confirmation email comes first), or
+   use **Continue with Google** (only the Google test users listed in Google Cloud, until launch).
 
 ### How the login works
 
 - Login, sign-up, confirmation and password reset run on Supabase Auth.
+- **Continue with Google** (on Log in and Create account) logs in or creates the account; an
+  existing account with the same email is joined (same budget). An account made by Google
+  can add a password in Settings › Profile (then it logs in with the email too) and shows
+  the Google photo until an own one is chosen. Google Cloud's consent screen is in Testing
+  (only listed test users) until launch.
 - Until step 12 the emails come from Supabase's built-in sender: it sends only to the
   project team's addresses, about 2 an hour.
 - The tour and start-window answers and the name are saved in `profiles`; the budget,
@@ -240,6 +246,7 @@ node tour.cjs <path to app/.env.test> 390 844     # the tour on a phone (width a
 | `flow.cjs` | Settings click-through |
 | `plan.cjs` | plans moved when a category is deleted |
 | `auth.cjs` | login screens on the server (sends no email), two accounts in one browser |
+| `google.cjs` | the Google button and the way to Google and back (no Google login: Google blocks robots) |
 | `login.cjs`, `restore.cjs`, `twotabs.cjs` | log in / out and links, restoring a deleted account, two tabs of one account |
 | `profile.cjs` | Settings › Profile on the server (name, email, password, delete) |
 | `tour.cjs`, `start.cjs`, `startwin.cjs` | the tour and the start window |
@@ -259,7 +266,7 @@ node tour.cjs <path to app/.env.test> 390 844     # the tour on a phone (width a
 | 7 | GitHub repository | Done |
 | 8 | Supabase database with row level security | Done |
 | 9 | Email login: register, confirm, log in, reset password, account | Done |
-| 10 | Google login | |
+| 10 | Google login | Done |
 | 11 | Budget data, settings and backup in the database; Polish language | |
 | 12 | Own email domain and a Vercel test version | |
 | 13 | Final checks, privacy policy and launch | |
