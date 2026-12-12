@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Settings › Profile (step 9 part C): card Profile = photo (this browser until step 11) and name (server), "Save changes";
+// Settings › Profile (step 9 part C): card Profile = photo (this browser until step 12) and name (server), "Save changes";
 // A click on the avatar picks a photo; "Save changes" and Cancel show only after a new photo or a click into Name
 // (owner, 11 Dec 2026). All action buttons sit on the right.
 // card Login = email and password shown as text, each with "Change…" that opens its form in place (owner, 11 Dec 2026):

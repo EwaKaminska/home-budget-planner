@@ -1,5 +1,5 @@
 // The person's profile as shown (header, Settings): name and login email come from the account on the server
-// (budget/account.ts); the photo is kept in this browser per account until step 11.
+// (budget/account.ts); the photo is kept in this browser per account until step 12.
 import { reactive, watch } from 'vue'
 
 export interface Profile {
@@ -27,7 +27,7 @@ export function switchProfileAccount(id: string) {
 export const profileKey = (id: string) => `${KEY}:${id}`
 export const LEGACY_PROFILE_KEY = KEY
 
-/** The photo stays in this browser until step 11 (storage); name and email come from the account (server). */
+/** The photo stays in this browser until step 12 (storage); name and email come from the account (server). */
 /** The photo shown (header, Settings): the own one, else the Google one, unless it was removed (owner, 11 Dec 2026). */
 export const shownPhoto = (): string | undefined => profile.photo ?? (profile.noGooglePhoto ? undefined : profile.googlePhoto)
 

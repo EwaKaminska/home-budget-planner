@@ -10,7 +10,7 @@ Pasted by the owner into the Supabase dashboard (step 9, part A3). The files her
 
 With "Secure email change" on, Supabase sends the change email to both the old and the new address, so its text fits both.
 
-## Our own emails (step 12: sent by our function through the email service, not by Supabase Auth)
+## Our own emails (step 13: sent by our function through the email service, not by Supabase Auth)
 
 | When | Subject | Body |
 |---|---|---|

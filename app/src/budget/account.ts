@@ -3,7 +3,7 @@
 // account with the same email); an account made by Google can set a password in Settings › Profile (owner, 11 Dec 2026). The session is kept by Supabase in this browser.
 // Part C: name, email and the flags tourSeen / startDone live in `profiles` on the server; Settings › Profile changes
 // the name, the email (confirmed by links to both addresses), the password, and deletes the account (30-day trash).
-// Until step 11 the budget, preferences and the profile photo stay in this browser per account (keys end with ":<user id>").
+// Until step 12 the budget, preferences and the profile photo stay in this browser per account (keys end with ":<user id>").
 import { computed, ref, watch } from 'vue'
 import type { AuthError, Session } from '@supabase/supabase-js'
 import { emailLink, GOOGLE_KEY, googleReturn, supabase } from '@/lib/supabase'
@@ -151,7 +151,7 @@ async function apply(session: Session | null) {
     phase.value = 'deleted'
     return
   }
-  // No server answer (offline): open the app anyway, the budget is in this browser until step 11.
+  // No server answer (offline): open the app anyway, the budget is in this browser until step 12.
   pendingEmail.value = user.new_email ?? ''
   const name = data?.name || (user.user_metadata?.name as string | undefined) || (user.email ?? '').split('@')[0]!
   // A flag is on when the server or this browser has it on (a flag saved offline, or by the app before part C).
@@ -386,7 +386,7 @@ export async function setPassword(next: string): Promise<(Problem & { field?: 'n
 
 /**
  * Delete account: the profile goes to the 30-day trash on the server (its data are hidden until restored or removed),
- * then the account is logged out on every device. The budget stays in this browser until step 11, so a restore brings it back.
+ * then the account is logged out on every device. The budget stays in this browser until step 12, so a restore brings it back.
  */
 export async function deleteAccount(): Promise<Problem | void> {
   const a = current.value

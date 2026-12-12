@@ -10,7 +10,7 @@ Supabase (Postgres with row level security, login).
 > **Status (11 December 2026):** work in progress. Login runs on Supabase: email (step 9:
 > register, confirm, log in, reset password; in Settings › Profile name, email, password and
 > delete account with 30 days in the trash) and Google (step 10). The budget itself is still
-> kept in this browser, per account, until step 11. Next: budget data in the database (step 11).
+> kept in this browser, per account, until step 12. Next: a Vercel test version (step 11).
 > See [Roadmap](#roadmap) and `PLAN.md` for details.
 
 ## Start here
@@ -48,10 +48,10 @@ You need [Node.js](https://nodejs.org) 20 or newer and git.
   can add a password in Settings › Profile (then it logs in with the email too) and shows
   the Google photo until an own one is chosen. Google Cloud's consent screen is in Testing
   (only listed test users) until launch.
-- Until step 12 the emails come from Supabase's built-in sender: it sends only to the
+- Until step 13 the emails come from Supabase's built-in sender: it sends only to the
   project team's addresses, about 2 an hour.
 - The tour and start-window answers and the name are saved in `profiles`; the budget,
-  preferences and the profile photo stay in this browser per account (until step 11).
+  preferences and the profile photo stay in this browser per account (until step 12).
 - **Log out** logs out this device only. A deleted account can be restored by logging in
   within 30 days.
 
@@ -101,7 +101,7 @@ standing rules for the agent (it loads by itself in Claude Code).
 
 **Settings** (under the avatar)
 
-- **Profile**: photo (in this browser until step 11), name, email change (confirmed from both
+- **Profile**: photo (in this browser until step 12), name, email change (confirmed from both
   addresses), password change, delete account (30 days in the trash).
 - **Preferences**: currency (PLN / EUR / USD), theme (Light / Dark / Same as my device).
 - **Categories**, **Places**, **Goals**: rename in place, plans per month, delete and
@@ -134,7 +134,7 @@ Full rules: `PLAN.md`, section "Budget model (v2)".
 
 ## Database (Supabase)
 
-The database is ready (step 8). Login and the profile use it since step 9; the budget data move there in step 11.
+The database is ready (step 8). Login and the profile use it since step 9; the budget data move there in step 12.
 
 - Project `Home-budget-planner`, free plan, region West EU (Ireland).
 - **Row level security on every table**: a person can read, add, change and delete
@@ -267,9 +267,10 @@ node tour.cjs <path to app/.env.test> 390 844     # the tour on a phone (width a
 | 8 | Supabase database with row level security | Done |
 | 9 | Email login: register, confirm, log in, reset password, account | Done |
 | 10 | Google login | Done |
-| 11 | Budget data, settings and backup in the database; Polish language | |
-| 12 | Own email domain and a Vercel test version | |
-| 13 | Final checks, privacy policy and launch | |
+| 11 | Vercel test version | |
+| 12 | Budget data, settings and backup in the database; Polish language | |
+| 13 | Own email domain with our email texts | |
+| 14 | Final checks, privacy policy and launch | |
 
 Later ideas: exchange rates (NBP), goals over the year, plan vs actual map, Assets module.
 

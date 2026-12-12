@@ -1,5 +1,5 @@
 // t('month.balanceNow') returns the text for the current language; t('month.leftOf', { left, plan }) fills in {left} and {plan}.
-// Only English for now; Polish is added in step 11 as pl.ts.
+// Only English for now; Polish is added in step 12 as pl.ts.
 import { en } from './en'
 
 const messages = { en }

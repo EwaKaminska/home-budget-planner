@@ -97,7 +97,7 @@ const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) fails++
   await themeButton(); await sleep(200);
   const inApp = await dark();
   ok(inApp !== onLogin, 'theme button inside the app');
-  // an item in A's own budget (this browser, until step 11)
+  // an item in A's own budget (this browser, until step 12)
   await p.evaluate(MOD);
   await p.evaluate(async () => {
     const s = await window.__mod('budget/store');

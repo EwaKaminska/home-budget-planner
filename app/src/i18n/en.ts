@@ -1,5 +1,5 @@
 // Every text the user sees lives here. Components call t('key') and never hold text themselves.
-// For Polish (step 11) add pl.ts with the same keys. {name} marks a value filled in by the app.
+// For Polish (step 12) add pl.ts with the same keys. {name} marks a value filled in by the app.
 export const en = {
   app: {
     name: 'Budget planner',
@@ -457,7 +457,7 @@ export const en = {
     },
     preferences: {
       language: 'Language',
-      languageHint: 'Polish comes with the database (step 11).',
+      languageHint: 'Polish comes with the database (step 12).',
       english: 'English',
       currency: 'Currency',
       currencyHint: 'Changes the symbol and number format only; amounts are not converted.',

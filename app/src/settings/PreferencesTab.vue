@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Settings › Preferences: language (English until step 11), currency, default theme. Saved at once (no Save button).
+// Settings › Preferences: language (English until step 12), currency, default theme. Saved at once (no Save button).
 // Choosing a theme here also drops the header button's choice in this browser, so the new default shows at once.
 import { computed } from 'vue'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'

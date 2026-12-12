@@ -5,7 +5,7 @@
 //   const id = await logIn(p, env);                        // account A, tour and start window already answered
 //   const id = await logIn(p, env, { first: true });       // account A as a new account: the tour starts by itself
 //   options: who 'A' | 'B'; storage {key: value} put in localStorage before logging in (e.g. 'hbp-v2-theme-now').
-// The budget, prefs and profile photo stay in this browser per account (key ends with ':' + id) until step 11;
+// The budget, prefs and profile photo stay in this browser per account (key ends with ':' + id) until step 12;
 // every login starts from an empty browser (localStorage cleared), so each script starts with an empty budget.
 const fs = require('fs');
 const URL = 'http://localhost:5173';
