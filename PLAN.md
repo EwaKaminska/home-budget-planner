@@ -34,9 +34,9 @@ This file holds the current state and the decisions in force. Superseded decisio
   1. Vercel account (the owner, click by click) and the project linked to the GitHub repository (`app/` as the root folder; Vite build `npm run build`, output `dist`).
   2. Keys: `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` in Vercel › Environment Variables (typed by the owner, never in the chat).
   3. Page addresses: a rule so `/login`, `/reset`, `/register`, `/settings`… open the app (single-page app rewrite to `index.html`), else email links give 404.
-  4. The app's address: Vercel's free `….vercel.app` or a subdomain of the owner's domain (a DNS record).
+  4. The app's address (owner, 12 Dec 2026): Vercel's free `….vercel.app` for the test version; a subdomain of the owner's domain can come in step 13 or at launch (the old address then redirects).
   5. Supabase › URL Configuration: the Vercel address as Site URL or an extra redirect (localhost stays for development); Google client: the Vercel address as a JavaScript origin.
-  6. Who may open it while it is a test version (open address vs. protected), and how updates get there (every push to `main`, preview links for branches).
+  6. Access (owner, 12 Dec 2026): an open address (anyone with the link sees Log in, as in the real app; login and the step-8 rules guard the data). Updates: Vercel's default, every push to `main` updates the address; branch preview links stay behind Vercel's login (its Standard Protection).
   7. Checks on the Vercel address: login (email, Google), email links, two devices, the scripts that can run against it.
 - Afterwards: tag `step-11-approved`; the Supabase-setup skill note gets the Vercel pitfalls.
 
