@@ -1,4 +1,4 @@
-// APP_URL: the address to check (default the dev server), e.g. APP_URL=https://home-budget-planner-clarity.vercel.app
+// APP_URL: the address to check (default the dev server), e.g. APP_URL=https://budget.digitalstory.pl
 const APP = (process.env.APP_URL || "http://localhost:5173").replace(/\/$/, "");
 // Step 10: the Google button and "or use your email" on Log in and Register; a click goes to Google's window
 // (accounts.google.com, the app's client); a return with an error shows the message on Log in. No Google login.

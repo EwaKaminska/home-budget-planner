@@ -8,12 +8,12 @@ Stack: Vue 3 + Vite + TypeScript, Tailwind CSS v4 + shadcn-vue (reka-ui, Lucide 
 Supabase (Postgres with row level security, login).
 
 > **Status (13 December 2026):** work in progress. A test version runs at
-> <https://home-budget-planner-clarity.vercel.app> (Vercel, step 11; every push to `main`
-> updates it). Login runs on Supabase: email (register, confirm, log in, reset password;
+> <https://budget.digitalstory.pl> (Vercel, steps 11 and 13; the old
+> `home-budget-planner-clarity.vercel.app` redirects there; every push to `main` updates it). Login runs on Supabase: email (register, confirm, log in, reset password;
 > Settings › Profile with name, email, password and delete account with 30 days in the trash)
 > and Google. The budget, settings and profile photo are saved in the database (step 12), with
 > a copy in the browser so changes made without internet are sent later; the app speaks Polish
-> and English. Next: own domain, the app's address and email with our texts (step 13).
+> and English. Now: step 13 (own domain): the address is done, email with our texts comes next.
 > See [Roadmap](#roadmap) and `PLAN.md` for details.
 
 ## Start here
@@ -248,7 +248,7 @@ mkdir -p /tmp/hbp-checks && cp app/tests/*.cjs /tmp/hbp-checks && cd /tmp/hbp-ch
 npm i puppeteer-core
 node audit.cjs <path to app/.env.test> 1440       # numbers audit (SCENARIO=unpaid for unpaid items)
 node tour.cjs <path to app/.env.test> 390 844     # the tour on a phone (width and height as two words)
-APP_URL=https://home-budget-planner-clarity.vercel.app node login.cjs <path to app/.env.test> 1440
+APP_URL=https://budget.digitalstory.pl node login.cjs <path to app/.env.test> 1440
 ```
 
 | Script | Checks |

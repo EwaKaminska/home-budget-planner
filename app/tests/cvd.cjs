@@ -1,4 +1,4 @@
-// APP_URL: the address to check (default the dev server), e.g. APP_URL=https://home-budget-planner-clarity.vercel.app
+// APP_URL: the address to check (default the dev server), e.g. APP_URL=https://budget.digitalstory.pl
 const APP = (process.env.APP_URL || "http://localhost:5173").replace(/\/$/, "");
 // Color-blindness check of the group colors (Machado 2009 simulation, full severity; CIEDE2000 distance).
 const puppeteer = require('puppeteer-core');

@@ -1,4 +1,4 @@
-// APP_URL: the address to check (default the dev server), e.g. APP_URL=https://home-budget-planner-clarity.vercel.app
+// APP_URL: the address to check (default the dev server), e.g. APP_URL=https://budget.digitalstory.pl
 const APP = (process.env.APP_URL || "http://localhost:5173").replace(/\/$/, "");
 // Shared login for the browser checks (step 9 part D): logs in a real Supabase test account through the Log in form.
 // The passwords are read from app/.env.test (path given as the first argument of every script) and never printed.

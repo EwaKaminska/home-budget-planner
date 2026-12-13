@@ -1,4 +1,4 @@
-// APP_URL: the address to check (default the dev server), e.g. APP_URL=https://home-budget-planner-clarity.vercel.app
+// APP_URL: the address to check (default the dev server), e.g. APP_URL=https://budget.digitalstory.pl
 const APP = (process.env.APP_URL || "http://localhost:5173").replace(/\/$/, "");
 // Part B quick check: login screens on Supabase with test account A (password read from app/.env.test, never printed).
 const fs = require('fs'), path = require('path');

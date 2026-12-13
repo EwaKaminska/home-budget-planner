@@ -1,4 +1,4 @@
-// APP_URL: the address to check (default the dev server), e.g. APP_URL=https://home-budget-planner-clarity.vercel.app
+// APP_URL: the address to check (default the dev server), e.g. APP_URL=https://budget.digitalstory.pl
 const APP = (process.env.APP_URL || "http://localhost:5173").replace(/\/$/, "");
 // Settings tabs on phones: one row, scrolls sideways, the open tab in view. node tabs.cjs <path to app/.env.test>
 const puppeteer = require('puppeteer-core'); const { readEnv, logIn } = require('./_login.cjs'); const env = readEnv(process.argv[2]); const sleep = (ms) => new Promise(r => setTimeout(r, ms));

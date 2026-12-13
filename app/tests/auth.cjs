@@ -1,4 +1,4 @@
-// APP_URL: the address to check (default the dev server), e.g. APP_URL=https://home-budget-planner-clarity.vercel.app
+// APP_URL: the address to check (default the dev server), e.g. APP_URL=https://budget.digitalstory.pl
 const APP = (process.env.APP_URL || "http://localhost:5173").replace(/\/$/, "");
 // Login screens on the server (step 9). Dev server running. Run from a temporary folder with puppeteer-core:
 //   node auth.cjs <path to app/.env.test> [width]   (default 1440; also 390 for phones). Screenshots auth-<n>-<width>.png here.
