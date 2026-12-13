@@ -13,6 +13,7 @@ Jak dopisywać: do danej sekcji do której przynależy najlepiej z datą np. `- 
 
 ## Po starcie bardziej konkretne do omówienia, spriorytetyzowania, opisania i dodania do githuba jako issues
 
+- (13.12) Telefon 360 px: nazwa miesiąca w wyborze miesiąca jest ucięta („Decembe…”).
 - (13.12) Zmiana zachowania formularza dodawania pozycji: po dodaniu pozycji nie otwieraj jednak automatycznie kolejnego, szczególnie na mobile robi to wrażenie jakby to co właśnie zatwierdziłam się nie zapisało
 - (13.12) Dashboard zerostate: button “Add first item” powinien brzmieć: “Add first transaction” i powinien działać identycznie jak Add transaction, czyli rozwinąć listę aby user wybrał co chce dodać, a nie od razu otwierać income
 - (13.12) Kategorie - dodajemy ikony w zakładkach na miesiącu i w ustawieniach

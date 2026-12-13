@@ -11,8 +11,9 @@ Supabase (Postgres with row level security, login).
 > <https://home-budget-planner-clarity.vercel.app> (Vercel, step 11; every push to `main`
 > updates it). Login runs on Supabase: email (register, confirm, log in, reset password;
 > Settings › Profile with name, email, password and delete account with 30 days in the trash)
-> and Google. The budget itself is still kept in each browser, per address and per account,
-> until step 12. Next: budget data in the database and Polish (step 12).
+> and Google. The budget, settings and profile photo are saved in the database (step 12), with
+> a copy in the browser so changes made without internet are sent later; the app speaks Polish
+> and English. Next: own domain, the app's address and email with our texts (step 13).
 > See [Roadmap](#roadmap) and `PLAN.md` for details.
 
 ## Start here
@@ -54,8 +55,10 @@ You need [Node.js](https://nodejs.org) 20 or newer and git.
   (only listed test users) until launch.
 - Until step 13 the emails come from Supabase's built-in sender: it sends only to the
   project team's addresses, about 2 an hour.
-- The tour and start-window answers and the name are saved in `profiles`; the budget,
-  preferences and the profile photo stay in this browser per account (until step 12).
+- Everything is saved in the database: the budget, preferences, view choices, the profile
+  photo, the tour and start-window answers. Without internet the changes wait in the browser
+  (a bar says so) and are sent when the connection is back. Other tabs follow at once; another
+  device gets the fresh budget when the person comes back to the app.
 - **Log out** logs out this device only. A deleted account can be restored by logging in
   within 30 days.
 
@@ -105,9 +108,9 @@ standing rules for the agent (it loads by itself in Claude Code).
 
 **Settings** (under the avatar)
 
-- **Profile**: photo (in this browser until step 12), name, email change (confirmed from both
+- **Profile**: photo, name, email change (confirmed from both
   addresses), password change, delete account (30 days in the trash).
-- **Preferences**: currency (PLN / EUR / USD), theme (Light / Dark / Same as my device).
+- **Preferences**: language (Polski / English), currency (PLN / EUR / USD), theme (Light / Dark / Same as my device).
 - **Categories**, **Places**, **Goals**: rename in place, plans per month, delete and
   move items to another category / place / goal.
 - **Data**: download a backup (JSON) and restore it.
@@ -118,6 +121,7 @@ standing rules for the agent (it loads by itself in Claude Code).
 - A 12-step tour on demo data after the first login; **Take the tour again** in the account menu.
 - A start window: currency and "How much money do you have today?".
 - Light and dark mode everywhere, the button is always visible.
+- Polish and English: the login screens follow the device (with a PL / EN switch), after login the account's language.
 
 ## The budget model in short
 
@@ -138,7 +142,7 @@ Full rules: `PLAN.md`, section "Budget model (v2)".
 
 ## Database (Supabase)
 
-The database is ready (step 8). Login and the profile use it since step 9; the budget data move there in step 12.
+The database is ready (step 8). Login and the profile use it since step 9, the budget data and settings since step 12.
 
 - Project `Home-budget-planner`, free plan, region West EU (Ireland).
 - **Row level security on every table**: a person can read, add, change and delete
@@ -192,8 +196,8 @@ v2-full-app/                 the git repository
       tour/                  the tour and the start window
       components/            own components (Picker, AmountInput, RepeatEditor, InfoTip, toasts, icons) and shadcn ui/
       design-system/         the /design-system page and the contrast checks
-      lib/supabase.ts        the Supabase client (login)
-      i18n/en.ts             all UI text (no text inside components)
+      lib/supabase.ts        the Supabase client
+      i18n/en.ts, pl.ts      all UI text, English and Polish (no text inside components)
       style.css              colors: primitives, roles, Tailwind classes
       AppShell.vue           header, menu, demo bar, page switch
     supabase/
@@ -258,6 +262,8 @@ APP_URL=https://home-budget-planner-clarity.vercel.app node login.cjs <path to a
 | `login.cjs`, `restore.cjs`, `twotabs.cjs` | log in / out and links, restoring a deleted account, two tabs of one account |
 | `profile.cjs` | Settings › Profile on the server (name, email, password, delete) |
 | `tour.cjs`, `start.cjs`, `startwin.cjs` | the tour and the start window |
+| `sync.cjs`, `offline.cjs` | laptop ↔ phone on one account; no internet, server problems, two tabs and devices |
+| `lang.cjs` | Polish and English: device language, the switch, a new account in Polish, the demo |
 | `cvd.cjs`, `tabs.cjs` | color blindness, phone tabs |
 | `shots.cjs` | screenshots of the main pages, five widths, light and dark |
 
@@ -276,7 +282,7 @@ APP_URL=https://home-budget-planner-clarity.vercel.app node login.cjs <path to a
 | 9 | Email login: register, confirm, log in, reset password, account | Done |
 | 10 | Google login | Done |
 | 11 | Vercel test version | Done |
-| 12 | Budget data, settings and backup in the database; Polish language | |
+| 12 | Budget data, settings and backup in the database; Polish language | Done |
 | 13 | Own domain: the app's address and email with our texts | |
 | 14 | Final checks, privacy policy and launch | |
 
