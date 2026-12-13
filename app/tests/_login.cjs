@@ -6,9 +6,11 @@ const APP = (process.env.APP_URL || "http://localhost:5173").replace(/\/$/, "");
 //   const env = readEnv(process.argv[2]);
 //   const id = await logIn(p, env);                        // account A, tour and start window already answered
 //   const id = await logIn(p, env, { first: true });       // account A as a new account: the tour starts by itself
-//   options: who 'A' | 'B'; storage {key: value} put in localStorage before logging in (e.g. 'hbp-v2-theme-now').
-// The budget, prefs and profile photo stay in this browser per account (key ends with ':' + id) until step 12;
-// every login starts from an empty browser (localStorage cleared), so each script starts with an empty budget.
+//   options: who 'A' | 'B'; storage {key: value} put in localStorage before logging in (e.g. 'hbp-v2-theme-now');
+//   keep: true keeps the account's budget on the server (default: emptied, see below).
+// Since step 12 the budget, prefs and profile photo live on the server: every login empties the test account's budget
+// there and resets its preferences and photo (then reloads), so each script starts as a new account's empty budget
+// (the starter categories come back). The browser is emptied too (localStorage cleared).
 const fs = require('fs');
 const URL = APP;
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -44,7 +46,23 @@ const setServerFlags = (p, v) => p.evaluate(async (v) => {
   return r.error?.message || 'ok';
 }, v);
 
-async function logIn(p, env, { who = 'A', first = false, storage = {} } = {}) {
+// Empties the logged-in test account on the server: all budget rows (the built-in "Other" stays), preferences, photo.
+const wipeServer = (p) => p.evaluate(async () => {
+  const { supabase } = await window.__mod('lib/supabase');
+  const { data } = await supabase.auth.getSession();
+  const id = data.session.user.id;
+  for (const t of ['openings', 'month_plans', 'group_plans', 'items', 'recurrence_rules', 'categories', 'goals', 'places']) {
+    let q = supabase.from(t).delete().eq('user_id', id);
+    if (t === 'categories' || t === 'places') q = q.eq('is_other', false);
+    const r = await q;
+    if (r.error) return t + ': ' + r.error.message;
+  }
+  await supabase.from('categories').update({ plan: null }).eq('user_id', id);
+  const r = await supabase.from('profiles').update({ currency: 'PLN', theme: 'system', ui: {}, photo: null, no_google_photo: false }).eq('id', id);
+  return r.error?.message || 'ok';
+});
+
+async function logIn(p, env, { who = 'A', first = false, storage = {}, keep = false } = {}) {
   const email = env[`TEST_${who}_EMAIL`], password = env[`TEST_${who}_PASSWORD`];
   await p.goto(URL + '/login');
   await p.evaluate((storage) => {
@@ -55,6 +73,11 @@ async function logIn(p, env, { who = 'A', first = false, storage = {} } = {}) {
   await formLogIn(p, email, password);
   await p.evaluate(MOD);
   const id = await userId(p);
+  if (!keep) {
+    const w = await wipeServer(p);
+    if (w !== 'ok') throw new Error('could not empty the test account: ' + w);
+    if (!first) { await p.reload(); await wait(2000); await p.evaluate(MOD); }
+  }
   if (first) {
     // make it a new account again: flags off on the server and in this browser, log out, log in through the form
     if ((await setServerFlags(p, false)) !== 'ok') throw new Error('could not reset the tour flags');

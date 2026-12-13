@@ -65,6 +65,7 @@ export interface Item extends ItemFields {
   date: string
   done: boolean // Paid / Received
   ruleId?: string // made by a repeating rule
+  ruleDate?: string // the rule's date it was made for; stays when Paid moves the item (server: rule_date)
 }
 
 export type Repeat =

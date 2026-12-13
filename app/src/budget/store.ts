@@ -1,7 +1,9 @@
-// The budget in the browser (prototype until step 9: login is simulated, no database).
-// Each account's budget and preferences are saved in localStorage under its own keys ("hbp-v2-budget:<account>");
-// the demo lives only in memory and resets on reload. Logged out, the preferences key without an account keeps the theme.
+// The budget of the open account (step 12 part 1): read from the server when the account opens (budget/server.ts),
+// kept in memory while the app runs, and every change saved back to the server a moment later (only what changed).
+// Preferences (currency, theme, view choices) live in the account's profile on the server. The demo lives only in
+// memory and resets on reload. Logged out, the preferences key in this browser keeps the theme of the login screens.
 import { computed, reactive, ref, watch } from 'vue'
+import { loadAccount, replaceAll, saveChanges, saveProfile } from './server'
 import demoJson from './demo-budget.json'
 import type { Budget, Category, Goal, Group, Item, ItemFields, Place, Rule } from './types'
 import { GROUPS, has, isInflow } from './types'
@@ -13,12 +15,12 @@ const BUDGET_KEY = 'hbp-v2-budget'
 const PREFS_KEY = 'hbp-v2-prefs'
 /** The account whose data is open ('' = logged out). Set by switchStoreAccount (budget/account.ts). */
 let account = ''
-const keyOf = (base: string) => (account ? `${base}:${account}` : base)
 
 // Copies plain data; structuredClone can't copy Vue's reactive objects.
 const clone = <T>(x: T): T => JSON.parse(JSON.stringify(x))
 
-export const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4)
+/** New ids are uuids, as on the server. */
+export const uid = () => crypto.randomUUID()
 
 /** Every group has a built-in category "Other" (owner, 6 Dec 2026): items of a deleted category move there by default.
  * A category already named "Other" becomes the built-in one, so there are never two. */
@@ -32,17 +34,11 @@ function withOthers(b: Budget): Budget {
   return b
 }
 
+/** Logged out: an empty budget, never saved. */
 function emptyBudget(): Budget {
   return withOthers({
     version: 2,
-    categories: [
-      { id: uid(), group: 'income', name: 'Salary' },
-      { id: uid(), group: 'expenses', name: 'Groceries' },
-      { id: uid(), group: 'expenses', name: 'Eating out' },
-      { id: uid(), group: 'bills', name: 'Rent' },
-      { id: uid(), group: 'debt', name: 'Loan' },
-      { id: uid(), group: 'savings', name: 'Emergency fund' },
-    ],
+    categories: [],
     places: [{ id: uid(), name: 'Other', groups: [...GROUPS], other: true }],
     goals: [],
     items: [],
@@ -51,6 +47,15 @@ function emptyBudget(): Budget {
     monthPlans: {},
   })
 }
+/** A new account starts with a few common categories (once: `ui.seeded` in the profile). */
+const STARTER: [Group, string][] = [
+  ['income', 'Salary'],
+  ['expenses', 'Groceries'],
+  ['expenses', 'Eating out'],
+  ['bills', 'Rent'],
+  ['debt', 'Loan'],
+  ['savings', 'Emergency fund'],
+]
 
 /** The demo, moved in time so its "current" month is today's month. */
 function demoBudget(): Budget {
@@ -76,18 +81,6 @@ function demoBudget(): Budget {
   return src
 }
 
-function load(): Budget {
-  try {
-    const raw = localStorage.getItem(keyOf(BUDGET_KEY))
-    if (raw) {
-      const b = JSON.parse(raw) as Budget
-      if (b.version === 2) return withOthers(b)
-    }
-  } catch {
-    /* broken storage: start fresh */
-  }
-  return emptyBudget()
-}
 
 // ---------- preferences (saved at once) ----------
 export type ThemeChoice = 'light' | 'dark' | 'system'
@@ -105,8 +98,15 @@ interface Prefs {
   structureScope?: StructureScope // Structure chart: Paid only or Total (paid + to pay); default Total
 }
 const prefsDefault: Prefs = { theme: 'system', currency: 'PLN', sectionView: {} }
+/** Logged out: the preferences kept in this browser (only the theme matters on the login screens). */
 const readPrefs = (): Prefs => {
-  const p = { ...prefsDefault, sectionView: {}, ...JSON.parse(localStorage.getItem(keyOf(PREFS_KEY)) || '{}') }
+  let saved = {}
+  try {
+    saved = JSON.parse(localStorage.getItem(PREFS_KEY) || '{}')
+  } catch {
+    /* broken: defaults */
+  }
+  const p = { ...prefsDefault, sectionView: {}, ...saved }
   // settings that no longer exist
   for (const k of ['chartDefault', 'planFolded', 'themeNow']) delete (p as unknown as Record<string, unknown>)[k]
   if (p.chartNow !== 'balance') p.chartNow = 'structure'
@@ -123,7 +123,42 @@ watch(themeNow, (v) => (v ? localStorage.setItem(THEME_KEY, v) : localStorage.re
 export const clearThemeNow = () => (themeNow.value = undefined)
 
 export const prefs = reactive<Prefs>(readPrefs())
-watch(prefs, () => localStorage.setItem(keyOf(PREFS_KEY), JSON.stringify(prefs)), { deep: true })
+const setPrefs = (next: Prefs) => {
+  for (const k of Object.keys(prefs)) delete (prefs as unknown as Record<string, unknown>)[k]
+  Object.assign(prefs, next)
+}
+/** Preferences of an account, from its profile on the server. */
+const prefsOf = (p: { currency: string; theme: string; ui: Record<string, unknown> }): Prefs => {
+  const ui = p.ui as Partial<Prefs>
+  return {
+    theme: p.theme as ThemeChoice,
+    currency: p.currency as Currency,
+    sectionView: { ...(ui.sectionView ?? {}) },
+    chartNow: ui.chartNow === 'balance' ? 'balance' : 'structure',
+    ...(ui.structureScope ? { structureScope: ui.structureScope } : {}),
+  }
+}
+// what the profile's `ui` holds besides the view choices (e.g. `seeded`): kept as it is
+let uiOther: Record<string, unknown> = {}
+const uiOf = (): Record<string, unknown> => ({
+  ...uiOther,
+  sectionView: prefs.sectionView,
+  chartNow: prefs.chartNow,
+  ...(prefs.structureScope ? { structureScope: prefs.structureScope } : {}),
+})
+let prefsTimer: ReturnType<typeof setTimeout> | undefined
+watch(
+  prefs,
+  () => {
+    if (!account) return localStorage.setItem(PREFS_KEY, JSON.stringify(prefs))
+    if (!loaded) return
+    const id = account
+    const change = { currency: prefs.currency, theme: prefs.theme, ui: clone(uiOf()) }
+    clearTimeout(prefsTimer)
+    prefsTimer = setTimeout(() => saveProfile(id, change).catch((e) => console.error('Saving the preferences failed', e)), 300)
+  },
+  { deep: true },
+)
 
 const systemDark = window.matchMedia('(prefers-color-scheme: dark)')
 const systemIsDark = ref(systemDark.matches)
@@ -139,42 +174,101 @@ export const chartView = computed({
 })
 
 // ---------- budget state ----------
-const mine = ref<Budget>(load())
+const mine = ref<Budget>(emptyBudget())
 const demo = ref<Budget | null>(null)
 export const demoMode = computed(() => demo.value !== null)
 export const budget = computed<Budget>(() => demo.value ?? mine.value)
-// logged out nothing is saved, so the old (step 6a) budget is never overwritten before an account claims it
-watch(mine, (b) => account && localStorage.setItem(keyOf(BUDGET_KEY), JSON.stringify(b)), { deep: true })
 
-// Another tab of the same account saved its budget or preferences: take that version, so the tabs never overwrite
-// each other (owner's bug, 11 Dec 2026: the email link opens a new tab while the old one stays open).
-// Writing the same text back doesn't fire the event again, so this can't loop.
-window.addEventListener('storage', (e) => {
-  if (!account || !e.key) return
-  if (e.key === keyOf(BUDGET_KEY)) mine.value = load()
-  if (e.key === keyOf(PREFS_KEY)) {
-    const next = readPrefs()
-    for (const k of Object.keys(prefs)) delete (prefs as unknown as Record<string, unknown>)[k]
-    Object.assign(prefs, next)
+// ---------- saving to the server ----------
+/** The open account's budget was read from the server: only then are changes saved (never an empty budget over it). */
+let loaded = false
+/** The last version the server has. */
+let saved: Budget | null = null
+let replaceNext = false
+let saving: Promise<void> | null = null
+let again = false
+let saveTimer: ReturnType<typeof setTimeout> | undefined
+/** A save failed (part 2 shows it to the person); the next change tries again. */
+export const saveFailed = ref(false)
+watch(
+  mine,
+  () => {
+    if (!account || !loaded) return
+    clearTimeout(saveTimer)
+    saveTimer = setTimeout(() => void flushSaves(), 150)
+  },
+  { deep: true },
+)
+/** Sends what changed since the last save (also called before logging out). */
+export async function flushSaves(): Promise<void> {
+  clearTimeout(saveTimer)
+  if (!account || !loaded || !saved) return
+  if (saving) {
+    again = true
+    return saving
   }
-})
+  const id = account
+  const next = clone(mine.value)
+  const replace = replaceNext
+  replaceNext = false
+  saving = (replace ? replaceAll(next, id) : saveChanges(saved, next, id)).then(
+    () => {
+      if (account === id) saved = next
+      saveFailed.value = false
+    },
+    (e) => {
+      console.error('Saving failed: ' + (e instanceof Error ? e.message : JSON.stringify(e)))
+      if (replace) replaceNext = true
+      saveFailed.value = true
+    },
+  )
+  await saving
+  saving = null
+  if (again) {
+    again = false
+    await flushSaves()
+  }
+}
 
-/** Opens another account's data (or the logged-out state with ''). Writes happen through the watchers, under the new
- * keys. Logging out keeps the account's default theme on the login screens, so the look doesn't jump. */
-export function switchStoreAccount(id: string) {
+/** Opens an account: reads its budget and preferences from the server ('' = logged out: an empty budget, nothing
+ * saved). Logging out keeps the account's default theme on the login screens, so the look doesn't jump.
+ * Throws when the server can't be reached. */
+export async function openStoreAccount(id: string): Promise<{ photo?: string; noGooglePhoto: boolean } | undefined> {
   const theme = prefs.theme
-  account = id
+  loaded = false
+  saved = null
   demo.value = null
   undoCopy = null
-  mine.value = load()
-  const next = readPrefs()
-  for (const k of Object.keys(prefs)) delete (prefs as unknown as Record<string, unknown>)[k]
-  Object.assign(prefs, next)
-  if (!id) prefs.theme = theme
+  if (!id) {
+    account = ''
+    mine.value = emptyBudget()
+    setPrefs(readPrefs())
+    prefs.theme = theme
+    return
+  }
+  const data = await loadAccount(id)
+  account = id
+  uiOther = Object.fromEntries(Object.entries(data.profile.ui).filter(([k]) => !['sectionView', 'chartNow', 'structureScope'].includes(k)))
+  const b = data.budget
+  saved = clone(b)
+  if (!uiOther.seeded && !b.items.length && b.categories.every((c) => c.other)) {
+    for (const [group, name] of STARTER) b.categories.push({ id: uid(), group, name })
+    uiOther.seeded = true
+  }
+  mine.value = withOthers(b)
+  setPrefs(prefsOf(data.profile))
+  loaded = true
+  // the starter categories (and the seeded mark) go to the server now
+  if (uiOther.seeded && !data.profile.ui.seeded) {
+    void flushSaves()
+    void saveProfile(id, { ui: clone(uiOf()) }).catch((e) => console.error('Saving the preferences failed', e))
+  }
+  return { photo: data.profile.photo, noGooglePhoto: data.profile.noGooglePhoto }
 }
-/** Storage keys of one account, for moving the step 6a data and for deleting an account. */
+/** The account whose data is open ('' = none). */
+export const storeAccount = () => account
+/** Keys of one account in this browser before step 12 (budget and preferences): removed once (owner, 13 Dec 2026). */
 export const storeKeys = (id: string) => [`${BUDGET_KEY}:${id}`, `${PREFS_KEY}:${id}`]
-export const LEGACY_BUDGET_KEY = BUDGET_KEY
 
 export function openDemo() {
   demo.value = demoBudget()
@@ -365,7 +459,7 @@ export function ensureMonth(month: string) {
     for (const date of occurrences(rule, month)) {
       if (rule.done.includes(date)) continue
       rule.done.push(date)
-      budget.value.items.push({ ...clone(rule.template), id: uid(), date, done: false, ruleId: rule.id })
+      budget.value.items.push({ ...clone(rule.template), id: uid(), date, done: false, ruleId: rule.id, ruleDate: date })
     }
   }
 }
@@ -396,6 +490,7 @@ export function addItem(d: Draft): Item {
     if (d.until) rule.until = d.until
     budget.value.rules.push(rule)
     item.ruleId = rule.id
+    item.ruleDate = d.date
   }
   budget.value.items.push(item)
   if (d.repeat) ensureMonth(monthOf(d.date) < thisMonth() ? thisMonth() : monthOf(d.date))
@@ -426,12 +521,17 @@ export function updateItem(id: string, d: Draft, scope: Scope = 'one') {
       if (d.until) r.until = d.until
       budget.value.rules.push(r)
       item.ruleId = r.id
+      item.ruleDate = item.date
       ensureMonth(monthOf(item.date) < thisMonth() ? thisMonth() : monthOf(item.date))
     }
     return
   }
   if (scope === 'one') {
-    if (!d.repeat) delete item.ruleId // "stop repeating" for this one only: it leaves the series
+    if (!d.repeat) {
+      // "stop repeating" for this one only: it leaves the series
+      delete item.ruleId
+      delete item.ruleDate
+    }
     return
   }
   // This and all future ones: the old rule ends here; a new rule (if still repeating) starts at this item.
@@ -441,12 +541,14 @@ export function updateItem(id: string, d: Draft, scope: Scope = 'one') {
     if (d.until) r.until = d.until
     budget.value.rules.push(r)
     item.ruleId = r.id
+    item.ruleDate = item.date
     // future months that were already opened get the new items again
     const opened = new Set(budget.value.items.filter((i) => i.date > item.date).map((i) => monthOf(i.date)))
     opened.add(monthOf(item.date))
     for (const m of [...opened].sort()) ensureMonth(m)
   } else {
     delete item.ruleId
+    delete item.ruleDate
   }
 }
 
@@ -481,6 +583,7 @@ export function copyMonth(from: string, to: string): number {
   for (const i of src) {
     const copy: Item = { ...clone(i), id: uid(), date: dayIn(to, parseDate(i.date).getDate()), done: false }
     delete copy.ruleId
+    delete copy.ruleDate
     budget.value.items.push(copy)
   }
   const plan = budget.value.monthPlans[from]
@@ -647,9 +750,44 @@ export function readBackup(text: string): Backup | null {
     return null
   }
 }
-/** Replaces your own budget with a backup's (never the demo's). */
+/** Replaces your own budget with a backup's (never the demo's). On the server all budget rows are replaced. The backup
+ * gets new ids (so it can be restored into any account), and its built-in "Other" category and place become this
+ * account's own (the database keeps those). */
 export function restoreBackup(backup: Backup) {
-  mine.value = withOthers(clone(backup.budget))
+  const b = withOthers(clone(backup.budget))
+  const ids = new Map<string, string>()
+  const own = mine.value
+  for (const c of b.categories) ids.set(c.id, (c.other && own.categories.find((x) => x.other && x.group === c.group)?.id) || uid())
+  for (const p of b.places) ids.set(p.id, (p.other && own.places.find((x) => x.other)?.id) || uid())
+  for (const x of [...b.goals, ...b.rules, ...b.items]) ids.set(x.id, uid())
+  const id = (old?: string) => (old === undefined ? undefined : (ids.get(old) ?? old))
+  const fields = (f: ItemFields) => {
+    f.categoryId = id(f.categoryId)!
+    f.placeId = id(f.placeId)!
+    if (f.goalId) f.goalId = id(f.goalId)
+  }
+  b.categories.forEach((c) => (c.id = id(c.id)!))
+  b.places.forEach((p) => {
+    p.id = id(p.id)!
+    p.groups = GROUPS.filter((g) => p.groups.includes(g)) // in the app's order, as the server gives them back
+  })
+  b.goals.forEach((g) => (g.id = id(g.id)!))
+  b.rules.forEach((r) => {
+    r.id = id(r.id)!
+    fields(r.template)
+  })
+  b.items.forEach((i) => {
+    i.id = id(i.id)!
+    fields(i)
+    if (i.ruleId) {
+      i.ruleId = id(i.ruleId)
+      i.ruleDate ??= i.date
+    }
+  })
+  for (const p of Object.values(b.monthPlans))
+    if (p.categories) p.categories = Object.fromEntries(Object.entries(p.categories).map(([c, v]) => [id(c)!, v]))
   demo.value = null
   undoCopy = null
+  replaceNext = true
+  mine.value = b
 }

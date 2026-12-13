@@ -1,6 +1,7 @@
 // The person's profile as shown (header, Settings): name and login email come from the account on the server
-// (budget/account.ts); the photo is kept in this browser per account until step 12.
-import { reactive, watch } from 'vue'
+// (budget/account.ts); the own photo and the "Remove photo" mark are in `profiles` too (step 12, owner 13 Dec 2026).
+import { reactive } from 'vue'
+import { saveProfile } from './server'
 
 export interface Profile {
   name: string
@@ -9,45 +10,49 @@ export interface Profile {
   googlePhoto?: string // the Google account's photo (from the login, step 10)
   noGooglePhoto?: boolean // "Remove photo" was used: show the initials, not the Google photo (owner, 11 Dec 2026)
 }
-const KEY = 'hbp-v2-profile'
 let account = ''
-const keyOf = () => (account ? `${KEY}:${account}` : KEY)
 export const profile = reactive<Profile>({ name: '', email: '' })
-watch(profile, () => account && localStorage.setItem(keyOf(), JSON.stringify(profile)), { deep: true })
 
-/** Opens another account's profile ('' = logged out: empty, never saved). */
-export function switchProfileAccount(id: string) {
+/** Opens another account's profile ('' = logged out: empty), with the photo settings read from the server. */
+export function switchProfileAccount(id: string, saved: { photo?: string; noGooglePhoto?: boolean } = {}) {
   account = id
-  const saved = (id && JSON.parse(localStorage.getItem(keyOf()) || '{}')) || {}
   delete profile.photo
   delete profile.googlePhoto
   delete profile.noGooglePhoto
-  Object.assign(profile, { name: '', email: '' }, saved)
+  Object.assign(profile, { name: '', email: '' })
+  if (saved.photo) profile.photo = saved.photo
+  if (saved.noGooglePhoto) profile.noGooglePhoto = true
 }
-export const profileKey = (id: string) => `${KEY}:${id}`
-export const LEGACY_PROFILE_KEY = KEY
+/** Keys of the photo in this browser before step 12: removed once. */
+export const profileKey = (id: string) => `hbp-v2-profile:${id}`
 
-/** The photo stays in this browser until step 12 (storage); name and email come from the account (server). */
 /** The photo shown (header, Settings): the own one, else the Google one, unless it was removed (owner, 11 Dec 2026). */
 export const shownPhoto = (): string | undefined => profile.photo ?? (profile.noGooglePhoto ? undefined : profile.googlePhoto)
 
-/** Saves the photo shown in Settings: an own one, the Google one (nothing to save), or none (back to the initials). */
-export function savePhoto(photo: string | undefined) {
-  if (photo === shownPhoto()) return
-  if (photo && photo !== profile.googlePhoto) {
-    profile.photo = photo
-    return
+/** Saves the photo shown in Settings on the server: an own one, the Google one (no own photo), or none (back to the
+ * initials). Returns false when the server couldn't save it (nothing changes then). */
+export async function savePhoto(photo: string | undefined): Promise<boolean> {
+  if (photo === shownPhoto() || !account) return true
+  const own = photo && photo !== profile.googlePhoto ? photo : undefined
+  const noGoogle = own ? !!profile.noGooglePhoto : !photo
+  try {
+    await saveProfile(account, { photo: own ?? null, no_google_photo: noGoogle })
+  } catch (e) {
+    console.error('Saving the photo failed', e)
+    return false
   }
-  delete profile.photo
-  if (photo) delete profile.noGooglePhoto
-  else profile.noGooglePhoto = true
+  if (own) profile.photo = own
+  else delete profile.photo
+  if (noGoogle) profile.noGooglePhoto = true
+  else delete profile.noGooglePhoto
+  return true
 }
 
 /** The symbols Supabase counts for its password rule "lowercase, uppercase letters, digits and symbols". */
 export const SYMBOL = /[!@#$%^&*()_+\-=[\]{};':"|<>?,./`~\\]/
 export const emailOk = (e: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e.trim())
 
-/** Makes a picture small (a square, cut from the middle) so it fits in the browser's storage. */
+/** Makes a picture small (a square, cut from the middle, about 10 KB) for the profile. */
 export function smallPhoto(file: File, size = 160): Promise<string | null> {
   return new Promise((resolve) => {
     const img = new Image()

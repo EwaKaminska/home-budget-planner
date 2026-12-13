@@ -149,8 +149,11 @@ const W = +(process.argv[3] || 1440);
   ok((await p.evaluate(() => document.querySelector('[role=alertdialog]')?.innerText || '')).includes('It replaces all your current data (0 items)'), 'restore asks in a window');
   await clickText('[role=alertdialog] button', 'Restore'); await sleep(300);
   ok(await S(s => !s.demoMode.value && s.budget.value.items.length > 100 && s.budget.value.categories.some(c => c.name === 'Restaurants')), 'backup restored into own data');
-  await sleep(300);
-  ok(await p.evaluate((uid) => (JSON.parse(localStorage.getItem('hbp-v2-budget:' + uid)) || {items: []}).items.length > 100, uid), 'restored data saved in the browser');
+  await S(s => s.flushSaves());
+  ok(!(await S(s => s.saveFailed.value)), 'restored data saved on the server');
+  await p.reload(); await sleep(2500);
+  await p.evaluate(`window.__mod = (n) => { const e = performance.getEntriesByType('resource').filter(r => r.name.includes('/src/' + n + '.ts')).sort((a,b)=>a.startTime-b.startTime)[0]; return import(e ? e.name : '/src/' + n + '.ts'); };`);
+  ok(await S(s => s.budget.value.items.length > 100 && s.budget.value.categories.some(c => c.name === 'Restaurants')), 'after a reload the restored data come back from the server');
 
   // Profile (name, email, password, delete account) is on the server since step 9: checked by tests/profile.cjs.
 

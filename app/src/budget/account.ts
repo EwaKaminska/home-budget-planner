@@ -3,14 +3,15 @@
 // account with the same email); an account made by Google can set a password in Settings › Profile (owner, 11 Dec 2026). The session is kept by Supabase in this browser.
 // Part C: name, email and the flags tourSeen / startDone live in `profiles` on the server; Settings › Profile changes
 // the name, the email (confirmed by links to both addresses), the password, and deletes the account (30-day trash).
-// Until step 12 the budget, preferences and the profile photo stay in this browser per account (keys end with ":<user id>").
+// Step 12: when an account opens, its budget, preferences and photo are read from the server (store.ts, server.ts);
+// the app opens only after that.
 import { computed, ref, watch } from 'vue'
 import type { AuthError, Session } from '@supabase/supabase-js'
 import { emailLink, GOOGLE_KEY, googleReturn, supabase } from '@/lib/supabase'
 import { t } from '@/i18n'
 import { showToast } from '@/components/toast'
 import { auth } from '@/auth/authState'
-import { storeKeys, switchStoreAccount } from './store'
+import { flushSaves, openStoreAccount, storeKeys } from './store'
 import { profile, profileKey, switchProfileAccount } from './profile'
 
 export interface Account {
@@ -74,10 +75,17 @@ export function updateAccount(change: Partial<Pick<Account, 'tourSeen' | 'startD
   void sendFlags(current.value)
 }
 
-function open(a: Account | null) {
+/** Opens an account's data from the server (null = logged out). No server answer: the app opens with an empty budget
+ * that is never saved (part 2 adds the message), so nothing on the server is overwritten. */
+async function open(a: Account | null) {
   current.value = a
-  switchStoreAccount(a?.id ?? '')
-  switchProfileAccount(a?.id ?? '')
+  let photo: Awaited<ReturnType<typeof openStoreAccount>>
+  try {
+    photo = await openStoreAccount(a?.id ?? '')
+  } catch (e) {
+    console.error('Reading the budget failed', e)
+  }
+  switchProfileAccount(a?.id ?? '', photo)
   if (!a) return
   showAccount(a)
   // the tour starts only in the tab where the person just logged in or opened the email link, not in other open tabs
@@ -101,6 +109,9 @@ window.addEventListener('storage', (e) => {
 })
 
 // The prototype's local accounts (step 6b) are dropped (owner, 7 Dec 2026: no real data in them).
+// Step 12 (owner, 13 Dec 2026): budgets, preferences and photos kept in this browser before are not moved: removed once.
+for (const k of Object.keys(localStorage))
+  if (/^hbp-v2-(budget|prefs|profile):/.test(k)) localStorage.removeItem(k)
 {
   const old = localStorage.getItem('hbp-v2-accounts')
   if (old) {
@@ -123,14 +134,16 @@ async function apply(session: Session | null) {
   const run = ++applying
   if (!session) {
     sessionEmail.value = ''
-    open(null)
+    await open(null)
+    if (run !== applying) return
     phase.value = 'out'
     return
   }
   const user = session.user
   sessionEmail.value = user.email ?? ''
   if (recovering) {
-    open(null)
+    await open(null)
+    if (run !== applying) return
     phase.value = 'recovery'
     return
   }
@@ -147,11 +160,12 @@ async function apply(session: Session | null) {
   if (run !== applying) return // a newer change came meanwhile
   if (!error && data?.deleted_at) {
     deletedAt.value = data.deleted_at
-    open(null)
+    await open(null)
+    if (run !== applying) return
     phase.value = 'deleted'
     return
   }
-  // No server answer (offline): open the app anyway, the budget is in this browser until step 12.
+  // No server answer (offline): open the app anyway (part 2 handles it).
   pendingEmail.value = user.new_email ?? ''
   const name = data?.name || (user.user_metadata?.name as string | undefined) || (user.email ?? '').split('@')[0]!
   // A flag is on when the server or this browser has it on (a flag saved offline, or by the app before part C).
@@ -171,8 +185,10 @@ async function apply(session: Session | null) {
   }
   writeFlags(a)
   if (data && (a.tourSeen !== data.tour_seen || a.startDone !== data.start_done)) void sendFlags(a)
-  if (current.value?.id !== user.id) open(a)
-  else {
+  if (current.value?.id !== user.id) {
+    await open(a)
+    if (run !== applying) return
+  } else {
     current.value = a // e.g. the email changed, or the flags came from another device
     showAccount(a)
   }
@@ -317,6 +333,7 @@ export async function restoreAccount(): Promise<Problem | void> {
 
 /** Logs out on this device only (other devices stay logged in). */
 export async function logOut() {
+  await flushSaves() // the last change reaches the server first
   sessionStorage.removeItem(TOUR_KEY)
   recovering = false
   await supabase.auth.signOut({ scope: 'local' }).catch(() => undefined)
@@ -386,11 +403,12 @@ export async function setPassword(next: string): Promise<(Problem & { field?: 'n
 
 /**
  * Delete account: the profile goes to the 30-day trash on the server (its data are hidden until restored or removed),
- * then the account is logged out on every device. The budget stays in this browser until step 12, so a restore brings it back.
+ * then the account is logged out on every device. Its data stay on the server, so a restore brings them back.
  */
 export async function deleteAccount(): Promise<Problem | void> {
   const a = current.value
   if (!a) return
+  await flushSaves()
   try {
     const { error } = await supabase.from('profiles').update({ deleted_at: new Date().toISOString() }).eq('id', a.id)
     if (error) return { message: t('auth.serverProblem') }

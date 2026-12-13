@@ -124,7 +124,7 @@ const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) fails++
   ok(await dark() === inApp, 'another account opens in the same theme');
   ok(!(await text()).includes('Only in A'), 'B doesn’t see A’s item');
   const idB = await p.evaluate(() => JSON.parse(localStorage.getItem(Object.keys(localStorage).find((k) => k.startsWith('sb-')))).user.id);
-  ok(idB !== idA && await p.evaluate((a) => JSON.parse(localStorage.getItem('hbp-v2-budget:' + a)).items.some((i) => i.title === 'Only in A'), idA), 'A’s budget stays in this browser under A’s id');
+  ok(idB !== idA && await p.evaluate(() => !Object.keys(localStorage).some((k) => /^hbp-v2-(budget|prefs|profile):/.test(k))), 'budgets are not kept in this browser (on the server since step 12)');
   await shot('app-b');
   await logOut();
 

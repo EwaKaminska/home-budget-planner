@@ -160,7 +160,7 @@ const fieldError = (p, id) => p.evaluate((id) => document.getElementById(id)?.te
   await p.evaluate(() => [...document.querySelectorAll('[role=alertdialog] button')].find((x) => x.innerText.trim() === 'Delete account').click());
   await p.waitForFunction(() => location.pathname === '/login', { timeout: 10000 }).catch(() => {}); await wait(800);
   t = await text(p); ok(p.url().endsWith('/login') && t.includes('Log in within 30 days'), 'Log in with the notice');
-  ok(await p.evaluate((id) => !!localStorage.getItem('hbp-v2-budget:' + id), bid), 'B’s budget kept in this browser');
+  ok(await p.evaluate((id) => !localStorage.getItem('hbp-v2-budget:' + id), bid), 'B’s budget not kept in this browser (it stays on the server)');
   await logIn(p, env.TEST_B_EMAIL, env.TEST_B_PASSWORD); await wait(500);
   t = await text(p); ok(t.includes('Your account is deleted') && t.includes('Restore my account'), 'log in again: restore screen');
   await clickButton(p, 'Restore my account');

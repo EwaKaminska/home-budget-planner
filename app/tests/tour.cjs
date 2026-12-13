@@ -103,7 +103,7 @@ const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) fails++
   await p.evaluate(() => [...document.querySelectorAll('dialog[open] button')].find((b) => b.textContent.trim() === 'Explore demo').click());
   await sleep(500);
   ok(!(await state()) && (await p.evaluate(() => document.body.innerText)).includes('You’re viewing demo data'), 'Explore demo: tour closed, demo stays');
-  ok(await p.evaluate((uid) => !JSON.parse(localStorage.getItem('hbp-v2-prefs:' + uid) || '{}').sectionView?.expenses, uid), 'section view put back');
+  ok(await p.evaluate(async () => !(await window.__mod('budget/store')).prefs.sectionView?.expenses), 'section view put back');
 
   // reload: no tour again (once per account)
   await p.reload(); await sleep(800);

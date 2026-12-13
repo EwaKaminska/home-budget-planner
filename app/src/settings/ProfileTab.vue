@@ -54,10 +54,11 @@ async function save() {
   err.form = ''
   if (err.name || saving.value) return
   saving.value = true
-  savePhoto(draft.photo)
+  const photoSaved = await savePhoto(draft.photo)
   const p = draft.name.trim() !== profile.name ? await saveName(draft.name) : undefined
   saving.value = false
   if (p) return void (err.form = p.message)
+  if (!photoSaved) return void (err.form = t('auth.serverProblem'))
   draft.name = profile.name // trimmed: the buttons hide again
   editing.value = false
   showToast(t('settings.saved'), undefined, 2500)

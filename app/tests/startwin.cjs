@@ -30,7 +30,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   await p.screenshot({ path: `startwin-${W}-dark.png` });
   await save(); await wait(800);
   ok(!(await p.$('[data-start-window]')), 'Save with 0 closes the window');
-  ok(await p.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('hbp-v2-budget:')).every((k) => !Object.keys(JSON.parse(localStorage.getItem(k)).openings || {}).length)), '0: no corrected opening stored');
+  ok(await p.evaluate(async () => !Object.keys((await window.__mod('budget/store')).budget.value.openings || {}).length), '0: no corrected opening stored');
   ok(errors.length === 0, 'no page errors ' + errors.join(' | ').slice(0, 200));
   await b.close(); console.log(fails ? `${fails} FAILED` : 'ALL PASS'); process.exit(fails ? 1 : 0);
 })();

@@ -92,7 +92,7 @@ const norm = (s) => s.replace(/\s+/g, ' ');
   ok(!(await win()), 'Enter saves and closes');
   const a1 = await acc();
   ok(a1.startDone === true, 'account marked startDone');
-  const prefs1 = await p.evaluate((id) => JSON.parse(localStorage.getItem('hbp-v2-prefs:' + id)), a1.id);
+  const prefs1 = await p.evaluate(async () => ({ ...(await window.__mod('budget/store')).prefs }));
   ok(prefs1.currency === 'EUR', 'currency saved (EUR)');
   const tile = norm(await p.$eval('[data-tour=tile-balance]', (e) => e.innerText));
   ok(tile.includes('4 250 €'), `Balance tile shows the amount (${tile})`);
@@ -114,8 +114,8 @@ const norm = (s) => s.replace(/\s+/g, ' ');
   await p.click('[data-start-window] [data-slot=dialog-close]'); await sleep(500);
   const a2 = await acc();
   ok(!(await win()) && a2.startDone === true, '× skips and marks startDone');
-  const prefs2 = await p.evaluate((id) => JSON.parse(localStorage.getItem('hbp-v2-prefs:' + id) || '{}'), a2.id);
-  const budget2 = await p.evaluate((id) => JSON.parse(localStorage.getItem('hbp-v2-budget:' + id) || '{}'), a2.id);
+  const prefs2 = await p.evaluate(async () => ({ ...(await window.__mod('budget/store')).prefs }));
+  const budget2 = await p.evaluate(async () => JSON.parse(JSON.stringify((await window.__mod('budget/store')).budget.value)));
   ok((prefs2.currency ?? 'PLN') === 'PLN' && !Object.keys(budget2.openings ?? {}).length, 'skip saves nothing');
 
   // 3. Save with an empty amount: currency only
@@ -123,7 +123,7 @@ const norm = (s) => s.replace(/\s+/g, ' ');
   await p.keyboard.press('Escape'); await sleep(600);
   await p.select('[data-start-window] select', 'USD'); await setAmount(''); await clickText('[data-start-window] button', 'Save'); await sleep(500);
   const a3 = await acc();
-  const budget3 = await p.evaluate((id) => JSON.parse(localStorage.getItem('hbp-v2-budget:' + id) || '{}'), a3.id);
+  const budget3 = await p.evaluate(async () => JSON.parse(JSON.stringify((await window.__mod('budget/store')).budget.value)));
   ok(!(await win()) && !Object.keys(budget3.openings ?? {}).length, 'empty amount: saved without a start balance');
 
   ok(!errors.length, 'no console errors' + (errors.length ? ': ' + errors.join(' | ') : ''));

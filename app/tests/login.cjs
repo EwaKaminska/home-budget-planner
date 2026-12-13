@@ -33,7 +33,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   await p.keyboard.press('Escape'); await wait(500); await p.keyboard.press('Escape'); await wait(300);
   await p.reload(); await wait(2000);
   ok(p.url() === APP + '/', 'reload: still logged in');
-  ok(await p.evaluate((id) => Object.keys(localStorage).some((k) => k.endsWith(':' + id)), id), 'budget keys use the Supabase user id');
+  ok(await p.evaluate(() => !Object.keys(localStorage).some((k) => /^hbp-v2-(budget|prefs|profile):/.test(k))), 'no budget kept in this browser (on the server since step 12)');
   await p.screenshot({ path: `in-${W}.png` });
   // log out through the account menu
   await p.click('[aria-label="Account menu"], button:has(.sr-only)').catch(() => {});
