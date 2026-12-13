@@ -280,7 +280,7 @@ APP_URL=https://home-budget-planner-clarity.vercel.app node login.cjs <path to a
 | 13 | Own domain: the app's address and email with our texts | |
 | 14 | Final checks, privacy policy and launch | |
 
-Later ideas: exchange rates (NBP), goals over the year, plan vs actual map, Assets module.
+Ideas and fixes for later: [`IDEAS.md`](IDEAS.md) (turned into GitHub issues after launch).
 
 ## Safety rules for this repository
 
