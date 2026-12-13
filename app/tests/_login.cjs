@@ -1,3 +1,5 @@
+// APP_URL: the address to check (default the dev server), e.g. APP_URL=https://home-budget-planner-clarity.vercel.app
+const APP = (process.env.APP_URL || "http://localhost:5173").replace(/\/$/, "");
 // Shared login for the browser checks (step 9 part D): logs in a real Supabase test account through the Log in form.
 // The passwords are read from app/.env.test (path given as the first argument of every script) and never printed.
 //   const { readEnv, logIn } = require('./_login.cjs');
@@ -8,7 +10,7 @@
 // The budget, prefs and profile photo stay in this browser per account (key ends with ':' + id) until step 12;
 // every login starts from an empty browser (localStorage cleared), so each script starts with an empty budget.
 const fs = require('fs');
-const URL = 'http://localhost:5173';
+const URL = APP;
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 function readEnv(file) {

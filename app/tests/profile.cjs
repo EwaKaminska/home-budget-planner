@@ -1,3 +1,5 @@
+// APP_URL: the address to check (default the dev server), e.g. APP_URL=https://home-budget-planner-clarity.vercel.app
+const APP = (process.env.APP_URL || "http://localhost:5173").replace(/\/$/, "");
 // Step 9 part C: Settings › Profile on the server and the tour flags in `profiles`.
 // Run: node profile.cjs <path to app/.env.test> [width]   (dev server running; passwords are read, never printed)
 // Account A: flags, name, email errors (no email is sent), the first email-change link, password change (and back).
@@ -5,7 +7,7 @@
 const fs = require('fs'); const puppeteer = require('puppeteer-core');
 const env = Object.fromEntries(fs.readFileSync(process.argv[2], 'utf8').split('\n').filter((l) => l.includes('=')).map((l) => [l.slice(0, l.indexOf('=')).trim(), l.slice(l.indexOf('=') + 1).trim()]));
 const W = +(process.argv[3] || 1440);
-const URL = 'http://localhost:5173';
+const URL = APP;
 let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++; };
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';

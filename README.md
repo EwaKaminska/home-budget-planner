@@ -7,10 +7,12 @@ with a forecast. Every person sees only their own budget.
 Stack: Vue 3 + Vite + TypeScript, Tailwind CSS v4 + shadcn-vue (reka-ui, Lucide icons),
 Supabase (Postgres with row level security, login).
 
-> **Status (11 December 2026):** work in progress. Login runs on Supabase: email (step 9:
-> register, confirm, log in, reset password; in Settings › Profile name, email, password and
-> delete account with 30 days in the trash) and Google (step 10). The budget itself is still
-> kept in this browser, per account, until step 12. Next: a Vercel test version (step 11).
+> **Status (13 December 2026):** work in progress. A test version runs at
+> <https://home-budget-planner-clarity.vercel.app> (Vercel, step 11; every push to `main`
+> updates it). Login runs on Supabase: email (register, confirm, log in, reset password;
+> Settings › Profile with name, email, password and delete account with 30 days in the trash)
+> and Google. The budget itself is still kept in each browser, per address and per account,
+> until step 12. Next: budget data in the database and Polish (step 12).
 > See [Roadmap](#roadmap) and `PLAN.md` for details.
 
 ## Start here
@@ -27,7 +29,9 @@ You need [Node.js](https://nodejs.org) 20 or newer and git.
    npm install
    ```
 3. **Add the keys.** Copy `app/.env.example` to `app/.env` and fill in the two values
-   from the Supabase dashboard (Project Settings):
+   from the Supabase dashboard: the URL is the **API URL** in Project Settings › Integrations ›
+   Data API without `/rest/v1/` at the end; the key is the **Publishable key** in Project
+   Settings › API Keys (never the Secret key):
    ```
    VITE_SUPABASE_URL=https://....supabase.co
    VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
@@ -198,6 +202,7 @@ v2-full-app/                 the git repository
       RESTORE.md             how to restore a deleted account by hand
     tests/                   browser checks (puppeteer)
     scripts/                 palette and demo data generators
+    vercel.json              Vercel: Vite build, every page address opens the app
   html-prototype/            steps 2-4: the first clickable prototype (one HTML file)
   demo-data/                 the old demo budget, used by html-prototype/
 ```
@@ -230,13 +235,16 @@ The scripts in `app/tests/` drive the app in Chrome (puppeteer-core) and compare
 with numbers computed from the raw data. They log in two test accounts (A and B, made in the
 Supabase dashboard); their emails and passwords are in `app/.env.test` (ignored by git, typed
 by the owner), which every script gets as its first argument. Run them from a temporary folder
-with the dev server on:
+with the dev server on. `APP_URL=<address>` points a script at another address (e.g. the
+Vercel test version); there only `login.cjs` and `google.cjs` run, the others read the app's
+code and need the dev server:
 
 ```bash
 mkdir -p /tmp/hbp-checks && cp app/tests/*.cjs /tmp/hbp-checks && cd /tmp/hbp-checks
 npm i puppeteer-core
 node audit.cjs <path to app/.env.test> 1440       # numbers audit (SCENARIO=unpaid for unpaid items)
 node tour.cjs <path to app/.env.test> 390 844     # the tour on a phone (width and height as two words)
+APP_URL=https://home-budget-planner-clarity.vercel.app node login.cjs <path to app/.env.test> 1440
 ```
 
 | Script | Checks |
@@ -267,9 +275,9 @@ node tour.cjs <path to app/.env.test> 390 844     # the tour on a phone (width a
 | 8 | Supabase database with row level security | Done |
 | 9 | Email login: register, confirm, log in, reset password, account | Done |
 | 10 | Google login | Done |
-| 11 | Vercel test version | |
+| 11 | Vercel test version | Done |
 | 12 | Budget data, settings and backup in the database; Polish language | |
-| 13 | Own email domain with our email texts | |
+| 13 | Own domain: the app's address and email with our texts | |
 | 14 | Final checks, privacy policy and launch | |
 
 Later ideas: exchange rates (NBP), goals over the year, plan vs actual map, Assets module.

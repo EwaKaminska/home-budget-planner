@@ -1,3 +1,5 @@
+// APP_URL: the address to check (default the dev server), e.g. APP_URL=https://home-budget-planner-clarity.vercel.app
+const APP = (process.env.APP_URL || "http://localhost:5173").replace(/\/$/, "");
 // Part B quick check: login screens on Supabase with test account A (password read from app/.env.test, never printed).
 const fs = require('fs'), path = require('path');
 const puppeteer = require('puppeteer-core');
@@ -10,8 +12,8 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   const errors = []; p.on('console', (m) => m.type() === 'error' && !/status of 400/.test(m.text()) && errors.push(m.text())); // 400: the deliberate wrong password p.on('pageerror', (e) => errors.push(String(e))); p.on('response', (r) => r.status() >= 400 && console.log('HTTP', r.status(), r.url().replace(/\?.*/, '') + (r.url().includes('grant_type=password') ? ' (password login)' : '')));
   const text = () => p.evaluate(() => document.body.innerText);
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-  await p.goto('http://localhost:5173/'); await p.evaluate(() => { localStorage.clear(); sessionStorage.clear(); localStorage.setItem('hbp-v2-accounts', JSON.stringify({ old1: {} })); localStorage.setItem('hbp-v2-budget:old1', '{}'); });
-  await p.goto('http://localhost:5173/year'); await wait(1500);
+  await p.goto(APP + '/'); await p.evaluate(() => { localStorage.clear(); sessionStorage.clear(); localStorage.setItem('hbp-v2-accounts', JSON.stringify({ old1: {} })); localStorage.setItem('hbp-v2-budget:old1', '{}'); });
+  await p.goto(APP + '/year'); await wait(1500);
   ok(p.url().endsWith('/login'), 'logged out: app address opens /login');
   let t = await text();
   ok(t.includes('Continue with Google') && t.includes('or use your email') && !t.includes('Prototype'), 'Google button and its "or" line (step 10), no prototype note');
@@ -24,13 +26,13 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   await p.type('#password', env.TEST_A_PASSWORD); await p.click('form button[type=submit]');
   await p.waitForFunction(() => !location.pathname.startsWith('/login'), { timeout: 10000 }).catch(() => {});
   await wait(1500);
-  ok(p.url() === 'http://localhost:5173/', 'logged in: app at /');
+  ok(p.url() === APP + '/', 'logged in: app at /');
   ok(await p.evaluate(() => Object.keys(localStorage).some((k) => k.startsWith('sb-'))), 'Supabase session saved');
   const id = await p.evaluate(() => { const k = Object.keys(localStorage).find((k) => k.startsWith('sb-')); return JSON.parse(localStorage.getItem(k)).user.id; });
   // close the tour if it opened
   await p.keyboard.press('Escape'); await wait(500); await p.keyboard.press('Escape'); await wait(300);
   await p.reload(); await wait(2000);
-  ok(p.url() === 'http://localhost:5173/', 'reload: still logged in');
+  ok(p.url() === APP + '/', 'reload: still logged in');
   ok(await p.evaluate((id) => Object.keys(localStorage).some((k) => k.endsWith(':' + id)), id), 'budget keys use the Supabase user id');
   await p.screenshot({ path: `in-${W}.png` });
   // log out through the account menu
@@ -42,9 +44,9 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   t = await text();
   ok(opened && p.url().endsWith('/login') && t.includes('You’re logged out'), 'log out: Log in with notice');
   ok(await p.evaluate(() => !Object.keys(localStorage).some((k) => k.startsWith('sb-'))), 'session removed');
-  await p.goto('http://localhost:5173/reset'); await wait(1500);
+  await p.goto(APP + '/reset'); await wait(1500);
   ok(p.url().endsWith('/login'), '/reset without a link opens Log in');
-  await p.goto('http://localhost:5173/#error=access_denied&error_code=otp_expired&error_description=x'); await wait(1500);
+  await p.goto(APP + '/#error=access_denied&error_code=otp_expired&error_description=x'); await wait(1500);
   t = await text(); ok(t.includes('expired or was already used') && !p.url().includes('error'), 'expired link: message, address cleaned');
   await p.evaluate(() => [...document.querySelectorAll('button')].find((x) => x.innerText.includes('Create an account')).click()); await wait(300);
   await p.type('#password', 'abc'); t = await text();

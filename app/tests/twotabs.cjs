@@ -1,3 +1,5 @@
+// APP_URL: the address to check (default the dev server), e.g. APP_URL=https://home-budget-planner-clarity.vercel.app
+const APP = (process.env.APP_URL || "http://localhost:5173").replace(/\/$/, "");
 // Two tabs of one account (the email link opens a new tab, the old one stays open): tour only in the login tab,
 // start window saved in one tab closes in the other, the start balance stays and shows in both.
 // node twotabs.cjs <path to app/.env.test> [width]   (test account A, made new again first)
@@ -19,9 +21,9 @@ const has5000 = (p) => p.waitForFunction(() => /Balance now:\s*5.000/.test(docum
       const a = await window.__mod('budget/account'); await a.logOut(); return x.error?.message || 'ok'; });
     if (r !== 'ok') throw new Error('could not reset the flags'); await p0.close(); }
   const old = await page();
-  await old.goto('http://localhost:5173/login'); await old.evaluate(() => { localStorage.clear(); sessionStorage.clear(); }); await old.goto('http://localhost:5173/check-email'); await wait(1000);
+  await old.goto(APP + '/login'); await old.evaluate(() => { localStorage.clear(); sessionStorage.clear(); }); await old.goto(APP + '/check-email'); await wait(1000);
   const tab = await page();
-  await tab.goto('http://localhost:5173/login'); await wait(1000);
+  await tab.goto(APP + '/login'); await wait(1000);
   await tab.type('#email', env.TEST_A_EMAIL); await tab.type('#password', env.TEST_A_PASSWORD); await tab.click('form button[type=submit]');
   await tab.waitForFunction(() => location.pathname === '/', { timeout: 10000 }); await wait(2500);
   ok(await tab.evaluate(() => document.body.innerText.includes('Skip tour')), 'tour in the login tab');

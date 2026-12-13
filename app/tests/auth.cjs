@@ -1,3 +1,5 @@
+// APP_URL: the address to check (default the dev server), e.g. APP_URL=https://home-budget-planner-clarity.vercel.app
+const APP = (process.env.APP_URL || "http://localhost:5173").replace(/\/$/, "");
 // Login screens on the server (step 9). Dev server running. Run from a temporary folder with puppeteer-core:
 //   node auth.cjs <path to app/.env.test> [width]   (default 1440; also 390 for phones). Screenshots auth-<n>-<width>.png here.
 // No email is ever sent: Create account and Reset are checked only up to their own field checks.
@@ -40,9 +42,9 @@ const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) fails++
     await p.waitForFunction(() => location.pathname === '/login', { timeout: 10000 }); await sleep(500);
   };
 
-  await p.goto('http://localhost:5173/login');
+  await p.goto(APP + '/login');
   await p.evaluate(() => { localStorage.clear(); sessionStorage.clear(); localStorage.setItem('hbp-v2-theme-now', 'light'); });
-  await p.goto('http://localhost:5173/year'); await sleep(1200);
+  await p.goto(APP + '/year'); await sleep(1200);
   ok(new URL(p.url()).pathname === '/login', 'logged out: /year opens /login');
   ok(await h1() === 'Log in', 'Log in heading');
   await shot('login');
@@ -77,7 +79,7 @@ const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) fails++
   await type('email', 'nope'); await submit();
   ok((await text()).includes('Enter a full email address'), 'reset: bad email refused');
   await shot('forgot');
-  await p.goto('http://localhost:5173/login'); await sleep(800);
+  await p.goto(APP + '/login'); await sleep(800);
 
   // theme: one choice for this browser, login screens and app in step (owner, 7 Dec 2026)
   const before = await dark();

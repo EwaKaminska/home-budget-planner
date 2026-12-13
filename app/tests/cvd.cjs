@@ -1,3 +1,5 @@
+// APP_URL: the address to check (default the dev server), e.g. APP_URL=https://home-budget-planner-clarity.vercel.app
+const APP = (process.env.APP_URL || "http://localhost:5173").replace(/\/$/, "");
 // Color-blindness check of the group colors (Machado 2009 simulation, full severity; CIEDE2000 distance).
 const puppeteer = require('puppeteer-core');
 const OV = JSON.parse(process.env.OV || '{}');
@@ -5,7 +7,7 @@ const roles = ['income', 'expenses', 'bills', 'debt', 'savings', 'destructive', 
 (async () => {
   const b = await puppeteer.launch({ executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: 'new' });
   const p = await b.newPage();
-  await p.goto('http://localhost:5173/design-system');
+  await p.goto(APP + '/design-system');
   const out = {};
   for (const theme of ['light', 'dark']) {
     out[theme] = await p.evaluate((roles, theme, OV) => {
