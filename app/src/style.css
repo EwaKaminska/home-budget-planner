@@ -308,6 +308,35 @@
   .dark {
     color-scheme: dark;
   }
+  /* Date fields (DateInput.vue): phones give the native field a fixed width, so it can't shrink to its frame;
+     our Lucide icon replaces the browser's, whose (invisible) button covers the whole field so a click anywhere opens the calendar.
+     Firefox draws its own icon that can't be hidden: there ours is left out. */
+  input[type='date'] {
+    -webkit-appearance: none;
+    appearance: none;
+    position: relative;
+    display: block;
+    min-width: 0;
+  }
+  input[type='date']::-webkit-date-and-time-value {
+    text-align: left;
+    margin: 0;
+  }
+  input[type='date']::-webkit-calendar-picker-indicator {
+    position: absolute;
+    inset: 0;
+    width: auto;
+    height: auto;
+    margin: 0;
+    padding: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  @supports (-moz-appearance: none) {
+    [data-date-icon] {
+      display: none;
+    }
+  }
   /* Lucide icons: thinner line than Lucide's default 2, for a calmer look. */
   .lucide {
     stroke-width: 1.5;

@@ -5,7 +5,7 @@
 // goal or keep no goal; amounts never change.
 import { computed, nextTick, ref } from 'vue'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
+import DateInput from '@/components/DateInput.vue'
 import { PencilIcon, Trash2Icon, XIcon } from '@/components/icons'
 import { showToast } from '@/components/toast'
 import { t } from '@/i18n'
@@ -86,11 +86,11 @@ function remove(g: Goal) {
             </span>
             <span class="flex items-center gap-1">
               <span class="text-muted-foreground text-xs">{{ t('settings.goals.deadline') }}</span>
-              <Input
+              <DateInput
                 v-if="editingDate === g.id"
                 :id="`deadline-${g.id}`"
-                type="date"
-                class="h-8 w-40"
+                class="w-40"
+                input-class="h-8"
                 :default-value="g.deadline"
                 :aria-label="t('settings.goals.editDeadline', { name: g.name })"
                 @change="saveDate(g, $event)"

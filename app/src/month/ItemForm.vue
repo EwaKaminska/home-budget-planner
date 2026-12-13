@@ -8,6 +8,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { NativeSelect } from '@/components/ui/native-select'
 import { Switch } from '@/components/ui/switch'
 import AmountInput from '@/components/AmountInput.vue'
+import DateInput from '@/components/DateInput.vue'
 import Picker from '@/components/Picker.vue'
 import RepeatEditor from '@/components/RepeatEditor.vue'
 import { Trash2Icon } from '@/components/icons'
@@ -218,7 +219,7 @@ const growAll = (v: { el: unknown }) => v.el instanceof HTMLTextAreaElement && f
       </div>
       <div class="flex flex-col gap-1">
         <label :for="f('date')" :class="label">{{ t('form.date') }}</label>
-        <Input :id="f('date')" v-model="draft.date" type="date" :aria-invalid="(tried && !!errors.date) || undefined" />
+        <DateInput :id="f('date')" v-model="draft.date" :aria-invalid="(tried && !!errors.date) || undefined" />
       </div>
       <div class="flex flex-col gap-1">
         <label :for="f('category')" :class="label">{{ t('form.category') }}</label>

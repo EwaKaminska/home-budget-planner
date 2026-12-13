@@ -3,6 +3,7 @@
 import { computed, ref, useId, watch } from 'vue'
 import { NativeSelect } from '@/components/ui/native-select'
 import { Input } from '@/components/ui/input'
+import DateInput from '@/components/DateInput.vue'
 import { t } from '@/i18n'
 import type { Repeat } from '@/budget/types'
 import { parseDate, weekdayShort } from '@/budget/dates'
@@ -106,7 +107,7 @@ const MONDAY_FIRST = [1, 2, 3, 4, 5, 6, 0]
       </div>
       <div v-if="until" class="flex flex-col gap-1">
         <label :for="ids.until" class="sr-only">{{ t('repeat.onDate') }}</label>
-        <Input :id="ids.until" type="date" :min="start" :model-value="until" class="w-40" @update:model-value="emit('update:until', String($event) || undefined)" />
+        <DateInput :id="ids.until" :min="start" :model-value="until" class="w-40" @update:model-value="emit('update:until', String($event) || undefined)" />
       </div>
     </template>
   </div>

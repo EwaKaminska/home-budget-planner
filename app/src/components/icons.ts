@@ -15,6 +15,7 @@ export {
   ArrowDownRightIcon,
   ArrowRightToLineIcon,
   ArrowUpRightIcon,
+  CalendarIcon,
   CalendarCheckIcon,
   CalendarClockIcon,
   CloudOffIcon,
