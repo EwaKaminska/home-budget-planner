@@ -58,7 +58,7 @@ const wipeServer = (p) => p.evaluate(async () => {
     if (r.error) return t + ': ' + r.error.message;
   }
   await supabase.from('categories').update({ plan: null }).eq('user_id', id);
-  const r = await supabase.from('profiles').update({ currency: 'PLN', theme: 'system', ui: {}, photo: null, no_google_photo: false }).eq('id', id);
+  const r = await supabase.from('profiles').update({ currency: 'PLN', theme: 'system', language: 'en', ui: {}, photo: null, no_google_photo: false }).eq('id', id);
   return r.error?.message || 'ok';
 });
 
@@ -101,4 +101,20 @@ async function logIn(p, env, { who = 'A', first = false, storage = {}, keep = fa
   return id;
 }
 
-module.exports = { readEnv, logIn, MOD, URL, wait };
+/** Logged in through the form (e.g. test account B): the scripts read English texts, so set the account to English
+ * (profiles.language defaults to 'pl') and reload when it was another language. */
+async function english(p) {
+  const changed = await p.evaluate(async () => {
+    const { supabase } = await import('/src/lib/supabase.ts');
+    const { data: s } = await supabase.auth.getSession();
+    if (!s.session) return false;
+    const { data } = await supabase.from('profiles').select('language').eq('id', s.session.user.id).single();
+    localStorage.setItem('hbp-v2-lang', 'en');
+    if (data?.language === 'en') return false;
+    await supabase.from('profiles').update({ language: 'en' }).eq('id', s.session.user.id);
+    return true;
+  });
+  if (changed) { await p.reload(); await wait(1500); }
+}
+
+module.exports = { readEnv, logIn, MOD, URL, wait, english };

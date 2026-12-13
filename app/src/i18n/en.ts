@@ -1,8 +1,9 @@
 // Every text the user sees lives here. Components call t('key') and never hold text themselves.
-// For Polish (step 12) add pl.ts with the same keys. {name} marks a value filled in by the app.
+// pl.ts has the same keys (step 12). {name} marks a value filled in by the app; {n:item|items} picks the word for n.
 export const en = {
   app: {
     name: 'Budget planner',
+    close: 'Close',
     home: 'Budget planner, current month',
   },
   nav: {
@@ -18,6 +19,16 @@ export const en = {
     viewDemo: 'View demo budget',
     backToMine: 'Back to my data',
     logOut: 'Log out',
+  },
+  language: {
+    label: 'Language',
+    switchTo: { pl: 'Zmień język na polski', en: 'Switch to English' },
+    names: { pl: 'Polski', en: 'English' },
+  },
+  // names the app gives: the built-in "Other" (shown in the app's language) and a new account's starter categories
+  names: {
+    other: 'Other',
+    starter: { salary: 'Salary', groceries: 'Groceries', eatingOut: 'Eating out', rent: 'Rent', loan: 'Loan', emergency: 'Emergency fund' },
   },
   auth: {
     brandLine: 'Plan the month before you spend it.',
@@ -376,7 +387,7 @@ export const en = {
     deletedMany: 'Deleted “{title}” and the future ones',
     undo: 'Undo',
     saved: 'Saved',
-    copied: '{n} items copied from {month}',
+    copied: '{n} {n:item|items} copied from {month}',
     close: 'Close message',
   },
   settings: {
@@ -393,12 +404,12 @@ export const en = {
     cancel: 'Cancel',
     saved: 'Saved',
     deleted: 'Deleted “{name}”',
-    deletedMoved: 'Deleted “{name}”. {n} items moved to “{to}”.',
+    deletedMoved: 'Deleted “{name}”. {n} {n:item|items} moved to “{to}”.',
     deletedPlanMoved: 'Deleted “{name}”. Its plan was added to “{to}”.',
-    deletedCleared: 'Deleted “{name}”. {n} items have no goal now.',
+    deletedCleared: 'Deleted “{name}”. {n} {n:item has|items have} no goal now.',
     builtIn: 'Built in: can’t be renamed or deleted.',
     move: {
-      used: '{n} items use “{name}”.',
+      used: '{n} {n:item uses|items use} “{name}”.',
       usedOne: '1 item uses “{name}”.',
       rules: 'Repeating items too: future ones get the new value.',
       planOnly: 'Nothing uses “{name}”, but it has a plan.',
@@ -465,8 +476,7 @@ export const en = {
     },
     preferences: {
       language: 'Language',
-      languageHint: 'Polish comes with the database (step 12).',
-      english: 'English',
+      languageHint: 'The app’s language on all your devices.',
       currency: 'Currency',
       currencyHint: 'Changes the symbol and number format only; amounts are not converted.',
       currencies: { PLN: 'Polish złoty (1 234,56 zł)', EUR: 'Euro (1 234,56 €)', USD: 'US dollar ($1,234.56)' },
@@ -485,7 +495,7 @@ export const en = {
       choose: 'Choose file…',
       notBackup: 'This file isn’t a backup of Budget planner.',
       confirmTitle: 'Restore this backup?',
-      confirmText: 'Backup from {date}: {items} items. It replaces all your current data ({now} items). This can’t be undone.',
+      confirmText: 'Backup from {date}: {items} {items:item|items}. It replaces all your current data ({now} {now:item|items}). This can’t be undone.',
       confirm: 'Restore',
       restored: 'Backup restored',
       demoOff: 'Not in the demo. Go back to your data to restore a backup.',

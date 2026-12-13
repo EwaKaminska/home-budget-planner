@@ -8,7 +8,7 @@
 import { computed, nextTick, ref, watch } from 'vue'
 import { Button } from '@/components/ui/button'
 import { ArrowRightToLineIcon, CircleCheckIcon, MoonIcon, SunIcon, TriangleAlertIcon, WalletIcon } from '@/components/icons'
-import { t } from '@/i18n'
+import { currentLanguage, setLanguage, t } from '@/i18n'
 import { isDark, toggleTheme } from '@/budget/store'
 import { formatMoney } from '@/budget/money'
 import { dateLong } from '@/budget/dates'
@@ -23,6 +23,7 @@ import { auth, authView, goAuth, setTitle } from './authState'
 import { emailProblem, nameProblem, newPasswordProblem, passwordProblem } from './checks'
 
 type Field = InstanceType<typeof AuthField>
+const otherLanguage = computed(() => (currentLanguage() === 'pl' ? 'en' : 'pl'))
 const nameField = ref<Field>()
 const emailField = ref<Field>()
 const passwordField = ref<Field>()
@@ -136,11 +137,18 @@ const link = 'text-primary font-medium underline underline-offset-4 hover:decora
       </div>
     </aside>
 
-    <Button variant="ghost" size="icon" class="absolute top-3 right-3" @click="toggleTheme">
-      <SunIcon v-if="isDark" />
-      <MoonIcon v-else />
-      <span class="sr-only">{{ isDark ? t('header.themeToLight') : t('header.themeToDark') }}</span>
-    </Button>
+    <!-- top right: the language switch (step 12, owner 13 Dec 2026: shows the other language, PL / EN) and light/dark -->
+    <div class="absolute top-3 right-3 flex items-center gap-1">
+      <Button variant="ghost" size="sm" class="font-semibold" :lang="otherLanguage" data-language-switch @click="setLanguage(otherLanguage)">
+        <span aria-hidden="true">{{ otherLanguage.toUpperCase() }}</span>
+        <span class="sr-only">{{ t(`language.switchTo.${otherLanguage}`) }}</span>
+      </Button>
+      <Button variant="ghost" size="icon" @click="toggleTheme">
+        <SunIcon v-if="isDark" />
+        <MoonIcon v-else />
+        <span class="sr-only">{{ isDark ? t('header.themeToLight') : t('header.themeToDark') }}</span>
+      </Button>
+    </div>
 
     <main class="flex flex-col items-center px-6 pt-16 pb-10 sm:justify-center sm:pt-10">
       <div class="w-full max-w-[400px]">

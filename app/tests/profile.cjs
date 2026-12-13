@@ -1,6 +1,7 @@
 // APP_URL: the address to check (default the dev server), e.g. APP_URL=https://home-budget-planner-clarity.vercel.app
 const APP = (process.env.APP_URL || "http://localhost:5173").replace(/\/$/, "");
 // Step 9 part C: Settings › Profile on the server and the tour flags in `profiles`.
+const { english } = require('./_login.cjs');
 // Run: node profile.cjs <path to app/.env.test> [width]   (dev server running; passwords are read, never printed)
 // Account A: flags, name, email errors (no email is sent), the first email-change link, password change (and back).
 // Account B: Delete account → Log in with the notice → restore screen → restore, the budget still in this browser.
@@ -16,6 +17,7 @@ async function logIn(p, email, password) {
   await p.goto(URL + '/login'); await wait(800);
   await p.type('#email', email); await p.type('#password', password); await p.click('form button[type=submit]');
   await p.waitForFunction(() => location.pathname === '/', { timeout: 10000 }).catch(() => {}); await wait(1500);
+  await english(p);
 }
 const server = (p, cols) => p.evaluate(async (cols) => {
   const { supabase } = await import('/src/lib/supabase.ts');

@@ -32,9 +32,11 @@ export const addDays = (date: string, n: number) => {
   return toDate(d)
 }
 
+// Polish month names come in lower case ("grudzień"); in titles and lists they start with a capital
+const capital = (s: string) => s.charAt(0).toLocaleUpperCase(dateLocale()) + s.slice(1)
 export const monthLong = (month: string) =>
-  parseDate(month + '-01').toLocaleDateString(dateLocale(), { month: 'long', year: 'numeric' })
-export const monthName = (m: number) => new Date(2000, m - 1, 1).toLocaleDateString(dateLocale(), { month: 'long' })
+  capital(parseDate(month + '-01').toLocaleDateString(dateLocale(), { month: 'long', year: 'numeric' }))
+export const monthName = (m: number) => capital(new Date(2000, m - 1, 1).toLocaleDateString(dateLocale(), { month: 'long' }))
 /** 03.12.2026: numbers only, day first (owner, 6 Dec 2026). */
 export const dateNumeric = (date: string) => date.split('-').reverse().join('.')
 export const dateShort = (date: string) => parseDate(date).toLocaleDateString(dateLocale(), { day: 'numeric', month: 'short' })

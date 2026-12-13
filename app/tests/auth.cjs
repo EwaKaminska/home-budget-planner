@@ -5,7 +5,7 @@ const APP = (process.env.APP_URL || "http://localhost:5173").replace(/\/$/, "");
 // No email is ever sent: Create account and Reset are checked only up to their own field checks.
 // Wrong password, Log out, reload, expired link: tests/login.cjs; restore screen: tests/restore.cjs; two tabs: tests/twotabs.cjs.
 const puppeteer = require('puppeteer-core');
-const { readEnv, logIn, MOD } = require('./_login.cjs');
+const { readEnv, logIn, MOD, english } = require('./_login.cjs');
 const env = readEnv(process.argv[2]);
 const W = +(process.argv[3] || 1440);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -120,6 +120,7 @@ const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) fails++
   for (const [sel, v] of [['#email', env.TEST_B_EMAIL], ['#password', env.TEST_B_PASSWORD]]) await type(sel.slice(1), v);
   await p.click('form button[type=submit]');
   await p.waitForFunction(() => location.pathname === '/', { timeout: 15000 }); await sleep(1500);
+  await english(p);
   for (let i = 0; i < 2; i++) if (await p.evaluate(() => !!document.querySelector('dialog[open], [data-start-window]'))) { await p.keyboard.press('Escape'); await sleep(700); }
   ok(await dark() === inApp, 'another account opens in the same theme');
   ok(!(await text()).includes('Only in A'), 'B doesn’t see A’s item');

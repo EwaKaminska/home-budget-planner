@@ -5,6 +5,9 @@
 import { computed, reactive, ref, watch } from 'vue'
 import { isOffline, loadAccount, replaceAll, saveChanges, saveProfile } from './server'
 import { profile, setServerPhoto } from './profile'
+import { currentLanguage, setLanguage, t } from '@/i18n'
+import type { Language } from '@/i18n'
+import { DEMO_PL } from './demo-pl'
 import demoJson from './demo-budget.json'
 import type { Budget, Category, Goal, Group, Item, ItemFields, Place, Rule } from './types'
 import { GROUPS, has, isInflow } from './types'
@@ -48,19 +51,36 @@ function emptyBudget(): Budget {
     monthPlans: {},
   })
 }
-/** A new account starts with a few common categories (once: `ui.seeded` in the profile). */
-const STARTER: [Group, string][] = [
-  ['income', 'Salary'],
-  ['expenses', 'Groceries'],
-  ['expenses', 'Eating out'],
-  ['bills', 'Rent'],
-  ['debt', 'Loan'],
-  ['savings', 'Emergency fund'],
+/** A new account starts with a few common categories (once: `ui.seeded` in the profile), in its language. */
+const STARTER: [Group, 'salary' | 'groceries' | 'eatingOut' | 'rent' | 'loan' | 'emergency'][] = [
+  ['income', 'salary'],
+  ['expenses', 'groceries'],
+  ['expenses', 'eatingOut'],
+  ['bills', 'rent'],
+  ['debt', 'loan'],
+  ['savings', 'emergency'],
 ]
+/** The built-in "Other" category and place show in the app's language ("Inne"); on the server they stay "Other". */
+function nameOthers(b: Budget) {
+  const name = t('names.other')
+  for (const x of [...b.categories, ...b.places]) if (x.other && x.name !== name) x.name = name
+  return b
+}
+/** The demo's texts in the app's language (owner, 13 Dec 2026). */
+function translateDemo(b: Budget): Budget {
+  if (currentLanguage() !== 'pl') return b
+  const tr = (s: string) => DEMO_PL[s] ?? s
+  for (const x of [...b.categories, ...b.places, ...b.goals]) x.name = tr(x.name)
+  for (const i of [...b.items, ...b.rules.map((r) => r.template)]) {
+    i.title = tr(i.title)
+    if (i.note) i.note = tr(i.note)
+  }
+  return b
+}
 
 /** The demo, moved in time so its "current" month is today's month. */
 function demoBudget(): Budget {
-  const src = withOthers(clone(demoJson) as Budget)
+  const src = nameOthers(translateDemo(withOthers(clone(demoJson) as Budget)))
   const shift = monthsBetween(src.anchorMonth ?? thisMonth(), thisMonth())
   if (!shift) return src
   const moveDate = (d: string) => dayIn(addMonths(monthOf(d), shift), parseDate(d).getDate())
@@ -93,6 +113,7 @@ export type SectionView = 'items' | 'categories'
 export type StructureScope = 'paid' | 'total'
 interface Prefs {
   theme: ThemeChoice // default, set in Settings (per account)
+  language?: Language // the account's language (Settings › Preferences); logged out: see i18n/index.ts
   chartNow?: ChartView
   currency: Currency
   sectionView: Partial<Record<Group, SectionView>> // remembered per section; default items
@@ -129,10 +150,11 @@ const setPrefs = (next: Prefs) => {
   Object.assign(prefs, next)
 }
 /** Preferences of an account, from its profile on the server. */
-const prefsOf = (p: { currency: string; theme: string; ui: Record<string, unknown> }): Prefs => {
+const prefsOf = (p: { currency: string; theme: string; language: string; ui: Record<string, unknown> }): Prefs => {
   const ui = p.ui as Partial<Prefs>
   return {
     theme: p.theme as ThemeChoice,
+    language: p.language === 'en' ? 'en' : 'pl',
     currency: p.currency as Currency,
     sectionView: { ...(ui.sectionView ?? {}) },
     chartNow: ui.chartNow === 'balance' ? 'balance' : 'structure',
@@ -147,6 +169,18 @@ const uiOf = (): Record<string, unknown> => ({
   chartNow: prefs.chartNow,
   ...(prefs.structureScope ? { structureScope: prefs.structureScope } : {}),
 })
+// The account's language (Settings › Preferences, or read from the server) is shown at once and kept in this browser.
+watch(
+  () => prefs.language,
+  (l) => account && l && l !== currentLanguage() && setLanguage(l),
+)
+// Another language: the built-in "Other" and the demo follow it (the demo is made again; its changes are dropped).
+watch(currentLanguage, () => {
+  nameOthers(mine.value)
+  if (saved) nameOthers(saved)
+  if (demo.value) demo.value = demoBudget()
+})
+
 const systemDark = window.matchMedia('(prefers-color-scheme: dark)')
 const systemIsDark = ref(systemDark.matches)
 systemDark.addEventListener('change', (e) => (systemIsDark.value = e.matches))
@@ -194,7 +228,7 @@ export const waitingForData = ref(false)
 export const saveFailed = computed(() => connection.value !== 'online' && unsaved.value)
 
 const cacheKey = (id = account) => `${CACHE_KEY}:${id}`
-const prefsNow = () => JSON.stringify({ currency: prefs.currency, theme: prefs.theme, ui: uiOf() })
+const prefsNow = () => JSON.stringify({ currency: prefs.currency, theme: prefs.theme, language: prefs.language, ui: uiOf() })
 interface Cache {
   budget: Budget
   saved: Budget
@@ -283,7 +317,7 @@ export async function flushSaves(): Promise<void> {
   const next = clone(mine.value)
   const replace = replaceNext
   const sendPrefs = prefsDirty
-  const prefsChange = { currency: prefs.currency, theme: prefs.theme, ui: clone(uiOf()) }
+  const prefsChange = { currency: prefs.currency, theme: prefs.theme, ...(prefs.language ? { language: prefs.language } : {}), ui: clone(uiOf()) }
   replaceNext = false
   prefsDirty = false
   let skipped = 0
@@ -324,17 +358,20 @@ function takeServer(data: Awaited<ReturnType<typeof loadAccount>>) {
   saved = clone(b)
   const seed = !uiOther.seeded && !b.items.length && b.categories.every((c) => c.other)
   if (seed) {
-    for (const [group, name] of STARTER) b.categories.push({ id: uid(), group, name })
+    for (const [group, key] of STARTER) b.categories.push({ id: uid(), group, name: t(`names.starter.${key}`) })
     uiOther.seeded = true
   }
-  const next = withOthers(b)
+  nameOthers(saved)
+  const next = nameOthers(withOthers(b))
   if (JSON.stringify(next) !== JSON.stringify(mine.value)) {
     mine.value = next
     undoCopy = null
   }
   setPrefs(prefsOf(data.profile))
+  // a new account starts in the language shown when it registered (owner, 13 Dec 2026)
+  if (seed) prefs.language = currentLanguage()
   prefsSeen = prefsNow()
-  prefsDirty = seed // the seeded mark goes to the server
+  prefsDirty = seed // the seeded mark (and the language) go to the server
   photoSeen = { photo: data.profile.photo, noGooglePhoto: data.profile.noGooglePhoto }
   setServerPhoto(photoSeen)
   loaded = true

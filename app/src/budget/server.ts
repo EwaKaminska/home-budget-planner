@@ -59,10 +59,11 @@ const monthPlanId = (key: string) => {
 /** The budget as table rows, each table keyed by the row's id (or its natural key). */
 function rowsOf(b: Budget, userId: string): Rows {
   const t = Object.fromEntries(TABLES.map((n) => [n, new Map<string, Row>()])) as Rows
-  for (const p of b.places) t.places.set(p.id, { id: p.id, name: p.name, groups: p.groups })
+  // the built-in "Other" keeps its name on the server (the app shows it in its language)
+  for (const p of b.places) t.places.set(p.id, { id: p.id, name: p.other ? 'Other' : p.name, groups: p.groups })
   for (const g of b.goals) t.goals.set(g.id, { id: g.id, name: g.name, target: orNull(g.target), deadline: orNull(g.deadline) })
   for (const c of b.categories)
-    t.categories.set(c.id, { id: c.id, grp: c.group, name: c.name, plan: orNull(c.plan), month: orNull(c.month) })
+    t.categories.set(c.id, { id: c.id, grp: c.group, name: c.other ? 'Other' : c.name, plan: orNull(c.plan), month: orNull(c.month) })
   for (const r of b.rules)
     t.recurrence_rules.set(r.id, {
       id: r.id,
@@ -115,6 +116,7 @@ async function readAll(table: Table): Promise<Row[]> {
 export interface ServerProfile {
   currency: string
   theme: string
+  language: string
   ui: Record<string, unknown>
   photo?: string
   noGooglePhoto: boolean
@@ -124,7 +126,7 @@ export interface ServerProfile {
 export async function loadAccount(userId: string): Promise<{ budget: Budget; profile: ServerProfile }> {
   const [places, goals, categories, rules, items, groupPlans, monthPlans, openings, prof] = await Promise.all([
     ...TABLES.map(readAll),
-    supabase.from('profiles').select('currency, theme, ui, photo, no_google_photo').eq('id', userId).single().then(({ data, error }) => {
+    supabase.from('profiles').select('currency, theme, language, ui, photo, no_google_photo').eq('id', userId).single().then(({ data, error }) => {
       if (error) throw error
       return data
     }),
@@ -185,10 +187,10 @@ export async function loadAccount(userId: string): Promise<{ budget: Budget; pro
     if (r.grp) (p.groups ??= {})[r.grp as Group] = amount
     else (p.categories ??= {})[r.category_id as string] = amount
   }
-  const pr = prof as { currency: string; theme: string; ui: Record<string, unknown> | null; photo: string | null; no_google_photo: boolean }
+  const pr = prof as { currency: string; theme: string; language: string; ui: Record<string, unknown> | null; photo: string | null; no_google_photo: boolean }
   return {
     budget: b,
-    profile: { currency: pr.currency, theme: pr.theme, ui: pr.ui ?? {}, photo: pr.photo ?? undefined, noGooglePhoto: pr.no_google_photo },
+    profile: { currency: pr.currency, theme: pr.theme, language: pr.language, ui: pr.ui ?? {}, photo: pr.photo ?? undefined, noGooglePhoto: pr.no_google_photo },
   }
 }
 
@@ -293,7 +295,7 @@ export async function replaceAll(next: Budget, userId: string) {
 }
 
 /** Saves the profile's settings (currency, theme, view choices). */
-export async function saveProfile(userId: string, change: Partial<{ currency: string; theme: string; ui: Record<string, unknown>; photo: string | null; no_google_photo: boolean }>) {
+export async function saveProfile(userId: string, change: Partial<{ currency: string; theme: string; language: string; ui: Record<string, unknown>; photo: string | null; no_google_photo: boolean }>) {
   const { error } = await supabase.from('profiles').update(change).eq('id', userId)
   if (error) throw error
 }

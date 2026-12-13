@@ -1,12 +1,13 @@
 <script setup lang="ts">
-// Settings › Preferences: language (English until step 12), currency, default theme. Saved at once (no Save button).
+// Settings › Preferences: language (Polish / English, step 12), currency, default theme. Saved at once (no Save button).
 // Choosing a theme here also drops the header button's choice in this browser, so the new default shows at once.
 import { computed } from 'vue'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { Label } from '@/components/ui/label'
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
 import { showToast } from '@/components/toast'
-import { t } from '@/i18n'
+import { LANGUAGES, t } from '@/i18n'
+import type { Language } from '@/i18n'
 import { clearThemeNow, prefs } from '@/budget/store'
 import type { ThemeChoice } from '@/budget/store'
 import type { Currency } from '@/budget/money'
@@ -17,6 +18,10 @@ const saved = () => showToast(t('settings.saved'), undefined, 2500)
 const currency = computed({
   get: () => prefs.currency,
   set: (v: Currency) => { prefs.currency = v; saved() },
+})
+const language = computed({
+  get: () => prefs.language ?? 'pl',
+  set: (v: Language) => { prefs.language = v; saved() },
 })
 const theme = computed({
   get: () => prefs.theme,
@@ -33,8 +38,8 @@ const hint = 'text-muted-foreground mt-0.5 text-xs'
     <section :class="card">
       <label for="pref-language" :class="title">{{ t('settings.preferences.language') }}</label>
       <p id="pref-language-hint" :class="hint">{{ t('settings.preferences.languageHint') }}</p>
-      <NativeSelect id="pref-language" model-value="en" class="mt-2 w-56" disabled aria-describedby="pref-language-hint">
-        <NativeSelectOption value="en">{{ t('settings.preferences.english') }}</NativeSelectOption>
+      <NativeSelect id="pref-language" v-model="language" class="mt-2 w-56" aria-describedby="pref-language-hint">
+        <NativeSelectOption v-for="l in LANGUAGES" :key="l" :value="l" :lang="l">{{ t(`language.names.${l}`) }}</NativeSelectOption>
       </NativeSelect>
     </section>
     <section :class="card">

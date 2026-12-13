@@ -1,6 +1,7 @@
 // APP_URL: the address to check (default the dev server), e.g. APP_URL=https://home-budget-planner-clarity.vercel.app
 const APP = (process.env.APP_URL || "http://localhost:5173").replace(/\/$/, "");
 const fs = require('fs'); const puppeteer = require('puppeteer-core');
+const { english } = require('./_login.cjs');
 const env = Object.fromEntries(fs.readFileSync(process.argv[2], 'utf8').split('\n').filter((l) => l.includes('=')).map((l) => [l.slice(0, l.indexOf('=')).trim(), l.slice(l.indexOf('=') + 1).trim()]));
 const W = +(process.argv[3] || 1440);
 let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++; };
@@ -12,6 +13,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   await p.goto(APP + '/login'); await p.evaluate(() => { localStorage.clear(); sessionStorage.clear(); }); await p.reload(); await wait(1000);
   await p.type('#email', env.TEST_B_EMAIL); await p.type('#password', env.TEST_B_PASSWORD); await p.click('form button[type=submit]');
   await p.waitForFunction(() => location.pathname === '/', { timeout: 10000 }); await wait(1000);
+  await english(p);
   const r = await p.evaluate(async () => { const { supabase } = await import('/src/lib/supabase.ts'); const { data } = await supabase.auth.getSession(); const x = await supabase.from('profiles').update({ deleted_at: new Date().toISOString() }).eq('id', data.session.user.id); return x.error?.message || 'ok'; });
   ok(r === 'ok', 'Ben put in the trash (as part C will do)');
   await p.reload(); await wait(2000);
