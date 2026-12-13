@@ -8,6 +8,8 @@ import { profile, setServerPhoto } from './profile'
 import { currentLanguage, setLanguage, t } from '@/i18n'
 import type { Language } from '@/i18n'
 import { DEMO_PL } from './demo-pl'
+import { en } from '@/i18n/en'
+import { pl } from '@/i18n/pl'
 import demoJson from './demo-budget.json'
 import type { Budget, Category, Goal, Group, Item, ItemFields, Place, Rule } from './types'
 import { GROUPS, has, isInflow } from './types'
@@ -65,6 +67,22 @@ function nameOthers(b: Budget) {
   const name = t('names.other')
   for (const x of [...b.categories, ...b.places]) if (x.other && x.name !== name) x.name = name
   return b
+}
+/** Starter categories still under their first name follow the account's language (owner, 13 Dec 2026): "Groceries"
+ * ↔ "Spożywcze". A renamed one is the person's own text and stays; so does one whose new name is already taken. */
+function nameStarters(b: Budget, lang: Language): boolean {
+  let changed = false
+  const names = { en: en.names.starter, pl: pl.names.starter }
+  for (const c of b.categories) {
+    if (c.other || c.month) continue
+    const hit = STARTER.find(([g, k]) => g === c.group && (names.en[k] === c.name || names.pl[k] === c.name))
+    if (!hit) continue
+    const name = names[lang][hit[1]]
+    if (name === c.name || b.categories.some((x) => x.group === c.group && !x.month && x.name === name)) continue
+    c.name = name
+    changed = true
+  }
+  return changed
 }
 /** The demo's texts in the app's language (owner, 13 Dec 2026). */
 function translateDemo(b: Budget): Budget {
@@ -175,8 +193,9 @@ watch(
   (l) => account && l && l !== currentLanguage() && setLanguage(l),
 )
 // Another language: the built-in "Other" and the demo follow it (the demo is made again; its changes are dropped).
-watch(currentLanguage, () => {
+watch(currentLanguage, (l) => {
   nameOthers(mine.value)
+  if (account && loaded) nameStarters(mine.value, l) // saved like any change
   if (saved) nameOthers(saved)
   if (demo.value) demo.value = demoBudget()
 })
@@ -363,6 +382,9 @@ function takeServer(data: Awaited<ReturnType<typeof loadAccount>>) {
   }
   nameOthers(saved)
   const next = nameOthers(withOthers(b))
+  // starter categories in the account's language (the rename is saved: `saved` keeps the server's names)
+  const lang = seed ? currentLanguage() : prefsOf(data.profile).language ?? currentLanguage()
+  const renamed = !seed && nameStarters(next, lang)
   if (JSON.stringify(next) !== JSON.stringify(mine.value)) {
     mine.value = next
     undoCopy = null
@@ -378,7 +400,7 @@ function takeServer(data: Awaited<ReturnType<typeof loadAccount>>) {
   waitingForData.value = false
   connection.value = 'online'
   writeCache()
-  if (seed) void flushSaves()
+  if (seed || renamed) void flushSaves()
 }
 
 let refreshing = false

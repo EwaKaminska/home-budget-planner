@@ -87,6 +87,18 @@ const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
   ok((await S(p, (s) => s.budget.value.categories.filter((c) => c.other).every((c) => c.name === 'Other'))), '“Other” in English');
   await S(p, async (s) => s.flushSaves());
   ok((await prof()).language === 'en', 'the language saved on the server');
+  const cats = () => p.evaluate(async () => {
+    const { supabase } = await window.__mod('lib/supabase');
+    const { data } = await supabase.from('categories').select('name').eq('is_other', false);
+    return data.map((c) => c.name).sort().join();
+  });
+  ok((await cats()) === 'Eating out,Emergency fund,Groceries,Loan,Rent,Salary', 'untouched starter categories follow the language (saved on the server)');
+  // a renamed starter is the person's own text: it stays
+  await S(p, (s) => { s.budget.value.categories.find((c) => c.name === 'Rent').name = 'Mieszkanie'; });
+  await S(p, async (s) => { await new Promise((r) => setTimeout(r, 400)); await s.flushSaves(); });
+  await p.select('#pref-language', 'pl'); await sleep(1200); await S(p, async (s) => { await new Promise((r) => setTimeout(r, 400)); await s.flushSaves(); });
+  ok((await cats()) === 'Fundusz awaryjny,Jedzenie na mieście,Kredyt,Mieszkanie,Spożywcze,Wynagrodzenie', 'back to Polish; a renamed one (“Mieszkanie”) stays');
+  await p.select('#pref-language', 'en'); await sleep(1200); await S(p, async (s) => s.flushSaves());
   const other = await page(await b.createBrowserContext(), 'pl-PL');
   await logIn(other, env, { keep: true, storage: { 'hbp-v2-lang': 'pl' } });
   ok((await text(other)).includes('Month') && !(await text(other)).includes('Miesiąc'), 'another device (set to Polish) opens the account in English');
