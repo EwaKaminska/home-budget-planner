@@ -17,7 +17,7 @@ This file holds the current state and the decisions in force. Superseded decisio
 | 9 | Email login: register, confirm, log in, reset password | Done, approved (11 Dec 2026), tag `step-9-approved` |
 | 10 | Google login | Done, approved (12 Dec 2026), tag `step-10-approved` |
 | 11 | Vercel test version (own step, owner 12 Dec 2026) | Done, approved (13 Dec 2026), tag `step-11-approved`: https://home-budget-planner-clarity.vercel.app |
-| 12 | User data, settings and backup import; Polish language, in four parts (1 and 2 approved 13 Dec 2026) (owner, 13 Dec 2026): 1 everything on the server (budget, settings, profile photo); 2 when something goes wrong (no internet, two devices at once, restoring a backup into the database); 3 Polish language; 4 full checks and the Vercel address | In progress |
+| 12 | User data, settings and backup import; Polish language, in four parts (1, 2 and 3 approved 13 Dec 2026) (owner, 13 Dec 2026): 1 everything on the server (budget, settings, profile photo); 2 when something goes wrong (no internet, two devices at once, restoring a backup into the database); 3 Polish language; 4 full checks and the Vercel address | In progress |
 | 13 | Own domain: the app's address (a subdomain in Vercel › Domains + a DNS record; then Supabase URL Configuration and Google updated) and email (SMTP) with our email texts, the two account-deletion emails (owner, 13 Dec 2026: both in this step) | |
 | 14 | Final checks and launch | |
 
