@@ -11,7 +11,7 @@ import { emailLink, GOOGLE_KEY, googleReturn, supabase } from '@/lib/supabase'
 import { t } from '@/i18n'
 import { showToast } from '@/components/toast'
 import { auth } from '@/auth/authState'
-import { flushSaves, openStoreAccount, storeKeys } from './store'
+import { flushSaves, forgetLocalCopy, hasLocalCopy, openStoreAccount, storeKeys, unsaved } from './store'
 import { profile, profileKey, switchProfileAccount } from './profile'
 
 export interface Account {
@@ -148,15 +148,25 @@ async function apply(session: Session | null) {
     return
   }
   // An account in the trash: its own profile is still readable (row level security), its data are not.
-  const { data, error } = await supabase
-    .from('profiles')
-    .select('name, deleted_at, tour_seen, start_done')
-    .eq('id', user.id)
-    .maybeSingle()
-    .then(
-      (r) => r,
-      () => ({ data: null, error: true }),
-    )
+  // With a copy of the budget in this browser the app doesn't wait long for the server (no internet: not at all), so it
+  // opens at once in a shop without signal; without a copy it waits (the budget needs the server anyway).
+  const copy = hasLocalCopy(user.id)
+  const noAnswer = { data: null, error: true } as const
+  const { data, error } =
+    copy && !navigator.onLine
+      ? noAnswer
+      : await Promise.race([
+          supabase
+            .from('profiles')
+            .select('name, deleted_at, tour_seen, start_done')
+            .eq('id', user.id)
+            .maybeSingle()
+            .then(
+              (r) => r,
+              () => noAnswer,
+            ),
+          new Promise<typeof noAnswer>((done) => setTimeout(() => done(noAnswer), copy ? 1500 : 15000)),
+        ])
   if (run !== applying) return // a newer change came meanwhile
   if (!error && data?.deleted_at) {
     deletedAt.value = data.deleted_at
@@ -331,9 +341,13 @@ export async function restoreAccount(): Promise<Problem | void> {
   await apply(data.session)
 }
 
-/** Logs out on this device only (other devices stay logged in). */
+/** Logs out on this device only (other devices stay logged in). The changes still waiting in this browser go to the
+ * server first; without internet the person stays logged in (a message says why), so nothing is lost. Then the copy
+ * of the budget leaves this browser. */
 export async function logOut() {
-  await flushSaves() // the last change reaches the server first
+  await flushSaves()
+  if (unsaved.value) return void showToast(t('sync.logoutBlocked'), undefined, 6000)
+  forgetLocalCopy()
   sessionStorage.removeItem(TOUR_KEY)
   recovering = false
   await supabase.auth.signOut({ scope: 'local' }).catch(() => undefined)
@@ -415,6 +429,7 @@ export async function deleteAccount(): Promise<Problem | void> {
   } catch {
     return offline()
   }
+  forgetLocalCopy()
   sessionStorage.removeItem(TOUR_KEY)
   recovering = false
   await supabase.auth.signOut({ scope: 'global' }).catch(() => supabase.auth.signOut({ scope: 'local' }).catch(() => undefined))

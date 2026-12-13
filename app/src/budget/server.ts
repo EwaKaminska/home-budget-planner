@@ -196,11 +196,39 @@ export async function loadAccount(userId: string): Promise<{ budget: Budget; pro
 const CONFLICT: Partial<Record<Table, string>> = { group_plans: 'user_id,grp', openings: 'user_id,month' }
 const chunks = <T>(a: T[], size = 500) => Array.from({ length: Math.ceil(a.length / size) }, (_, i) => a.slice(i * size, i * size + size))
 
-async function upsert(table: Table, rows: Row[]) {
-  for (const part of chunks(rows)) {
-    const { error } = await supabase.from(table).upsert(part, CONFLICT[table] ? { onConflict: CONFLICT[table] } : undefined)
-    if (error) throw new Error(`${table}: ${error.message}${error.details ? ` (${error.details})` : ''}`)
+/** A server problem; `offline` = the server couldn't be reached (no internet). */
+export class SaveError extends Error {
+  offline: boolean
+  constructor(message: string, offline: boolean) {
+    super(message)
+    this.offline = offline
   }
+}
+const fail = (table: string, error: { message: string; details?: string; code?: string }) =>
+  new SaveError(
+    `${table}: ${error.message}${error.details ? ` (${error.details})` : ''}`,
+    !navigator.onLine || /fetch|network|load failed/i.test(error.message + (error.details ?? '')),
+  )
+/** True when an error means "no internet" (also errors thrown by fetch itself). */
+export const isOffline = (e: unknown) =>
+  !navigator.onLine || (e instanceof SaveError ? e.offline : /fetch|network|load failed/i.test(String((e as Error)?.message ?? e)))
+
+/** Saves rows. Items a repeating rule made on this device for the first time are only added when the rule has no item
+ * for that date yet (another device may have made it first): returns how many were skipped. */
+async function upsert(table: Table, rows: Row[], old?: Map<string, Row>): Promise<number> {
+  let skipped = 0
+  const fresh = table === 'items' ? rows.filter((r) => r.rule_id && !old?.has(r.id as string)) : []
+  const rest = fresh.length ? rows.filter((r) => !fresh.includes(r)) : rows
+  for (const part of chunks(fresh)) {
+    const { data, error } = await supabase.from(table).upsert(part, { onConflict: 'rule_id,rule_date', ignoreDuplicates: true }).select('id')
+    if (error) throw fail(table, error)
+    skipped += part.length - (data?.length ?? 0)
+  }
+  for (const part of chunks(rest)) {
+    const { error } = await supabase.from(table).upsert(part, CONFLICT[table] ? { onConflict: CONFLICT[table] } : undefined)
+    if (error) throw fail(table, error)
+  }
+  return skipped
 }
 async function remove(table: Table, keys: string[], gone: Map<string, Row>) {
   for (const part of chunks(keys, 200)) {
@@ -211,7 +239,7 @@ async function remove(table: Table, keys: string[], gone: Map<string, Row>) {
         : table === 'openings'
           ? await q.in('month', part)
           : await q.in('id', part.map((k) => gone.get(k)!.id as string))
-    if (error) throw new Error(`${table}: ${error.message}`)
+    if (error) throw fail(table, error)
   }
 }
 
@@ -232,18 +260,22 @@ function changes(before: Budget, after: Budget, userId: string) {
 
 /** Sends the difference between the last saved budget and the new one. Throws on a server problem (nothing is
  * lost: the caller keeps the old "saved" version and tries again with the next change). */
-export async function saveChanges(before: Budget, after: Budget, userId: string) {
+export async function saveChanges(before: Budget, after: Budget, userId: string): Promise<{ skipped: number }> {
   const diff = changes(before, after, userId)
-  if (diff.every((d) => !d.put.length && !d.gone.length)) return
+  let skipped = 0
+  if (diff.every((d) => !d.put.length && !d.gone.length)) return { skipped }
   try {
     // usual order: new and changed rows first (e.g. items moved to another category), then the deleted ones
-    for (const d of diff) if (d.put.length) await upsert(d.table, d.put)
+    for (const d of diff) if (d.put.length) skipped += await upsert(d.table, d.put, d.old)
     for (const d of [...diff].reverse()) if (d.gone.length) await remove(d.table, d.gone, d.old)
-  } catch {
+  } catch (e) {
+    if (isOffline(e)) throw e
     // a name freed and taken again in one save (delete "Food", add a new "Food"): deletes first, then the rest
+    skipped = 0
     for (const d of [...diff].reverse()) if (d.gone.length) await remove(d.table, d.gone, d.old)
-    for (const d of diff) if (d.put.length) await upsert(d.table, d.put)
+    for (const d of diff) if (d.put.length) skipped += await upsert(d.table, d.put, d.old)
   }
+  return { skipped }
 }
 
 /** Removes all of an account's budget data on the server (the built-in "Other" category and place stay: the database
@@ -252,7 +284,7 @@ export async function replaceAll(next: Budget, userId: string) {
   for (const table of [...TABLES].reverse()) {
     const q = supabase.from(table).delete().eq('user_id', userId)
     const { error } = table === 'categories' || table === 'places' ? await q.eq('is_other', false) : await q
-    if (error) throw error
+    if (error) throw fail(table, error)
   }
   monthPlanIds.clear()
   const empty: Budget = { version: 2, places: [], goals: [], categories: [], items: [], rules: [], plans: { groups: {} }, monthPlans: {} }

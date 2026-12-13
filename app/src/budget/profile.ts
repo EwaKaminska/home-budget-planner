@@ -23,6 +23,14 @@ export function switchProfileAccount(id: string, saved: { photo?: string; noGoog
   if (saved.photo) profile.photo = saved.photo
   if (saved.noGooglePhoto) profile.noGooglePhoto = true
 }
+/** The photo settings the server (or another tab) sent, e.g. when coming back to the app. */
+export function setServerPhoto(saved: { photo?: string; noGooglePhoto?: boolean }) {
+  if (!account) return
+  if (saved.photo) profile.photo = saved.photo
+  else delete profile.photo
+  if (saved.noGooglePhoto) profile.noGooglePhoto = true
+  else delete profile.noGooglePhoto
+}
 /** Keys of the photo in this browser before step 12: removed once. */
 export const profileKey = (id: string) => `hbp-v2-profile:${id}`
 

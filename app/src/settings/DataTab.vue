@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // Settings › Data: download a backup (a JSON file) and restore one (asks in a window: it replaces everything).
-// In the demo, download gives the demo data and restore is off (restore always writes your own data).
+// In the demo, download gives the demo data and restore is off (restore always writes your own data). Restore needs a
+// connection (it replaces all budget rows on the server).
 import { computed, ref } from 'vue'
 import { Button } from '@/components/ui/button'
 import {
@@ -10,7 +11,7 @@ import {
 import { DownloadIcon, UploadIcon } from '@/components/icons'
 import { showToast } from '@/components/toast'
 import { t } from '@/i18n'
-import { budget, demoMode, makeBackup, readBackup, restoreBackup } from '@/budget/store'
+import { budget, connection, demoMode, makeBackup, readBackup, restoreBackup } from '@/budget/store'
 import type { Backup } from '@/budget/store'
 import { today } from '@/budget/dates'
 import { dateLocale } from '@/i18n'
@@ -34,6 +35,8 @@ async function onFile(e: Event) {
   const f = input.files?.[0]
   input.value = '' // the same file can be chosen again
   if (!f) return
+  // a backup replaces everything on the server: only with a connection (step 12 part 2)
+  if (!navigator.onLine || connection.value === 'offline') return void (error.value = t('sync.restoreOffline'))
   const backup = readBackup(await f.text())
   error.value = backup ? '' : t('settings.data.notBackup')
   pending.value = backup

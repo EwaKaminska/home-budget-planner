@@ -17,6 +17,7 @@ export {
   ArrowUpRightIcon,
   CalendarCheckIcon,
   CalendarClockIcon,
+  CloudOffIcon,
   CoinsIcon,
   CreditCardIcon,
   HandCoinsIcon,

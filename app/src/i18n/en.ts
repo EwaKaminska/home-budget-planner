@@ -150,6 +150,14 @@ export const en = {
     bar: 'You’re viewing demo data. Changes aren’t saved.',
     back: 'Back to my data',
   },
+  sync: {
+    offline: 'No connection. We’ll save your changes when you’re back online.',
+    waiting: 'No connection. Your budget will show when you’re back online.',
+    failed: 'Your latest changes couldn’t be saved. We’ll keep trying.',
+    retry: 'Try again',
+    logoutBlocked: 'Some changes aren’t saved yet. Connect to the internet, then log out.',
+    restoreOffline: 'Restoring a backup needs an internet connection.',
+  },
   groups: {
     income: 'Income',
     expenses: 'Expenses',

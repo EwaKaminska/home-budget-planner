@@ -3,7 +3,8 @@
 // Preferences (currency, theme, view choices) live in the account's profile on the server. The demo lives only in
 // memory and resets on reload. Logged out, the preferences key in this browser keeps the theme of the login screens.
 import { computed, reactive, ref, watch } from 'vue'
-import { loadAccount, replaceAll, saveChanges, saveProfile } from './server'
+import { isOffline, loadAccount, replaceAll, saveChanges, saveProfile } from './server'
+import { profile, setServerPhoto } from './profile'
 import demoJson from './demo-budget.json'
 import type { Budget, Category, Goal, Group, Item, ItemFields, Place, Rule } from './types'
 import { GROUPS, has, isInflow } from './types'
@@ -146,20 +147,6 @@ const uiOf = (): Record<string, unknown> => ({
   chartNow: prefs.chartNow,
   ...(prefs.structureScope ? { structureScope: prefs.structureScope } : {}),
 })
-let prefsTimer: ReturnType<typeof setTimeout> | undefined
-watch(
-  prefs,
-  () => {
-    if (!account) return localStorage.setItem(PREFS_KEY, JSON.stringify(prefs))
-    if (!loaded) return
-    const id = account
-    const change = { currency: prefs.currency, theme: prefs.theme, ui: clone(uiOf()) }
-    clearTimeout(prefsTimer)
-    prefsTimer = setTimeout(() => saveProfile(id, change).catch((e) => console.error('Saving the preferences failed', e)), 300)
-  },
-  { deep: true },
-)
-
 const systemDark = window.matchMedia('(prefers-color-scheme: dark)')
 const systemIsDark = ref(systemDark.matches)
 systemDark.addEventListener('change', (e) => (systemIsDark.value = e.matches))
@@ -179,29 +166,114 @@ const demo = ref<Budget | null>(null)
 export const demoMode = computed(() => demo.value !== null)
 export const budget = computed<Budget>(() => demo.value ?? mine.value)
 
-// ---------- saving to the server ----------
-/** The open account's budget was read from the server: only then are changes saved (never an empty budget over it). */
+// ---------- saving to the server (step 12 parts 1 and 2) ----------
+// Every change is kept at once in this browser (`hbp-v2-cache:<id>`: the budget, the last version the server has, the
+// preferences) and sent to the server a moment later. No internet: the changes wait in the copy, also after the tab is
+// closed, and go when the connection is back (owner, 13 Dec 2026). Another tab of this browser follows the copy at once;
+// the server's version is read again when the person comes back to the app (tab shown, connection back).
+const CACHE_KEY = 'hbp-v2-cache'
+/** The open account's budget was read (server or copy): only then are changes saved (never an empty one over it). */
 let loaded = false
 /** The last version the server has. */
 let saved: Budget | null = null
 let replaceNext = false
+let prefsDirty = false
+/** The preferences as last read or saved, so a change from the server or another tab isn't sent back. */
+let prefsSeen = ''
 let saving: Promise<void> | null = null
 let again = false
 let saveTimer: ReturnType<typeof setTimeout> | undefined
-/** A save failed (part 2 shows it to the person); the next change tries again. */
-export const saveFailed = ref(false)
+let retryTimer: ReturnType<typeof setTimeout> | undefined
+/** online · offline (no internet: changes wait in this browser) · failed (the server had a problem: tried again). */
+export const connection = ref<'online' | 'offline' | 'failed'>(navigator.onLine ? 'online' : 'offline')
+/** Changes in this browser the server doesn't have yet. */
+export const unsaved = ref(false)
+/** No internet and no copy in this browser: the budget shows when the connection is back. */
+export const waitingForData = ref(false)
+/** Kept for the checks of part 1: a save failed. */
+export const saveFailed = computed(() => connection.value !== 'online' && unsaved.value)
+
+const cacheKey = (id = account) => `${CACHE_KEY}:${id}`
+const prefsNow = () => JSON.stringify({ currency: prefs.currency, theme: prefs.theme, ui: uiOf() })
+interface Cache {
+  budget: Budget
+  saved: Budget
+  replace: boolean
+  prefs: Prefs
+  prefsDirty: boolean
+  uiOther: Record<string, unknown>
+  photo?: string
+  noGooglePhoto?: boolean
+}
+let photoSeen: { photo?: string; noGooglePhoto?: boolean } = {}
+// Settings › Profile saved a photo: the copy in this browser keeps it too
+watch(
+  () => [profile.photo, profile.noGooglePhoto],
+  () => {
+    if (!loaded) return
+    photoSeen = { photo: profile.photo, noGooglePhoto: profile.noGooglePhoto }
+    writeCache()
+  },
+)
+let cacheText = ''
+function writeCache() {
+  if (!account || !loaded || !saved) return
+  unsaved.value = replaceNext || prefsDirty || JSON.stringify(saved) !== JSON.stringify(mine.value)
+  const c: Cache = { budget: mine.value, saved, replace: replaceNext, prefs, prefsDirty, uiOther, ...photoSeen }
+  const text = JSON.stringify(c)
+  if (text === cacheText) return
+  cacheText = text
+  try {
+    localStorage.setItem(cacheKey(), text)
+  } catch {
+    /* the browser's storage is full: the server still gets the changes while online */
+  }
+}
+const readCache = (id: string): Cache | null => {
+  try {
+    const c = JSON.parse(localStorage.getItem(cacheKey(id)) || 'null') as Cache | null
+    return c?.budget?.version === 2 && c.saved ? c : null
+  } catch {
+    return null
+  }
+}
+/** Is there a copy of this account's budget in this browser? */
+export const hasLocalCopy = (id: string) => !!readCache(id)
+/** Log out, Delete account: the copy of the budget leaves this browser (someone else's computer). */
+export function forgetLocalCopy() {
+  if (account) localStorage.removeItem(cacheKey())
+  cacheText = ''
+}
+
 watch(
   mine,
   () => {
     if (!account || !loaded) return
+    writeCache()
     clearTimeout(saveTimer)
     saveTimer = setTimeout(() => void flushSaves(), 150)
   },
   { deep: true },
 )
-/** Sends what changed since the last save (also called before logging out). */
+watch(
+  prefs,
+  () => {
+    if (!account) return localStorage.setItem(PREFS_KEY, JSON.stringify(prefs))
+    if (!loaded || prefsNow() === prefsSeen) return
+    prefsSeen = prefsNow()
+    prefsDirty = true
+    writeCache()
+    clearTimeout(saveTimer)
+    saveTimer = setTimeout(() => void flushSaves(), 300)
+  },
+  { deep: true },
+)
+
+/** Sends what changed since the last save (also before logging out). Problems: the changes stay in this browser and
+ * are tried again (connection back, coming back to the app, every 30 s). */
 export async function flushSaves(): Promise<void> {
   clearTimeout(saveTimer)
+  clearTimeout(retryTimer)
   if (!account || !loaded || !saved) return
   if (saving) {
     again = true
@@ -210,16 +282,31 @@ export async function flushSaves(): Promise<void> {
   const id = account
   const next = clone(mine.value)
   const replace = replaceNext
+  const sendPrefs = prefsDirty
+  const prefsChange = { currency: prefs.currency, theme: prefs.theme, ui: clone(uiOf()) }
   replaceNext = false
-  saving = (replace ? replaceAll(next, id) : saveChanges(saved, next, id)).then(
+  prefsDirty = false
+  let skipped = 0
+  saving = (async () => {
+    if (replace) await replaceAll(next, id)
+    else skipped = (await saveChanges(saved!, next, id)).skipped
+    if (account === id) saved = next
+    if (sendPrefs) await saveProfile(id, prefsChange)
+  })().then(
     () => {
-      if (account === id) saved = next
-      saveFailed.value = false
+      connection.value = 'online'
+      writeCache()
+      // another device made a repeating item first: take the server's version
+      if (skipped) void refresh()
     },
     (e) => {
-      console.error('Saving failed: ' + (e instanceof Error ? e.message : JSON.stringify(e)))
+      if (account !== id) return
       if (replace) replaceNext = true
-      saveFailed.value = true
+      if (sendPrefs) prefsDirty = true
+      connection.value = isOffline(e) ? 'offline' : 'failed'
+      if (connection.value === 'failed') console.error('Saving failed: ' + (e instanceof Error ? e.message : JSON.stringify(e)))
+      writeCache()
+      retryTimer = setTimeout(() => void flushSaves(), 30000)
     },
   )
   await saving
@@ -230,40 +317,138 @@ export async function flushSaves(): Promise<void> {
   }
 }
 
-/** Opens an account: reads its budget and preferences from the server ('' = logged out: an empty budget, nothing
- * saved). Logging out keeps the account's default theme on the login screens, so the look doesn't jump.
- * Throws when the server can't be reached. */
-export async function openStoreAccount(id: string): Promise<{ photo?: string; noGooglePhoto: boolean } | undefined> {
+/** Shows what the server sent (first open, or the fresh version when coming back). */
+function takeServer(data: Awaited<ReturnType<typeof loadAccount>>) {
+  uiOther = Object.fromEntries(Object.entries(data.profile.ui).filter(([k]) => !['sectionView', 'chartNow', 'structureScope'].includes(k)))
+  const b = data.budget
+  saved = clone(b)
+  const seed = !uiOther.seeded && !b.items.length && b.categories.every((c) => c.other)
+  if (seed) {
+    for (const [group, name] of STARTER) b.categories.push({ id: uid(), group, name })
+    uiOther.seeded = true
+  }
+  const next = withOthers(b)
+  if (JSON.stringify(next) !== JSON.stringify(mine.value)) {
+    mine.value = next
+    undoCopy = null
+  }
+  setPrefs(prefsOf(data.profile))
+  prefsSeen = prefsNow()
+  prefsDirty = seed // the seeded mark goes to the server
+  photoSeen = { photo: data.profile.photo, noGooglePhoto: data.profile.noGooglePhoto }
+  setServerPhoto(photoSeen)
+  loaded = true
+  waitingForData.value = false
+  connection.value = 'online'
+  writeCache()
+  if (seed) void flushSaves()
+}
+
+let refreshing = false
+/** Coming back to the app (tab shown, connection back): first the waiting changes go, then the server's version is
+ * read and shown, unless something was changed meanwhile. */
+export async function refresh() {
+  if (!account || refreshing) return
+  const id = account
+  refreshing = true
+  try {
+    if (loaded) {
+      await flushSaves()
+      if (unsaved.value) return // still can't save: keep this browser's version
+    }
+    const before = JSON.stringify(mine.value)
+    const data = await loadAccount(id)
+    if (account !== id || (loaded && JSON.stringify(mine.value) !== before)) return
+    takeServer(data)
+  } catch (e) {
+    if (account === id) connection.value = isOffline(e) ? 'offline' : 'failed'
+  } finally {
+    refreshing = false
+  }
+}
+let lastRefresh = 0
+const comeBack = () => {
+  if (document.visibilityState !== 'visible' || Date.now() - lastRefresh < 3000) return
+  lastRefresh = Date.now()
+  void refresh()
+}
+document.addEventListener('visibilitychange', comeBack)
+window.addEventListener('focus', comeBack)
+window.addEventListener('online', () => {
+  lastRefresh = Date.now()
+  void refresh()
+})
+window.addEventListener('offline', () => (connection.value = 'offline'))
+// Another tab of this browser changed the budget or the preferences: take its version (the tabs never overwrite
+// each other; owner's bug, 11 Dec 2026: an email link opens a new tab while the old one stays open).
+window.addEventListener('storage', (e) => {
+  if (!account || e.key !== cacheKey() || !e.newValue) return
+  const c = readCache(account)
+  if (!c) return
+  cacheText = e.newValue
+  saved = c.saved
+  replaceNext = c.replace
+  prefsDirty = c.prefsDirty
+  uiOther = c.uiOther ?? {}
+  mine.value = c.budget
+  setPrefs(c.prefs)
+  prefsSeen = prefsNow()
+  photoSeen = { photo: c.photo, noGooglePhoto: c.noGooglePhoto }
+  setServerPhoto(photoSeen)
+  loaded = true
+  waitingForData.value = false
+})
+
+/** Opens an account ('' = logged out: an empty budget, nothing saved). With a copy in this browser the app opens at
+ * once and the server's version follows; without one it waits for the server. No internet and no copy: an empty
+ * budget that is never saved, and `waitingForData` (the budget comes when the connection is back). Logging out keeps
+ * the account's default theme on the login screens, so the look doesn't jump. */
+export async function openStoreAccount(id: string): Promise<{ photo?: string; noGooglePhoto?: boolean } | undefined> {
   const theme = prefs.theme
   loaded = false
   saved = null
   demo.value = null
   undoCopy = null
+  replaceNext = prefsDirty = false
+  cacheText = ''
+  waitingForData.value = false
+  clearTimeout(retryTimer)
+  account = id
   if (!id) {
-    account = ''
     mine.value = emptyBudget()
     setPrefs(readPrefs())
     prefs.theme = theme
+    unsaved.value = false
     return
   }
-  const data = await loadAccount(id)
-  account = id
-  uiOther = Object.fromEntries(Object.entries(data.profile.ui).filter(([k]) => !['sectionView', 'chartNow', 'structureScope'].includes(k)))
-  const b = data.budget
-  saved = clone(b)
-  if (!uiOther.seeded && !b.items.length && b.categories.every((c) => c.other)) {
-    for (const [group, name] of STARTER) b.categories.push({ id: uid(), group, name })
-    uiOther.seeded = true
+  const c = readCache(id)
+  if (c) {
+    cacheText = localStorage.getItem(cacheKey()) ?? ''
+    saved = c.saved
+    replaceNext = c.replace
+    prefsDirty = c.prefsDirty
+    uiOther = c.uiOther ?? {}
+    mine.value = c.budget
+    setPrefs(c.prefs)
+    prefsSeen = prefsNow()
+    photoSeen = { photo: c.photo, noGooglePhoto: c.noGooglePhoto }
+    loaded = true
+    writeCache()
+    void refresh()
+    return photoSeen
   }
-  mine.value = withOthers(b)
-  setPrefs(prefsOf(data.profile))
-  loaded = true
-  // the starter categories (and the seeded mark) go to the server now
-  if (uiOther.seeded && !data.profile.ui.seeded) {
-    void flushSaves()
-    void saveProfile(id, { ui: clone(uiOf()) }).catch((e) => console.error('Saving the preferences failed', e))
+  try {
+    const data = await loadAccount(id)
+    if (account !== id) return
+    takeServer(data)
+    return photoSeen
+  } catch (e) {
+    if (!isOffline(e)) throw e
+    mine.value = emptyBudget()
+    waitingForData.value = true
+    connection.value = 'offline'
+    return
   }
-  return { photo: data.profile.photo, noGooglePhoto: data.profile.noGooglePhoto }
 }
 /** The account whose data is open ('' = none). */
 export const storeAccount = () => account

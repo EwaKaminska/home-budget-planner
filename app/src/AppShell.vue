@@ -7,10 +7,10 @@ import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { TooltipProvider } from '@/components/ui/tooltip'
-import { CompassIcon, EyeIcon, HouseIcon, LogOutIcon, MoonIcon, SettingsIcon, SunIcon, UserIcon } from '@/components/icons'
+import { CloudOffIcon, CompassIcon, EyeIcon, HouseIcon, LogOutIcon, MoonIcon, SettingsIcon, SunIcon, UserIcon } from '@/components/icons'
 import ToastHost from '@/components/ToastHost.vue'
 import { t } from '@/i18n'
-import { closeDemo, demoMode, isDark, openDemo, toggleTheme } from '@/budget/store'
+import { closeDemo, connection, demoMode, flushSaves, isDark, openDemo, toggleTheme, unsaved, waitingForData } from '@/budget/store'
 import { thisMonth } from '@/budget/dates'
 import { profile, shownPhoto } from '@/budget/profile'
 import { clearTourPending, logOut, tourPending } from '@/budget/account'
@@ -117,6 +117,14 @@ const nav = computed(() => [
                 <DropdownMenuItem @select="leave"><LogOutIcon />{{ t('header.logOut') }}</DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
+          </div>
+        </div>
+        <!-- step 12 part 2: no internet (changes wait in this browser), or the server couldn't save -->
+        <div v-if="waitingForData || connection === 'offline' || (connection === 'failed' && unsaved)" role="status" class="bg-secondary text-secondary-foreground border-t" data-sync-bar>
+          <div class="mx-auto flex max-w-7xl flex-wrap items-center gap-x-3 gap-y-1 px-4 py-1.5 text-sm">
+            <CloudOffIcon class="text-warning size-4 shrink-0" aria-hidden="true" />
+            <span>{{ waitingForData ? t('sync.waiting') : connection === 'offline' ? t('sync.offline') : t('sync.failed') }}</span>
+            <Button v-if="connection === 'failed'" size="sm" variant="outline" class="ml-auto" @click="flushSaves()">{{ t('sync.retry') }}</Button>
           </div>
         </div>
         <div v-if="demoMode" class="bg-secondary text-secondary-foreground border-t">
