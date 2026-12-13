@@ -6,9 +6,9 @@ Jak dopisywać: na końcu sekcji „Nowe”, jedna linia na pomysł, z datą. Np
 
 ## Przed startem (już w planie)
 - (13.12) Telefon: pole daty w formularzu pozycji nie ma ikony kalendarza i wychodzi poza ramkę. Krok 12, część 4.
-- (13.12) Telefon: ikona kosza widoczna w każdym wierszu pozycji (stuknięcie w wiersz nadal otwiera formularz). Najpierw podgląd. Krok 12, część 4.
 
 ## Po starcie (zebrane wcześniej)
+- (13.12) Telefon: ikona kosza widoczna w każdym wierszu pozycji (stuknięcie w wiersz nadal otwiera formularz). Najpierw podgląd miejsca ikony.
 - Kursy walut NBP: pozycja w innej walucie, z zachowaniem oryginalnej kwoty i waluty.
 - (11.12) Moduł Aktywa: emerytura, inwestycje i podobne. Opiera się na ukrytym polu `account` w pozycjach Oszczędności (konto należy do miejsca, np. XTB › IKE). Zakres do ustalenia.
 - (7.12) Rok: cele w skali roku (odłożono X z Y, w tym tempie gotowe do…).
