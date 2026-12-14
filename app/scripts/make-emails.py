@@ -1,9 +1,10 @@
 # Builds the bilingual Supabase email templates in app/supabase/emails (body .html + .subject.txt) from the texts below.
 import sys, os
 out = sys.argv[1]
-IF_EN = '{{ if eq (printf "%v" .Data.language) "en" }}'
+# Polish only when the account's language is Polish; no language (or any other): English (owner, 14 Dec 2026)
+IF_PL = '{{ if eq (printf "%v" .Data.language) "pl" }}'
 BTN = 'display:inline-block;background:#9a4f74;color:#ffffff;text-decoration:none;font-size:15px;font-weight:600;padding:12px 20px;border-radius:6px;'
-def body(lang, h1, paras, button, note, box=None):
+def body(lang, h1, paras, button, note, box=None, link='{{ .ConfirmationURL }}'):
     brand = 'Home Budget Planner'
     foot = 'Questions? Write to <a href="mailto:hello@digitalstory.pl" style="color:#72696c;">hello@digitalstory.pl</a>.' if lang == 'en' else 'Pytania? Napisz na <a href="mailto:hello@digitalstory.pl" style="color:#72696c;">hello@digitalstory.pl</a>.'
     s = f'''<div lang="{lang}" style="background:#faf5f7;padding:32px 16px;font-family:Inter,Arial,Helvetica,sans-serif;color:#2a2526;">
@@ -19,7 +20,7 @@ def body(lang, h1, paras, button, note, box=None):
       <p style="margin:0;font-size:14px;line-height:1.5;">{box[1]}</p>
     </div>
 '''
-    s += f'''    <p style="margin:0 0 24px;"><a href="{{{{ .ConfirmationURL }}}}" style="{BTN}">{button}</a></p>
+    s += f'''    <p style="margin:0 0 24px;"><a href="{link}" style="{BTN}">{button}</a></p>
     <p style="margin:0 0 16px;font-size:13px;line-height:1.5;color:#72696c;">{note}</p>
     <p style="margin:0;font-size:13px;line-height:1.5;color:#72696c;">{foot}</p>
   </div>
@@ -41,7 +42,27 @@ M = {
    pl=dict(h1='Potwierdź nowy adres e-mail', paras=['Prosisz o zmianę adresu logowania z <strong>{{ .Email }}</strong> na <strong>{{ .NewEmail }}</strong>.'], box=('Potwierdź na obu adresach', 'Ta wiadomość trafiła na stary i na nowy adres. Kliknij przycisk w <strong>obu</strong> wiadomościach. Adres logowania zmieni się dopiero po obu potwierdzeniach.'), button='Potwierdzam zmianę', note='Linki działają przez 1 godzinę. Jeśli to nie Twoja prośba, nie klikaj przycisku i zmień hasło w Ustawienia › Profil.')),
 }
 for name, m in M.items():
-    html = IF_EN + '\n' + body('en', **m['en']) + '{{ else }}\n' + body('pl', **m['pl']) + '{{ end }}\n'
+    html = IF_PL + '\n' + body('pl', **m['pl']) + '{{ else }}\n' + body('en', **m['en']) + '{{ end }}\n'
     open(os.path.join(out, f'{name}.html'), 'w').write(html)
-    open(os.path.join(out, f'{name}.subject.txt'), 'w').write(f'{IF_EN}{m["subject"][0]}{{{{ else }}}}{m["subject"][1]}{{{{ end }}}}\n')
+    open(os.path.join(out, f'{name}.subject.txt'), 'w').write(f'{IF_PL}{m["subject"][1]}{{{{ else }}}}{m["subject"][0]}{{{{ end }}}}\n')
 print('ok')
+
+# Our own emails (step 13 part 3): sent by our function, which picks the language block itself (<!-- en --> / <!-- pl -->)
+# and fills {{name}}, {{date}} (the day it is removed for good, in the email's language) and {{loginUrl}}.
+OWN = {
+ 'account-deleted': dict(
+   note_top='Sent by our own function right after a person deletes their account.',
+   subject=('Your Home Budget Planner account has been deleted', 'Twoje konto w Home Budget Planner zostało usunięte'),
+   en=dict(h1='Your account has been deleted', paras=['Hi {{name}}, you deleted your Home Budget Planner account. Your data are hidden now and will be removed for good on <strong>{{date}}</strong>.'], box=('Changed your mind?', 'Log in before {{date}} and click <strong>Restore my account</strong>. Everything comes back as it was.'), button='Log in to restore', note="If you didn't delete your account, log in now, restore it and change your password in Settings › Profile."),
+   pl=dict(h1='Twoje konto zostało usunięte', paras=['Cześć {{name}}, Twoje konto w Home Budget Planner zostało usunięte. Dane są teraz ukryte i znikną na zawsze <strong>{{date}}</strong>.'], box=('Zmiana decyzji?', 'Zaloguj się przed {{date}} i kliknij <strong>Przywróć moje konto</strong>. Wszystko wróci tak, jak było.'), button='Zaloguj się i przywróć', note='Jeśli to nie Ty usuwasz konto, zaloguj się teraz, przywróć je i zmień hasło w Ustawienia › Profil.')),
+ 'account-removed-tomorrow': dict(
+   note_top='Sent by our own daily job to accounts removed for good at the next nightly run (1 day before).',
+   subject=('Your Home Budget Planner account will be removed tomorrow', 'Jutro Twoje konto w Home Budget Planner zostanie usunięte'),
+   en=dict(h1='Your account will be removed tomorrow', paras=["Hi {{name}}, 29 days ago you deleted your Home Budget Planner account. On <strong>{{date}}</strong> it will be removed for good, with all your data. After that it can't be restored."], box=('You have 24 hours to restore it', "Log in and click <strong>Restore my account</strong>. If you want it gone, you don't need to do anything."), button='Log in to restore', note='You get this email because the account was deleted from Settings › Profile.'),
+   pl=dict(h1='Jutro Twoje konto zostanie usunięte', paras=['Cześć {{name}}, 29 dni temu Twoje konto w Home Budget Planner zostało usunięte. <strong>{{date}}</strong> zostanie usunięte na zawsze, razem ze wszystkimi danymi. Potem nie da się go przywrócić.'], box=('Masz 24 godziny, żeby je przywrócić', 'Zaloguj się i kliknij <strong>Przywróć moje konto</strong>. Jeśli chcesz, żeby zniknęło, nic nie musisz robić.'), button='Zaloguj się i przywróć', note='Ta wiadomość przychodzi, bo konto zostało usunięte w Ustawienia › Profil.')),
+}
+for name, m in OWN.items():
+    html = f'<!-- {m["note_top"]} Subject EN: {m["subject"][0]} | PL: {m["subject"][1]} -->\n'
+    html += '<!-- en -->\n' + body('en', link='{{loginUrl}}', **m['en']) + '<!-- pl -->\n' + body('pl', link='{{loginUrl}}', **m['pl'])
+    open(os.path.join(out, f'{name}.html'), 'w').write(html)
+print('own ok')

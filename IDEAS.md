@@ -23,6 +23,7 @@ Jak dopisywać: do danej sekcji do której przynależy najlepiej z datą np. `- 
 - (13.12) status płatności: domyślny ma być zapłacony dla wszystkich dodawanych ręcznie wydatków, te powtarzalne, wiadomo że nie, ale te dodawane na bieżąco to najczęściej ktoś dodaje bo już zapłacił, więc nie chcę aby musiał zmieniać status to dodatkowy klik. Jeżeli user zmieni datę na przyszłą niż dzień w którym to wpisuje to status niech sam się zmieni na do zapłaty, jeżeli jednak user zmieni go na już zapłacony to pozwalajmy mu na to.
 - (13.12) Telefon: ikona kosza widoczna w każdym wierszu pozycji (stuknięcie w wiersz nadal otwiera formularz). Najpierw podgląd miejsca ikony.
 - (13.12) chciałabym aby można było zduplikować ręcznie pozycję w miesiącu aby np. tylko zmieić kwotę
+- (14.12) Maile bezpieczeństwa w Supabase: włączyć powiadomienia o zmianie hasła i zmianie adresu e-mail (po polsku i angielsku, jak pozostałe maile).
 - (11.12) Kursy walut NBP: pozycja w innej walucie, z zachowaniem oryginalnej kwoty i waluty.
 - (11.12) Moduł Aktywa: emerytura, inwestycje i podobne. Opiera się na ukrytym polu `account` w pozycjach Oszczędności (konto należy do miejsca, np. XTB › IKE). Zakres do ustalenia.
 
