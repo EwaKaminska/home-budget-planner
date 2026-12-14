@@ -114,7 +114,10 @@ export const pl: Messages = {
     resendIn: 'Wyślij ponownie za {s} s',
     resent: 'Wysłano ponownie.',
     backToLogin: 'Wróć do logowania',
-    privacy: 'Polityka prywatności',
+    privacy: 'Politykę prywatności',
+    privacyLogin: 'Logując się, potwierdzasz, że znasz naszą ',
+    privacyRegister: 'Zakładając konto, potwierdzasz, że znasz naszą ',
+    privacyEnd: '.',
     loggedOut: 'Wylogowano.',
     deleted: 'Twoje konto jest usunięte. Zaloguj się w ciągu 30 dni, jeśli chcesz je przywrócić.',
     restore: {

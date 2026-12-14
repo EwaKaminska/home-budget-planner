@@ -94,6 +94,7 @@ const pairs: { fg: string; bg: string; min: number; use: string; tint?: number }
   { fg: 'figure', bg: 'card', min: 4.5, use: 'Big number in a tile' },
   { fg: 'warning', bg: 'card', min: 3, use: 'Warning icon' },
   { fg: 'quiet-icon', bg: 'card', min: 3, use: 'Small icon in a tile' },
+  { fg: 'disclaimer', bg: 'background', min: 4.5, use: 'Small print: privacy line on the login screens' },
   { fg: 'destructive', bg: 'card', min: 3, use: 'Over-plan bar' },
 ]
 

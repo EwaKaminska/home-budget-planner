@@ -40,7 +40,7 @@ async function send() {
 </script>
 
 <template>
-  <form class="grid gap-4" novalidate @submit.prevent="send">
+  <form class="grid gap-6" novalidate @submit.prevent="send">
     <div
       v-if="problem"
       ref="box"
@@ -62,6 +62,6 @@ async function send() {
       </p>
     </div>
     <slot />
-    <Button type="submit" size="lg" class="h-11 w-full" :disabled="busy">{{ busy ? busyLabel : button }}</Button>
+    <Button type="submit" size="lg" class="mt-2 h-11 w-full" :disabled="busy">{{ busy ? busyLabel : button }}</Button>
   </form>
 </template>

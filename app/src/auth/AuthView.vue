@@ -92,6 +92,10 @@ const sample = {
 }
 // the privacy policy: a static page (public/privacy.html), opened in the app's language
 const privacyUrl = computed(() => `/privacy.html?lang=${currentLanguage()}`)
+const privacyLine = 'text-disclaimer text-center text-[10px] leading-snug'
+const privacyLink = 'underline underline-offset-2 hover:text-foreground focus-visible:ring-ring/50 rounded-sm outline-none focus-visible:ring-3'
+// Forgot password?: smaller and lighter than the other links (owner, 14 Dec 2026)
+const forgotLink = 'text-primary text-xs underline underline-offset-4 hover:decoration-2 focus-visible:ring-ring/50 rounded-sm outline-none focus-visible:ring-3'
 const link = 'text-primary font-medium underline underline-offset-4 hover:decoration-2 focus-visible:ring-ring/50 rounded-sm outline-none focus-visible:ring-3'
 </script>
 
@@ -188,14 +192,14 @@ const link = 'text-primary font-medium underline underline-offset-4 hover:decora
               <AuthField id="email" ref="emailField" v-model="auth.email" :label="t('auth.email')" type="email" autocomplete="email" :check="emailProblem" />
               <AuthField id="password" ref="passwordField" v-model="password" :label="t('auth.password')" type="password" autocomplete="current-password" :check="passwordProblem">
                 <template #aside>
-                  <button type="button" class="text-sm" :class="link" @click="toForgot">{{ t('auth.login.forgot') }}</button>
+                  <button type="button" :class="forgotLink" @click="toForgot">{{ t('auth.login.forgot') }}</button>
                 </template>
               </AuthField>
             </AuthForm>
-            <p class="text-muted-foreground text-sm">
+            <p class="text-muted-foreground text-center text-sm">
               {{ t('auth.login.newHere') }} <button type="button" :class="link" @click="toRegister">{{ t('auth.login.create') }}</button>
             </p>
-            <p class="text-sm"><a :href="privacyUrl" target="_blank" rel="noopener" :class="[link, 'text-muted-foreground font-normal']">{{ t('auth.privacy') }}</a></p>
+            <p :class="privacyLine">{{ t('auth.privacyLogin') }}<a :href="privacyUrl" target="_blank" rel="noopener" :class="privacyLink">{{ t('auth.privacy') }}</a>{{ t('auth.privacyEnd') }}</p>
           </div>
         </template>
 
@@ -212,10 +216,10 @@ const link = 'text-primary font-medium underline underline-offset-4 hover:decora
               <AuthField id="email" ref="emailField" v-model="auth.email" :label="t('auth.email')" type="email" autocomplete="email" :check="emailProblem" />
               <AuthField id="password" ref="passwordField" v-model="password" :label="t('auth.password')" type="password" autocomplete="new-password" :check="newPasswordProblem" rules />
             </AuthForm>
-            <p class="text-muted-foreground text-sm">
+            <p class="text-muted-foreground text-center text-sm">
               {{ t('auth.register.have') }} <button type="button" :class="link" @click="goAuth('login')">{{ t('auth.register.login') }}</button>
             </p>
-            <p class="text-sm"><a :href="privacyUrl" target="_blank" rel="noopener" :class="[link, 'text-muted-foreground font-normal']">{{ t('auth.privacy') }}</a></p>
+            <p :class="privacyLine">{{ t('auth.privacyRegister') }}<a :href="privacyUrl" target="_blank" rel="noopener" :class="privacyLink">{{ t('auth.privacy') }}</a>{{ t('auth.privacyEnd') }}</p>
           </div>
         </template>
 

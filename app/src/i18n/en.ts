@@ -112,7 +112,11 @@ export const en = {
     resendIn: 'Send again in {s} s',
     resent: 'Sent again.',
     backToLogin: 'Back to login',
+    // the line under the Log in / Create account forms: {before}<link>{after}
     privacy: 'Privacy policy',
+    privacyLogin: 'By logging in, you confirm you’ve read our ',
+    privacyRegister: 'By creating an account, you confirm you’ve read our ',
+    privacyEnd: '.',
     loggedOut: 'You’re logged out.',
     deleted: 'Your account is deleted. Log in within 30 days if you want to restore it.',
     restore: {

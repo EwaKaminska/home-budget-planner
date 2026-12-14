@@ -56,6 +56,7 @@
   --color-warning: var(--warning);
   --color-figure: var(--figure);
   --color-quiet-icon: var(--quiet-icon);
+  --color-disclaimer: var(--disclaimer);
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);
@@ -225,6 +226,7 @@
   --income: var(--blue-700); /* group colors as in the owner's Figma tiles (6 Dec 2026) */
   --figure: var(--neutral-800); /* big numbers in summary tiles */
   --quiet-icon: var(--neutral-500); /* small icons in summary tiles (3:1) */
+  --disclaimer: var(--neutral-600); /* small print, e.g. the privacy line on the login screens (owner, 14 Dec 2026: lighter only in dark; 500 fails 4.5 here) */
   --done: var(--green-600); /* Paid / Received check icon */
   --warning: var(--amber-600); /* calm warning icon, e.g. savings used for everyday spending */
   --plan: var(--neutral-500);
@@ -268,6 +270,7 @@
   --income: var(--blue-400);
   --figure: var(--neutral-100);
   --quiet-icon: var(--neutral-400);
+  --disclaimer: var(--neutral-400);
   --done: var(--green-400);
   --warning: var(--amber-400);
   --plan: var(--neutral-400);
