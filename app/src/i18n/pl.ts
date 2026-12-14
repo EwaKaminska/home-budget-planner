@@ -5,9 +5,9 @@ import type { Messages } from './en'
 
 export const pl: Messages = {
   app: {
-    name: 'Planer budżetu',
+    name: 'Home Budget Planner',
     close: 'Zamknij',
-    home: 'Planer budżetu, bieżący miesiąc',
+    home: 'Home Budget Planner, bieżący miesiąc',
   },
   nav: {
     label: 'Główne',
@@ -136,7 +136,7 @@ export const pl: Messages = {
     again: 'Przejdź przewodnik jeszcze raz',
     swipeHint: 'Przesuń w lewo lub w prawo, aby przejść dalej, w dół, aby zamknąć.',
     steps: {
-      welcome: { title: 'Witaj w Planerze budżetu', text: 'Krótki przewodnik po przykładowym budżecie. Nic tutaj nie zmienia Twoich danych.' },
+      welcome: { title: 'Witaj w Home Budget Planner', text: 'Krótki przewodnik po przykładowym budżecie. Nic tutaj nie zmienia Twoich danych.' },
       monthNav: { title: 'Osobny budżet na każdy miesiąc', text: 'Przechodź między miesiącami strzałkami albo wybierz miesiąc i rok.' },
       balance: { title: 'Twoje saldo', text: 'Pieniądze, które masz teraz, i to, co zostanie na koniec miesiąca, gdy wszystko zostanie zapłacone. Liczy się od tego, co było 1. dnia miesiąca, więc po przewodniku zapytamy, ile masz dziś.' },
       tile: { title: 'Każda grupa w skrócie', text: 'Ile już zapłacone, ile zostało do zapłaty i jaki jest plan. Najedź na kafelek albo go stuknij, aby zobaczyć szczegóły.' },
@@ -494,7 +494,7 @@ export const pl: Messages = {
       restoreTitle: 'Przywróć kopię zapasową',
       restoreText: 'Zastępuje wszystkie Twoje dane danymi z pliku kopii.',
       choose: 'Wybierz plik…',
-      notBackup: 'Ten plik nie jest kopią z Planera budżetu.',
+      notBackup: 'Ten plik nie jest kopią z Home Budget Planner.',
       confirmTitle: 'Przywrócić tę kopię?',
       confirmText: 'Kopia z {date}: {items} {items:pozycja|pozycje|pozycji}. Zastąpi wszystkie Twoje obecne dane ({now} {now:pozycja|pozycje|pozycji}). Tego nie da się cofnąć.',
       confirm: 'Przywróć',

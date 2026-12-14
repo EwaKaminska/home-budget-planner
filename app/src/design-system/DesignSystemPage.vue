@@ -106,7 +106,7 @@ const zl = (n: number) => n.toLocaleString('pl-PL').replace(/ /g, ' ') + ' zł'
     <div class="mx-auto max-w-5xl px-4 py-8 sm:px-6">
       <header class="mb-6 flex items-center justify-between gap-4">
         <div>
-          <h1 class="text-2xl font-semibold tracking-tight">Budget planner design system</h1>
+          <h1 class="text-2xl font-semibold tracking-tight">Home Budget Planner design system</h1>
           <p class="text-muted-foreground text-sm">
             shadcn-vue (style vega) with the prototype colors. Components live in <code>src/components/ui</code>, colors in <code>src/style.css</code>.
           </p>

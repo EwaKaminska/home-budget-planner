@@ -295,6 +295,23 @@ export async function replaceAll(next: Budget, userId: string) {
 }
 
 /** Saves the profile's settings (currency, theme, view choices). */
+/** The account's language also lives in the login data (user metadata), so Supabase's emails (sign-up, reset, email
+ *  change) come in it (step 13 part 2): the email templates pick the text by `.Data.language`. Sent only when it differs;
+ *  without internet it waits for the next login or language change. */
+let emailLanguage = ''
+let emailLanguageQueue: Promise<unknown> = Promise.resolve()
+export function keepEmailLanguage(language: string) {
+  emailLanguage = language
+  // one at a time and only the latest: two quick changes (e.g. while logging in) can't finish in the wrong order
+  emailLanguageQueue = emailLanguageQueue.then(async () => {
+    if (emailLanguage !== language) return
+    const { data } = await supabase.auth.getSession()
+    const user = data.session?.user
+    if (!user || user.user_metadata?.language === language) return
+    await supabase.auth.updateUser({ data: { language } })
+  }).catch(() => undefined)
+}
+
 export async function saveProfile(userId: string, change: Partial<{ currency: string; theme: string; language: string; ui: Record<string, unknown>; photo: string | null; no_google_photo: boolean }>) {
   const { error } = await supabase.from('profiles').update(change).eq('id', userId)
   if (error) throw error

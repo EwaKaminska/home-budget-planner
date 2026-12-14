@@ -57,7 +57,7 @@ const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) fails++
   const uid = await logIn(p, env, { first: true, storage: { 'hbp-v2-theme-now': 'light' } });
   await sleep(500);
   let s = await state();
-  ok(s && s.title === 'Welcome to Budget planner', 'tour starts by itself after the first login');
+  ok(s && s.title === 'Welcome to Home Budget Planner', 'tour starts by itself after the first login');
   const flags = () => p.evaluate(async () => { const { supabase } = await window.__mod('lib/supabase'); return (await supabase.from('profiles').select('tour_seen').maybeSingle()).data; });
   ok((await flags())?.tour_seen === true, 'tour_seen saved in profiles');
 
@@ -117,7 +117,7 @@ const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) fails++
   await p.click('[data-tour=avatar]'); await sleep(300);
   await p.evaluate(() => [...document.querySelectorAll('[role=menuitem]')].find((b) => b.textContent.includes('Take the tour again')).click());
   await sleep(900);
-  ok((await state())?.title === 'Welcome to Budget planner', 'Take the tour again opens it');
+  ok((await state())?.title === 'Welcome to Home Budget Planner', 'Take the tour again opens it');
   if (PHONE) { await swipe(0, 420); } else { await p.keyboard.press('Escape'); await sleep(400); }
   ok(!(await state()), PHONE ? 'long swipe down closes' : 'Esc closes');
   ok(!(await p.evaluate(() => document.body.innerText)).includes('You’re viewing demo data'), 'skip puts back own data');

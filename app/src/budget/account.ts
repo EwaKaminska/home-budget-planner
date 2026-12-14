@@ -8,7 +8,7 @@
 import { computed, ref, watch } from 'vue'
 import type { AuthError, Session } from '@supabase/supabase-js'
 import { emailLink, GOOGLE_KEY, googleReturn, supabase } from '@/lib/supabase'
-import { t } from '@/i18n'
+import { currentLanguage, t } from '@/i18n'
 import { showToast } from '@/components/toast'
 import { auth } from '@/auth/authState'
 import { flushSaves, forgetLocalCopy, hasLocalCopy, openStoreAccount, storeKeys, unsaved } from './store'
@@ -296,7 +296,7 @@ export async function logIn(email: string, password: string, onUnconfirmed: () =
 /** Creates the account; Supabase sends the confirmation email. An email that already has an account gets the same answer (privacy). */
 export async function register(name: string, email: string, password: string): Promise<Problem | void> {
   const r = await call(() =>
-    supabase.auth.signUp({ email: email.trim(), password, options: { data: { name: name.trim() }, emailRedirectTo: home() } }),
+    supabase.auth.signUp({ email: email.trim(), password, options: { data: { name: name.trim(), language: currentLanguage() }, emailRedirectTo: home() } }),
   )
   if (isProblem(r)) return r
   if (r.error) return problemOf(r.error)

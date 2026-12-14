@@ -2,9 +2,9 @@
 // pl.ts has the same keys (step 12). {name} marks a value filled in by the app; {n:item|items} picks the word for n.
 export const en = {
   app: {
-    name: 'Budget planner',
+    name: 'Home Budget Planner',
     close: 'Close',
-    home: 'Budget planner, current month',
+    home: 'Home Budget Planner, current month',
   },
   nav: {
     label: 'Main',
@@ -134,7 +134,7 @@ export const en = {
     again: 'Take the tour again',
     swipeHint: 'Swipe left or right to move, down to close.',
     steps: {
-      welcome: { title: 'Welcome to Budget planner', text: 'A short tour of an example budget. Nothing here changes your own data.' },
+      welcome: { title: 'Welcome to Home Budget Planner', text: 'A short tour of an example budget. Nothing here changes your own data.' },
       monthNav: { title: 'One budget for each month', text: 'Move between months with the arrows, or pick a month and a year.' },
       balance: { title: 'Your balance', text: 'The money you have now, and what will be left at the end of the month once everything is paid. It starts from what you had on the 1st, so after the tour we’ll ask how much you have today.' },
       tile: { title: 'Each group at a glance', text: 'Paid so far, what’s still to pay, and your plan. Hover or tap a tile for the details.' },
@@ -493,7 +493,7 @@ export const en = {
       restoreTitle: 'Restore a backup',
       restoreText: 'Replaces all your data with the data in a backup file.',
       choose: 'Choose file…',
-      notBackup: 'This file isn’t a backup of Budget planner.',
+      notBackup: 'This file isn’t a backup of Home Budget Planner.',
       confirmTitle: 'Restore this backup?',
       confirmText: 'Backup from {date}: {items} {items:item|items}. It replaces all your current data ({now} {now:item|items}). This can’t be undone.',
       confirm: 'Restore',

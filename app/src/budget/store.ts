@@ -3,7 +3,7 @@
 // Preferences (currency, theme, view choices) live in the account's profile on the server. The demo lives only in
 // memory and resets on reload. Logged out, the preferences key in this browser keeps the theme of the login screens.
 import { computed, reactive, ref, watch } from 'vue'
-import { isOffline, loadAccount, replaceAll, saveChanges, saveProfile } from './server'
+import { isOffline, keepEmailLanguage, loadAccount, replaceAll, saveChanges, saveProfile } from './server'
 import { profile, setServerPhoto } from './profile'
 import { currentLanguage, setLanguage, t } from '@/i18n'
 import type { Language } from '@/i18n'
@@ -190,7 +190,10 @@ const uiOf = (): Record<string, unknown> => ({
 // The account's language (Settings › Preferences, or read from the server) is shown at once and kept in this browser.
 watch(
   () => prefs.language,
-  (l) => account && l && l !== currentLanguage() && setLanguage(l),
+  (l) => {
+    if (account && l && l !== currentLanguage()) setLanguage(l)
+    if (account && loaded && l) void keepEmailLanguage(l)
+  },
 )
 // Another language: the built-in "Other" and the demo follow it (the demo is made again; its changes are dropped).
 watch(currentLanguage, (l) => {
@@ -397,6 +400,7 @@ function takeServer(data: Awaited<ReturnType<typeof loadAccount>>) {
   photoSeen = { photo: data.profile.photo, noGooglePhoto: data.profile.noGooglePhoto }
   setServerPhoto(photoSeen)
   loaded = true
+  if (prefs.language) void keepEmailLanguage(prefs.language) // Supabase's emails in the account's language
   waitingForData.value = false
   connection.value = 'online'
   writeCache()
