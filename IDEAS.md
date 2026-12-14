@@ -9,6 +9,7 @@ Jak dopisywać: do danej sekcji do której przynależy najlepiej z datą np. `- 
 
 ## Przed startem (już w planie)
 
+- (14.12) Okno logowania Google pokazuje „Przejdź do aplikacji pvvpunwxavyxfwkqxapi.supabase.co” zamiast nazwy aplikacji, co może niepokoić. Rozwiązanie A (wybrane, po starcie: v1.0 na Demo Day jest bez niego): weryfikacja marki w Google (nazwa w Branding zmieniona na „Home Budget Planner”, logo, polityka prywatności, domena potwierdzona w Google Search Console, zgłoszenie do Google); wtedy Google pokaże nazwę aplikacji. Płatna alternatywa: własny adres Supabase (plan Pro + dodatek).
 - (13.12) Telefon: pole daty w formularzu pozycji nie ma ikony kalendarza i wychodzi poza ramkę. Krok 12, część 4.
 
 ## Po starcie bardziej konkretne do omówienia, spriorytetyzowania, opisania i dodania do githuba jako issues

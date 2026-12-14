@@ -8,9 +8,9 @@ import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter,
   AlertDialogHeader, AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
-import { DownloadIcon, UploadIcon } from '@/components/icons'
+import { DownloadIcon, ExternalLinkIcon, UploadIcon } from '@/components/icons'
 import { showToast } from '@/components/toast'
-import { t } from '@/i18n'
+import { currentLanguage, t } from '@/i18n'
 import { budget, connection, demoMode, makeBackup, readBackup, restoreBackup } from '@/budget/store'
 import type { Backup } from '@/budget/store'
 import { today } from '@/budget/dates'
@@ -75,6 +75,11 @@ const card = 'bg-card text-card-foreground rounded-lg border p-4'
       <input ref="file" type="file" accept="application/json,.json" class="sr-only" tabindex="-1" aria-hidden="true" @change="onFile" />
       <Button variant="outline" class="mt-3" :disabled="demoMode" aria-describedby="restore-error" @click="file?.click()"><UploadIcon />{{ t('settings.data.choose') }}</Button>
       <p id="restore-error" class="text-destructive mt-2 text-xs" :class="!error && 'sr-only'" aria-live="polite">{{ error }}</p>
+    </section>
+    <section :class="card">
+      <h2 class="text-sm font-semibold">{{ t('settings.data.privacyTitle') }}</h2>
+      <p class="text-muted-foreground mt-0.5 text-xs">{{ t('settings.data.privacyText') }}</p>
+      <Button as="a" variant="outline" class="mt-3" :href="`/privacy.html?lang=${currentLanguage()}`" target="_blank" rel="noopener"><ExternalLinkIcon />{{ t('settings.data.privacyLink') }}</Button>
     </section>
 
     <AlertDialog v-model:open="asking">

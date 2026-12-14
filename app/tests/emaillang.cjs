@@ -49,6 +49,15 @@ const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
   await p.screenshot({ path: `emaillang-pl-${W}.png` });
   await p.select('#pref-language', 'en');
   ok(await until('en'), 'Preferences › English: login data back to en');
+  // leave the test account in English for the next scripts: wait until the profile has it on the server too
+  const profileLang = () => p.evaluate(async () => {
+    const { supabase } = await import('/src/lib/supabase.ts');
+    const { data: s } = await supabase.auth.getSession();
+    const { data } = await supabase.from('profiles').select('language').eq('id', s.session.user.id).single();
+    return data?.language;
+  });
+  for (let i = 0; i < 20 && (await profileLang()) !== 'en'; i++) await sleep(500);
+  ok((await profileLang()) === 'en', 'test account left in English on the server');
 
   if (errors.length) errors.forEach((e) => console.log(e));
   ok(!errors.length, 'no console errors');

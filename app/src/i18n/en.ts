@@ -112,6 +112,7 @@ export const en = {
     resendIn: 'Send again in {s} s',
     resent: 'Sent again.',
     backToLogin: 'Back to login',
+    privacy: 'Privacy policy',
     loggedOut: 'You’re logged out.',
     deleted: 'Your account is deleted. Log in within 30 days if you want to restore it.',
     restore: {
@@ -499,6 +500,9 @@ export const en = {
       confirm: 'Restore',
       restored: 'Backup restored',
       demoOff: 'Not in the demo. Go back to your data to restore a backup.',
+      privacyTitle: 'Privacy',
+      privacyText: 'What data we keep and why.',
+      privacyLink: 'Privacy policy',
       demoDownload: 'In the demo this downloads the demo data.',
     },
     profile: {

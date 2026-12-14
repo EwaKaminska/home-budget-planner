@@ -114,6 +114,7 @@ export const pl: Messages = {
     resendIn: 'Wyślij ponownie za {s} s',
     resent: 'Wysłano ponownie.',
     backToLogin: 'Wróć do logowania',
+    privacy: 'Polityka prywatności',
     loggedOut: 'Wylogowano.',
     deleted: 'Twoje konto jest usunięte. Zaloguj się w ciągu 30 dni, jeśli chcesz je przywrócić.',
     restore: {
@@ -500,6 +501,9 @@ export const pl: Messages = {
       confirm: 'Przywróć',
       restored: 'Kopia przywrócona',
       demoOff: 'Niedostępne w demo. Wróć do swoich danych, aby przywrócić kopię.',
+      privacyTitle: 'Prywatność',
+      privacyText: 'Jakie dane trzymamy i po co.',
+      privacyLink: 'Polityka prywatności',
       demoDownload: 'W demo pobierasz dane przykładowe.',
     },
     profile: {

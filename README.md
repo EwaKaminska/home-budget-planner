@@ -7,13 +7,15 @@ with a forecast. Every person sees only their own budget.
 Stack: Vue 3 + Vite + TypeScript, Tailwind CSS v4 + shadcn-vue (reka-ui, Lucide icons),
 Supabase (Postgres with row level security, login).
 
-> **Status (13 December 2026):** work in progress. A test version runs at
-> <https://budget.digitalstory.pl> (Vercel, steps 11 and 13; the old
-> `home-budget-planner-clarity.vercel.app` redirects there; every push to `main` updates it). Login runs on Supabase: email (register, confirm, log in, reset password;
-> Settings › Profile with name, email, password and delete account with 30 days in the trash)
-> and Google. The budget, settings and profile photo are saved in the database (step 12), with
-> a copy in the browser so changes made without internet are sent later; the app speaks Polish
-> and English. Now: step 13 (own domain): the address is done, email with our texts comes next.
+> **Status (14 December 2026):** v1.0 live at <https://budget.digitalstory.pl>
+> (Vercel; the old `home-budget-planner-clarity.vercel.app` redirects there; every push to `main`
+> updates it). Login on Supabase: email (register, confirm, log in, reset password; Settings ›
+> Profile with name, email, password and delete account with 30 days in the trash) and Google
+> (open to everyone). The budget, settings and profile photo are saved in the database, with a
+> copy in the browser for no internet. Polish and English, also in the emails (sent through
+> Resend from no-reply@budget.digitalstory.pl), including the two account-deletion emails.
+> Privacy policy: <https://budget.digitalstory.pl/privacy.html> (linked from Log in, Create account
+> and Settings › Data).
 > See [Roadmap](#roadmap) and `PLAN.md` for details.
 
 ## Start here
@@ -148,8 +150,11 @@ The database is ready (step 8). Login and the profile use it since step 9, the b
 - **Row level security on every table**: a person can read, add, change and delete
   only their own rows. Not logged in: nothing.
 - **Delete account = 30 days in the trash.** The data are hidden at once. The person can
-  log in within 30 days and click "Restore". After 30 days a nightly job
-  (`purge-deleted-accounts`, 03:15 UTC) removes the account and all its data for good.
+  log in within 30 days and click "Restore". On day 30 at 23:59 Polish time a daily job
+  (`trash-daily`) removes the account and all its data for good; the day before it sends
+  a reminder email. Emails go through Resend (`no-reply@budget.digitalstory.pl`): Supabase's
+  login emails by custom SMTP, the two deletion emails from the database (`pg_net`, the key in
+  Vault as `resend_api_key`). Test accounts (`@example.com`) never get an email.
   The owner's manual way back: `app/supabase/RESTORE.md`.
 - Demo data never go to the database.
 
@@ -161,9 +166,11 @@ in the Supabase *SQL Editor*:
 1. `20261207000001_schema.sql`: tables, rules, guards, new-account trigger, trash job.
 2. `20261207000002_grants.sql`: opens the tables to logged-in people (new Supabase
    projects don't do it by themselves). **Every new table needs the same grants**, or the app can't use it.
+3. `20261213000003_profile_photo.sql`, `…0004_other_guard_fix.sql`, `…0005_rule_items_unique.sql` (step 12).
+4. `20261214000006_trash_emails.sql`, `20261214000007_trash_split.sql`: the deletion emails and the 23:59 job (step 13).
 
 Check the rules any time with `app/supabase/tests/rls_check.sql` (SQL Editor; when asked,
-choose "Run without RLS"). Last result: 32 of 32 PASS.
+choose "Run without RLS"). Last result: 38 of 38 PASS (14 Dec 2026).
 
 ## Data model
 
@@ -203,9 +210,13 @@ v2-full-app/                 the git repository
     supabase/
       migrations/            database changes, run once each, in order
       tests/rls_check.sql    row level security check
+      tests/trash_email_test.sql  sends the "removed tomorrow" email now (a test)
+      emails/                email texts in Polish and English (Supabase's three are pasted into
+                             Authentication › Emails; the two deletion ones live in private.email_texts)
       RESTORE.md             how to restore a deleted account by hand
+    public/privacy.html      the privacy policy (Polish and English), served as /privacy.html
     tests/                   browser checks (puppeteer)
-    scripts/                 palette and demo data generators
+    scripts/                 palette, demo data and email text generators
     vercel.json              Vercel: Vite build, every page address opens the app
   html-prototype/            steps 2-4: the first clickable prototype (one HTML file)
   demo-data/                 the old demo budget, used by html-prototype/
@@ -283,8 +294,8 @@ APP_URL=https://budget.digitalstory.pl node login.cjs <path to app/.env.test> 14
 | 10 | Google login | Done |
 | 11 | Vercel test version | Done |
 | 12 | Budget data, settings and backup in the database; Polish language | Done |
-| 13 | Own domain: the app's address and email with our texts | |
-| 14 | Final checks, privacy policy and launch | |
+| 13 | Own domain: the app's address and email with our texts | Done |
+| 14 | Final checks, privacy policy and launch (v1.0, Demo Day) | Done |
 
 Ideas and fixes for later: [`IDEAS.md`](IDEAS.md) (turned into GitHub issues after launch).
 

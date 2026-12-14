@@ -90,6 +90,8 @@ const sample = {
     { key: 'savings', amount: 100000, bg: 'bg-savings' },
   ],
 }
+// the privacy policy: a static page (public/privacy.html), opened in the app's language
+const privacyUrl = computed(() => `/privacy.html?lang=${currentLanguage()}`)
 const link = 'text-primary font-medium underline underline-offset-4 hover:decoration-2 focus-visible:ring-ring/50 rounded-sm outline-none focus-visible:ring-3'
 </script>
 
@@ -193,6 +195,7 @@ const link = 'text-primary font-medium underline underline-offset-4 hover:decora
             <p class="text-muted-foreground text-sm">
               {{ t('auth.login.newHere') }} <button type="button" :class="link" @click="toRegister">{{ t('auth.login.create') }}</button>
             </p>
+            <p class="text-sm"><a :href="privacyUrl" target="_blank" rel="noopener" :class="[link, 'text-muted-foreground font-normal']">{{ t('auth.privacy') }}</a></p>
           </div>
         </template>
 
@@ -212,6 +215,7 @@ const link = 'text-primary font-medium underline underline-offset-4 hover:decora
             <p class="text-muted-foreground text-sm">
               {{ t('auth.register.have') }} <button type="button" :class="link" @click="goAuth('login')">{{ t('auth.register.login') }}</button>
             </p>
+            <p class="text-sm"><a :href="privacyUrl" target="_blank" rel="noopener" :class="[link, 'text-muted-foreground font-normal']">{{ t('auth.privacy') }}</a></p>
           </div>
         </template>
 

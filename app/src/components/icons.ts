@@ -53,4 +53,5 @@ export {
   Trash2Icon,
   TriangleAlertIcon,
   UserIcon,
+  ExternalLinkIcon,
 } from '@lucide/vue'

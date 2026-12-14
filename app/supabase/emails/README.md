@@ -24,4 +24,6 @@ account's language (`profiles.language`). Made by `app/scripts/make-emails.py` t
 | Right after Delete account | Your Home Budget Planner account has been deleted | Twoje konto w Home Budget Planner zostało usunięte | `account-deleted.html` |
 | 1 day before the account is removed for good (daily job) | Your Home Budget Planner account will be removed tomorrow | Jutro Twoje konto w Home Budget Planner zostanie usunięte | `account-removed-tomorrow.html` |
 
+Since step 13 part 3 these texts live in the database (`private.email_texts`, migration `20261214000006_trash_emails.sql`): after a change here, add a migration that updates that table.
+
 Filled in by the function: `{{name}}`, `{{date}}` (the day it is removed for good, written in the email's language), `{{loginUrl}}`.

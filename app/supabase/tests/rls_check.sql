@@ -1,4 +1,4 @@
--- Home budget planner v2: check of the database rules (step 8).
+-- Home budget planner v2: check of the database rules (step 8; trash updated in step 13 part 3).
 -- Run in the Supabase dashboard › SQL Editor (paste all, Run), any number of times.
 -- It plays two made-up people, Anna and Ben, plus someone not logged in, and removes them at the end:
 -- nothing stays in the database. Every row of the result should say PASS.
@@ -27,8 +27,8 @@ $$;
 
 -- two made-up accounts (the database makes their profile and "Other" rows)
 insert into auth.users (id, email, aud, role, raw_user_meta_data)
-values ('00000000-0000-4000-8000-00000000000a', 'anna.test@example.com', 'authenticated', 'authenticated', '{"name":"Anna"}'),
-       ('00000000-0000-4000-8000-00000000000b', 'ben.test@example.com', 'authenticated', 'authenticated', '{"name":"Ben"}');
+values ('00000000-0000-4000-8000-00000000000a', 'anna.check@example.com', 'authenticated', 'authenticated', '{"name":"Anna"}'),
+       ('00000000-0000-4000-8000-00000000000b', 'ben.check@example.com', 'authenticated', 'authenticated', '{"name":"Ben"}');
 
 select pg_temp.ok('New account: profile made', (select count(*) from public.profiles
   where id in ('00000000-0000-4000-8000-00000000000a', '00000000-0000-4000-8000-00000000000b')) = 2);
@@ -131,18 +131,30 @@ select pg_temp.ok('Trash: restore brings everything back', (select count(*) from
 
 update public.profiles set deleted_at = now();
 reset role;
-select pg_temp.ok('Trash: removal for good waits 30 days', private.purge_deleted_accounts() = 0);
+select pg_temp.ok('Trash: Delete account sends no email to a test address (example.com)',
+  private.send_trash_email('00000000-0000-4000-8000-00000000000a', 'account-deleted') is null);
+select pg_temp.ok('Trash: removal for good waits 30 days', private.trash_purge() = 0);
+select pg_temp.ok('Trash: no warning before day 29', private.trash_warn() = 0);
+-- step 13 part 3: day D+30 at 23:59 Warsaw, after a warning sent at least 20 hours before
 update public.profiles set deleted_at = now() - interval '31 days'
   where id = '00000000-0000-4000-8000-00000000000a';
-select pg_temp.ok('Trash: after 30 days the account is removed', private.purge_deleted_accounts() = 1);
+select pg_temp.ok('Trash: not removed without the warning', private.trash_purge() = 0);
+select pg_temp.ok('Trash: the warning is sent once', private.trash_warn() = 1 and private.trash_warn() = 0);
+select pg_temp.ok('Trash: not removed until 20 hours after the warning', private.trash_purge() = 0);
+update public.profiles set deletion_warned_at = now() - interval '21 hours'
+  where id = '00000000-0000-4000-8000-00000000000a';
+select pg_temp.ok('Trash: after 30 days and the warning the account is removed', private.trash_purge() = 1);
 select pg_temp.ok('Trash: with all its data', (select count(*) from public.items where user_id = '00000000-0000-4000-8000-00000000000a') = 0
   and (select count(*) from public.categories where user_id = '00000000-0000-4000-8000-00000000000a') = 0
   and (select count(*) from public.profiles where id = '00000000-0000-4000-8000-00000000000a') = 0
   and not exists (select 1 from auth.users where id = '00000000-0000-4000-8000-00000000000a'));
 select pg_temp.ok('Trash: other people are not touched',
   exists (select 1 from public.profiles where id = '00000000-0000-4000-8000-00000000000b'));
-select pg_temp.ok('Trash: the daily job is scheduled',
-  exists (select 1 from cron.job where jobname = 'purge-deleted-accounts'));
+select pg_temp.ok('Trash: the daily job runs at 23:59 Warsaw (21:59 and 22:59 UTC)',
+  exists (select 1 from cron.job where jobname = 'trash-daily' and schedule = '59 21,22 * * *')
+  and not exists (select 1 from cron.job where jobname = 'purge-deleted-accounts'));
+select pg_temp.ok('Trash: the removal day is the Warsaw day of Delete account + 30',
+  private.removal_day('2026-12-01 23:30+00') = '2027-01-01' and private.removal_day('2026-12-01 10:00+00') = '2026-12-31');
 
 -- ======================================================== the database's own checks
 select pg_temp.ok('Every table has row level security on', not exists (
@@ -151,7 +163,7 @@ select pg_temp.ok('Every table has row level security on', not exists (
 -- clean up: remove the made-up people
 delete from auth.users where id in ('00000000-0000-4000-8000-00000000000a', '00000000-0000-4000-8000-00000000000b');
 select pg_temp.ok('Clean-up: nothing of the test stays', not exists (
-  select 1 from public.profiles where email like '%.test@example.com'));
+  select 1 from public.profiles where email like '%.check@example.com'));
 
 commit;
 
