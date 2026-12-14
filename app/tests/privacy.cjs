@@ -1,6 +1,7 @@
 // Step 14: the privacy policy page and its links (Log in, Create account, Settings › Data).
 // Run: node privacy.cjs <path to app/.env.test> [width]   (dev server running; passwords are read, never printed)
 // APP_URL: the address to check (default the dev server), e.g. APP_URL=https://budget.digitalstory.pl
+// (on the live app the Settings part is skipped: logging in reads the app's code, which only the dev server serves)
 const puppeteer = require('puppeteer-core');
 const { readEnv, logIn, URL, wait } = require('./_login.cjs');
 const env = readEnv(process.argv[2]);
@@ -27,13 +28,15 @@ const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
   await p.evaluate(() => [...document.querySelectorAll('button')].find((x) => x.innerText.includes('Create an account')).click()); await wait(300);
   l = await link();
   ok(l && l.href === '/privacy.html?lang=en', 'Create account: link');
-  // Settings › Data
+  // Settings › Data (dev server only)
+  if (URL.startsWith('http://localhost')) {
   await logIn(p, env, { who: 'A' });
   await p.evaluate(() => { history.pushState(null, '', '/settings/data'); dispatchEvent(new PopStateEvent('popstate')); }); await wait(600);
   l = await link();
   ok(l && l.href === '/privacy.html?lang=en' && l.target === '_blank' && l.text === 'Privacy policy', 'Settings › Data: "Privacy policy" button, new tab');
   ok(await p.evaluate(() => [...document.querySelectorAll('h2')].some((h) => h.innerText === 'Privacy')), 'Settings › Data: "Privacy" card');
   await p.screenshot({ path: `privacy-settings-${W}.png` });
+  } else console.log('SKIP Settings › Data (live app)');
   ok(!errors.length, 'no page errors' + (errors.length ? ': ' + errors.join(' / ') : ''));
   await b.close();
   console.log(fails ? `${fails} FAIL` : 'ALL PASS'); process.exit(fails ? 1 : 0);
