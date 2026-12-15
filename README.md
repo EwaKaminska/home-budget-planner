@@ -224,7 +224,9 @@ v2-full-app/                 the git repository
 
 ## Design system
 
-- Open <http://localhost:5173/design-system> (dev only; add `?theme=light` or `?theme=dark`).
+- Open <https://budget.digitalstory.pl/design-system> or, locally, <http://localhost:5173/design-system>
+  (add `?theme=light` or `?theme=dark`). Public, but only by its link: nothing in the app links to it
+  and search engines are asked not to list it.
 - Built on shadcn-vue's own components. Calm look: small radius, flat buttons, no colored pills.
 - Colors in three layers in `app/src/style.css`: primitives (palettes 50-950) → roles
   (`primary`, `income`, `expenses`, `bills`, `debt`, `savings`, …) → Tailwind classes.

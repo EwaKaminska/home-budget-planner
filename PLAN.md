@@ -288,6 +288,7 @@ Owner: an overview of the year first (option 1); then her picks (7 Dec 2026): 1 
 
 ## Design system (step 5)
 - Built on shadcn-vue's own components and look (owner's choice, 4 Dec 2026).
+- The `/design-system` page is public, only by its link (owner, 14 Dec 2026; built 15 Dec 2026): it works on budget.digitalstory.pl, nothing in the app links to it, it carries `noindex`, and its code loads only on that address (`app/src/App.vue`).
 - Colors: three layers in `app/src/style.css`:
   1. Primitives: palettes plum, neutral, red, blue, amber, magenta, teal, violet, green; steps 50-950, same OKLCH lightness per step. Made with `app/scripts/make-palette.mjs` (command at the top of the file). Red is built around #CB0252 (red-600 is exactly #cb0252). For the owner's final colors: rerun with her base colors, replace only this layer, check the contrast table.
   2. Roles: shadcn-vue names (`primary`, `muted-foreground`...) plus budget roles: `income` (blue), `expenses` (magenta), `bills` (amber), `debt` (violet), `savings` (teal; dark teal-300 for color blindness), `plan`, `remaining`, `done` (green check), `warning` (amber triangle), `figure` (big numbers), `quiet-icon`; `destructive` = red-600 light / red-300 dark. Each role points to a primitive with `var()`, never a hex; dark mode points to other steps. A role name must not be a word Tailwind uses after `text-`/`bg-`/`border-` (left, right, center, top, start, end, auto, none...).
