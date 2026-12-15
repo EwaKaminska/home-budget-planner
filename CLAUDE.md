@@ -19,7 +19,7 @@ Read `PLAN.md` at the start of every session: it holds the current step, "Where 
 - Every new table needs grants for `authenticated` (as in `20261207000002_grants.sql`), or the app can't use it.
 
 ## Git
-- The repo is `v2-full-app/` (GitHub `EwaKaminska/home-budget-planner`, private, branch `main`). Author set for this repo only, with the GitHub noreply email.
+- The repo is `v2-full-app/` (GitHub `EwaKaminska/home-budget-planner`, public since 15 Dec 2026, branch `main`). Author set for this repo only, with the GitHub noreply email.
 - Commit and push at the end of each approved step (and at sensible points inside a long step).
 - Tag milestones, not every commit: each approved step (`step-6a-approved`, `step-6b-approved`...) and a safe point right before a risky change (`before-supabase`, `before-login`, `v1.0` at launch). Push tags too (`git push --tags`).
 - Never commit: secrets (`.env`, `.env.*`), the Excel template (copyrighted) or the backup named `(4)`, real budget data, test screenshots (`app/*.png`).

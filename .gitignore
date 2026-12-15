@@ -10,3 +10,9 @@ dist/
 
 # screenshots left by browser checks (keep them out of the repo)
 app/*.png
+
+# Demo Day presentation plan (owner, 14 Dec 2026: local only)
+Presentation_Plan.md
+
+# Demo Day materials: screenshots, video, drafts (owner, 14 Dec 2026: local only)
+presentation/

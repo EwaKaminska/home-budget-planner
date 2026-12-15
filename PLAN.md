@@ -12,7 +12,7 @@ This file holds the current state and the decisions in force. Superseded decisio
 | 5 | Vue 3 + Vite + TypeScript + Tailwind CSS + shadcn-vue project and a design system page (`/design-system`), light and dark; approve | Done, approved (7 Dec 2026) |
 | 6a | New budget model: clickable prototype of Month, Year, Settings and demo in the Vue app (data in the browser, no login), in three parts (1 Month; 2 Settings; 3 Year and demo); owner clicks through each part; approve | Done, approved (7 Dec 2026), tag `step-6a-approved` |
 | 6b | Move login, registration and onboarding onto components; new tour; approve | Done, approved (7 Dec 2026), tag `step-6b-approved` |
-| 7 | GitHub repository (done early, owner 7 Dec 2026) | Done: https://github.com/EwaKaminska/home-budget-planner (private), branch `main` |
+| 7 | GitHub repository (done early, owner 7 Dec 2026) | Done: https://github.com/EwaKaminska/home-budget-planner (public since 15 Dec 2026), branch `main` |
 | 8 | Supabase database with row level security | Done, approved (7 Dec 2026), tag `step-8-approved` |
 | 9 | Email login: register, confirm, log in, reset password | Done, approved (11 Dec 2026), tag `step-9-approved` |
 | 10 | Google login | Done, approved (12 Dec 2026), tag `step-10-approved` |
@@ -301,7 +301,7 @@ Owner: an overview of the year first (option 1); then her picks (7 Dec 2026): 1 
 ## Decisions (other steps)
 - Password (owner, 7 Dec 2026, step 9; replaces "8 characters, letter, number, special"): Supabase's rule, at least 8 characters, a lowercase letter, an uppercase letter, a digit and a symbol. Set in Supabase (checked on the server) and shown as the same hints in the app (register, new password, Settings › Profile). Google login too.
 - New users confirm their email. Emails come from the owner's own domain (step 13; step 9 tests on Supabase's built-in email).
-- GitHub repository (owner, 7 Dec 2026): private for now, made public when the app is ready; only `v2-full-app/` (not v1, not course files); no secrets, no Excel template (copyrighted). Should have been set up at step 5; history starts at the state of 7 Dec 2026. Commit at the end of each approved step.
+- GitHub repository (owner, 7 Dec 2026; public since 15 Dec 2026 after a check of the whole history for secrets): `main` protected by a ruleset (no deletion, no force push), secret scanning and push protection on; only `v2-full-app/` (not v1, not course files); no secrets, no Excel template (copyrighted). Should have been set up at step 5; history starts at the state of 7 Dec 2026. Commit at the end of each approved step.
 - Polish and English since step 12 (rules: step 12, part 3).
 - Currency per user: PLN (default), EUR or USD. It changes the symbol only.
 - A light/dark button is always visible, also on the login screens. Log out is a text button.
