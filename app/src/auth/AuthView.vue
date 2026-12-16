@@ -78,17 +78,19 @@ function toRegister() {
   goAuth('register')
 }
 
-// A made-up month for the brand side (amounts in grosz).
+// A made-up month for the brand side (amounts in grosz): one sum anyone can check,
+// income − the four groups = what's left (9 000 − 7 170 = 1 830; owner, 16 Dec 2026).
 const money = (cents: number) => formatMoney(cents, 'PLN', { short: true })
+const sampleGroups = [
+  { key: 'expenses', amount: 312000, bg: 'bg-expenses' },
+  { key: 'bills', amount: 215000, bg: 'bg-bills' },
+  { key: 'debt', amount: 90000, bg: 'bg-debt' },
+  { key: 'savings', amount: 100000, bg: 'bg-savings' },
+]
 const sample = {
-  now: 421000,
-  end: 183000,
-  groups: [
-    { key: 'expenses', amount: 312000, bg: 'bg-expenses' },
-    { key: 'bills', amount: 215000, bg: 'bg-bills' },
-    { key: 'debt', amount: 90000, bg: 'bg-debt' },
-    { key: 'savings', amount: 100000, bg: 'bg-savings' },
-  ],
+  income: 900000,
+  groups: sampleGroups,
+  left: 900000 - sampleGroups.reduce((sum, g) => sum + g.amount, 0),
 }
 // the privacy policy: a static page (public/privacy.html), opened in the app's language
 const privacyUrl = computed(() => `/privacy.html?lang=${currentLanguage()}`)
@@ -109,22 +111,14 @@ const link = 'text-primary font-medium underline underline-offset-4 hover:decora
           <p class="text-4xl leading-tight font-semibold tracking-tight text-balance xl:text-[44px]">{{ t('auth.brandLine') }}</p>
           <p class="text-brand-side-muted mt-4 max-w-[44ch] text-base">{{ t('auth.brandLead') }}</p>
 
-          <!-- sample month: Balance now, end of month, where the money goes (group colors) -->
+          <!-- sample month: income, where the money goes (group colors), what's left at the end of the month -->
           <div class="bg-card text-card-foreground mt-8 rounded-xl border p-5 shadow-lg shadow-black/5">
-            <div class="flex items-start justify-between gap-4">
-              <div>
-                <p class="flex items-center gap-1.5">
-                  <WalletIcon class="text-quiet-icon size-4" />
-                  <span class="text-xs font-semibold">{{ t('auth.sample.balance') }}</span>
-                </p>
-                <p class="text-figure mt-1 text-[38px] leading-none font-bold tabular-nums">{{ money(sample.now) }}</p>
-              </div>
-              <div class="text-right">
-                <p class="text-muted-foreground text-xs">{{ t('auth.sample.end') }}</p>
-                <p class="mt-1 flex items-center justify-end gap-1 text-sm font-semibold tabular-nums">
-                  <ArrowRightToLineIcon class="text-quiet-icon size-3.5" />{{ money(sample.end) }}
-                </p>
-              </div>
+            <div class="flex items-center justify-between gap-4">
+              <p class="flex items-center gap-1.5">
+                <WalletIcon class="text-quiet-icon size-4" />
+                <span class="text-xs font-semibold">{{ t('auth.sample.income') }}</span>
+              </p>
+              <p class="text-xl font-semibold tabular-nums">{{ money(sample.income) }}</p>
             </div>
             <p class="text-muted-foreground mt-5 text-xs font-medium">{{ t('auth.sample.where') }}</p>
             <div class="mt-2 flex h-3 gap-0.5 overflow-hidden rounded-full">
@@ -137,6 +131,13 @@ const link = 'text-primary font-medium underline underline-offset-4 hover:decora
                 <b class="ml-auto font-semibold tabular-nums">{{ money(g.amount) }}</b>
               </li>
             </ul>
+            <div class="mt-5 flex items-end justify-between gap-4 border-t pt-4">
+              <p class="flex items-center gap-1.5">
+                <ArrowRightToLineIcon class="text-quiet-icon size-3.5" />
+                <span class="text-xs font-semibold">{{ t('auth.sample.left') }}</span>
+              </p>
+              <p class="text-figure text-[38px] leading-none font-bold tabular-nums">{{ money(sample.left) }}</p>
+            </div>
           </div>
         </div>
         <span />

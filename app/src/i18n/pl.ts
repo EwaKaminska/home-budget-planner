@@ -35,7 +35,7 @@ export const pl: Messages = {
   auth: {
     brandLine: 'Zaplanuj miesiąc, zanim wydasz pieniądze.',
     brandLead: 'Przychody, wydatki, rachunki, długi i oszczędności w jednym miejscu oraz to, co zostanie na koniec miesiąca.',
-    sample: { balance: 'Saldo teraz', end: 'Koniec miesiąca', where: 'Na co idą pieniądze w tym miesiącu' },
+    sample: { income: 'Przychody w tym miesiącu', where: 'Na co idą pieniądze', left: 'Zostanie na koniec miesiąca' },
     or: 'albo użyj adresu e-mail',
     google: 'Kontynuuj z Google',
     googleBusy: 'Otwieram Google…',
